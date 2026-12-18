@@ -69,6 +69,25 @@ on:
         description: "跳过扫描，只重新导出并发布站点"
         type: boolean
         default: false
+      use_proxy:
+        description: "启用代理池（默认关闭=直连；被限速时手动开启）"
+        type: boolean
+        default: false
+      proxy_source:
+        description: "代理来源：subscription=Clash 订阅自动建池；plain=直接粘贴 http 代理列表"
+        type: choice
+        default: subscription
+        options:
+          - subscription
+          - plain
+      proxy_subscription:
+        description: "Clash 订阅 URL（subscription 时用；更推荐存 Secret PROXY_SUB，此处留空即可）"
+        type: string
+        default: ""
+      proxy_list:
+        description: "现成代理列表（plain 时用，逗号或换行分隔，如 http://1.2.3.4:8080）"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -158,6 +177,47 @@ jobs:
       - name: Install deps
         run: uv sync --frozen
 
+      - name: Setup proxy
+        if: ${{ inputs.use_proxy && !inputs.skip_crawl && steps.gate.outputs.run == 'true' }}
+        env:
+          PROXY_SOURCE: ${{ inputs.proxy_source }}
+          PROXY_SUB_INPUT: ${{ inputs.proxy_subscription }}
+          PROXY_SUB_SECRET: ${{ secrets.PROXY_SUB }}
+          PROXY_LIST: ${{ inputs.proxy_list }}
+        run: |
+          set -e
+          mkdir -p .proxy
+          if [ "$PROXY_SOURCE" = "plain" ]; then
+            # 现成代理列表：逐行写入 .proxy/proxies.txt
+            python3 - <<'PY'
+          import os, re
+          raw = os.environ.get("PROXY_LIST", "").strip()
+          if not raw:
+            raise SystemExit("proxy_source=plain 但 proxy_list 为空")
+          items = [x.strip() for x in re.split(r"[,\n]+", raw) if x.strip()]
+          with open(".proxy/proxies.txt", "w") as f:
+            f.write("\n".join(items))
+          print("已写入", len(items), "个代理到 .proxy/proxies.txt")
+          PY
+          else
+            # Clash 订阅：proxy build 生成每节点一个本地端口 + mihomo 配置
+            SUB="${PROXY_SUB_SECRET:-$PROXY_SUB_INPUT}"
+            if [ -z "$SUB" ]; then
+              echo "proxy_source=subscription 但订阅为空：请配置 Secret PROXY_SUB 或填写 proxy_subscription"
+              exit 1
+            fi
+            uv run honor-img proxy build --sub "$SUB" --download
+            # 后台启动 mihomo，保持本地端口可用
+            nohup uv run honor-img proxy run -d .proxy >/tmp/mihomo.log 2>&1 &
+            echo $! > /tmp/mihomo.pid
+            sleep 3
+            if ! kill -0 "$(cat /tmp/mihomo.pid)" 2>/dev/null; then
+              echo "mihomo 启动失败，日志："; cat /tmp/mihomo.log; exit 1
+            fi
+            echo "mihomo 已在后台运行 (pid $(cat /tmp/mihomo.pid))"
+          fi
+          echo "代理文件行数: $(wc -l < .proxy/proxies.txt)"
+
       - name: Scan
         if: ${{ !inputs.skip_crawl && steps.gate.outputs.run == 'true' }}
         timeout-minutes: 280
@@ -172,6 +232,7 @@ jobs:
           NO_PROXY_SCAN: ${{ inputs.no_proxy_scan }}
           PC_EXIST: ${{ inputs.proxy_check_existing }}
           PC_MISS: ${{ inputs.proxy_check_missing }}
+          USE_PROXY: ${{ inputs.use_proxy }}
         run: |
           set -e
           TOP=$(python3 -c "import sqlite3;c=sqlite3.connect('$DB');print(c.execute('select max(version_id) from packages').fetchone()[0] or 960000)")
@@ -191,6 +252,12 @@ jobs:
           [ "$NO_PROXY_SCAN" = "true" ] && COMMON="$COMMON --no-proxy-scan"
           [ -n "$PC_EXIST" ] && COMMON="$COMMON --proxy-check-existing $PC_EXIST"
           [ -n "$PC_MISS" ] && COMMON="$COMMON --proxy-check-missing $PC_MISS"
+          if [ "$USE_PROXY" = "true" ]; then
+            COMMON="$COMMON -P .proxy/proxies.txt"
+            echo "已启用代理池: -P .proxy/proxies.txt"
+          else
+            echo "代理未启用，走直连"
+          fi
 
           case "$EXTRA" in
             EXPORT_ONLY)
@@ -227,8 +294,8 @@ jobs:
         if: ${{ !inputs.skip_crawl && steps.gate.outputs.run == 'true' && inputs.mode != 'export_only' }}
         run: |
           set -e
-          git config user.name "honor-img-bot"
-          git config user.email "bot@users.noreply.github.com"
+          git config user.name "lovelisy"
+          git config user.email "182245995+lovelisy@users.noreply.github.com"
           python3 -c "import json,time;json.dump({'last_scan':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),'packages':len(json.load(open('packages.json')))},open('scan-state.json','w'),ensure_ascii=False)"
           git add -A packages.json kernel.json scan-state.json
           git diff --cached --quiet && { echo "数据无变化，跳过提交"; exit 0; }
@@ -258,8 +325,8 @@ jobs:
           set -e
           cd site
           git init -q -b gh-pages
-          git config user.name "honor-img-bot"
-          git config user.email "bot@users.noreply.github.com"
+          git config user.name "lovelisy"
+          git config user.email "182245995+lovelisy@users.noreply.github.com"
           REMOTE="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
           git remote add origin "$REMOTE"
           git fetch -q --depth=1 origin gh-pages || true
