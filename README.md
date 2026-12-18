@@ -1,20 +1,26 @@
 # HonorOtaFinder
 
-> 独立开发的荣耀 OTA 全量包索引站 — 自动扫描 CDN 收录全量包与内核版本，每日更新并发布静态站点。
->
-> 本项目为独立维护的开源项目，采用 [GPL-3.0](LICENSE) 协议。
-
 <p align="center">
   <a href="https://lovelisy.github.io/HonorOtaFinder/">
-    <img src="https://lovelisy.github.io/HonorOtaFinder/stats.svg" alt="已收录全量包统计" width="760">
+    <img src="https://lovelisy.github.io/HonorOtaFinder/stats.svg" alt="HonorOtaFinder 已收录全量包统计" width="760">
   </a>
 </p>
 
-扫描荣耀 OTA CDN，记录全量包元数据，从 boot 分区提取 Linux 内核版本，导出 JSON 或 boot 镜像。
+<p align="center">
+  <a href="https://lovelisy.github.io/HonorOtaFinder/"><img src="https://img.shields.io/badge/在线站点-立即打开-1a73e8?style=for-the-badge"></a>
+  <a href="https://github.com/lovelisy/HonorOtaFinder/blob/master/packages.json"><img src="https://img.shields.io/badge/数据-packages.json-2ea043?style=for-the-badge"></a>
+  <a href="https://github.com/lovelisy/HonorOtaFinder/blob/master/LICENSE"><img src="https://img.shields.io/badge/协议-GPL--3.0-6f42c1?style=for-the-badge"></a>
+</p>
 
-## 在线站点
+荣耀 OTA 全量包索引站：自动扫描荣耀 OTA CDN、记录全量包元数据并从 boot 分区提取 Linux 内核版本；站点支持按 MagicOS 版本、机型与内核筛选、排序及直链下载。基于 [GPL-3.0](LICENSE) 开源。
 
-<https://lovelisy.github.io/HonorOtaFinder/> 的数据来自单一文件 `packages.json`（6 字段：version_id / kernel / version / url / payload_offset / metadata_size，内核与 Range 元信息全部内联）；机型映射另见 `models.json`。两个工作流负责更新和发布：
+| 🔎 多维筛选 | 📦 全量包索引 | 🔄 每日更新 |
+|:---:|:---:|:---:|
+| 300+ 机型、上万版本，支持搜索、排序与分组 | 内核版本内联，直链与 curl 命令一键复制 | 定时扫描 CDN、提取内核并发布静态站点 |
+
+## 数据与工作流
+
+站点 <https://lovelisy.github.io/HonorOtaFinder/> 的数据来自单一文件 `packages.json`（6 字段：`version_id` / `kernel` / `version` / `url` / `payload_offset` / `metadata_size`，内核与 Range 元信息全部内联）；机型映射另见 `models.json`。两个工作流负责更新和发布：
 
 - `HonorCdnFinder`：`honor-img scan all` 扫描并提取内核，`honor-img export` 导出数据，然后构建发布站点。内置 20 小时门限（`scan-state.json`），一天最多真正扫描一次；每日由 `schedule` 或外部 cron 调 `workflow_dispatch` 触发。
 - `Kernel index`：`honor-img scan kernel` 补全内核，也可指定单个 versionID 查询。
