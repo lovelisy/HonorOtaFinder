@@ -141,38 +141,14 @@ jobs:
             echo "距上次不足 20h，本次跳过扫描"
           fi
 
-      - name: Restore db from latest artifact
+      - name: Restore db
         if: ${{ !inputs.skip_crawl && inputs.mode != 'export_only' && steps.gate.outputs.run == 'true' }}
-        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          # 优先拉上一轮扫描产出的 db artifact（含断点续传/内核进度），没有就用仓库 LFS 版本
-          python3 - <<'PY'
-          import json, urllib.request, os
-          tok = os.environ["GITHUB_TOKEN"]
-          repo = os.environ["GITHUB_REPOSITORY"]
-          req = urllib.request.Request(
-              f"https://api.github.com/repos/{repo}/actions/artifacts?name=honor-db&per_page=1",
-              headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"})
-          try:
-              arts = json.load(urllib.request.urlopen(req, timeout=30)).get("artifacts", [])
-          except Exception as e:
-              print("查 artifact 失败，用仓库 LFS db：", e); raise SystemExit(0)
-          if not arts:
-              print("无历史 db artifact，用仓库 LFS db"); raise SystemExit(0)
-          print("历史 db artifact:", arts[0]["id"], arts[0]["created_at"])
-          with open("/tmp/art_url.txt", "w") as f:
-              f.write(arts[0]["archive_download_url"])
-          PY
-          if [ -s /tmp/art_url.txt ]; then
-            URL=$(cat /tmp/art_url.txt)
-            curl -sL -H "Authorization: Bearer $GITHUB_TOKEN" "$URL" -o /tmp/db.zip && \
-              unzip -o -q /tmp/db.zip -d /tmp/dbrestore && \
-              if [ -f /tmp/dbrestore/honor_img_index.db ]; then
-                cp /tmp/dbrestore/honor_img_index.db "$DB"; echo "已恢复 db artifact"
-              fi
-          fi
+          # 双通道恢复：优先 artifact（多个候选逐个校验），否则回退仓库 LFS 基线；
+          # 拿到的库都要过 SQLite 完整性校验，损坏则终止，绝不静默带病扫描。
+          python3 scripts/restore_db.py
 
       - name: Install deps
         run: uv sync --frozen
@@ -317,7 +293,7 @@ jobs:
           path: ${{ env.DB }}
           retention-days: 30
           if-no-files-found: warn
-          compression-level: 0
+          compression-level: 6
 
       - name: Publish gh-pages
         run: |
