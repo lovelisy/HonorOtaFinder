@@ -20,12 +20,18 @@
 
 ## 数据与工作流
 
-站点 <https://lovelisy.github.io/HonorOtaFinder/> 的数据来自单一文件 `packages.json`（6 字段：`version_id` / `kernel` / `version` / `url` / `payload_offset` / `metadata_size`，内核与 Range 元信息全部内联）；机型映射另见 `models.json`。两个工作流负责更新和发布：
+站点数据来自单一文件 `packages.json`，内核与 Range 元信息全部内联，6 个字段：
 
-- `HonorCdnFinder`：`honor-img scan all` 扫描并提取内核，`honor-img export` 导出数据，然后构建发布站点。内置 20 小时门限（`scan-state.json`），一天最多真正扫描一次；每日由 `schedule` 或外部 cron 调 `workflow_dispatch` 触发。
-- `Kernel index`：`honor-img scan kernel` 补全内核，也可指定单个 versionID 查询。
+`version_id` · `kernel` · `version` · `url` · `payload_offset` · `metadata_size`
 
-前端源码在 `gh-pages` 分支的 `web/`（`index.html` + `build.py`），构建前从该分支拉取。`honor_img_index.db` 由 Git LFS 跟踪，工作流之间用 artifact 传递。
+机型映射另见 `models.json`。两个工作流负责更新与发布：
+
+| 工作流 | 触发 | 职责 |
+|---|:---:|---|
+| `HonorCdnFinder` | 每日 `schedule` / 外部 cron 调 `workflow_dispatch` | `scan all` 扫描提取内核 → `export` 导出 → 构建发布站点；内置 20 小时门限（`scan-state.json`），一天最多真正扫描一次 |
+| `Kernel index` | 手动 | `scan kernel` 补全内核，也可指定单个 versionID 查询 |
+
+前端源码在 `gh-pages` 分支的 `web/`（`index.html` + `build.py`），构建前从该分支拉取；`honor_img_index.db` 由 Git LFS 跟踪，工作流之间用 artifact 传递。
 
 ## 安装
 
