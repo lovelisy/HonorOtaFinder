@@ -244,8 +244,8 @@ jobs:
               uv run honor-img scan kernel -t "$THREADS" --stats
               ;;
             *)
-              echo "扫描+内核：honor-img scan all $COMMON -t $THREADS"
-              uv run honor-img scan all $COMMON -t "$THREADS"
+              echo "扫描+内核：honor-img scan all $COMMON $EXTRA -t $THREADS"
+              uv run honor-img scan all $COMMON $EXTRA -t "$THREADS"
               ;;
           esac
 
