@@ -36,6 +36,9 @@ def export_packages(
                 "kernel": pkg.kernel,
                 "version": pkg.version,
                 "url": package_url(host, pkg.version_id, pkg.spath),
+                # 内核 Range 提取所需的元信息，内联到这里后不再单独发布 kernel.json
+                "payload_offset": pkg.payload_offset,
+                "metadata_size": pkg.metadata_size,
             }
         )
     atomic_write_json(output, out)

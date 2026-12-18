@@ -14,7 +14,7 @@
 
 ## 在线站点
 
-<https://lovelisy.github.io/HonorOtaFinder/> 的数据来自 `packages.json`（4 字段，内核已内联）和 `kernel.json`。两个工作流负责更新和发布：
+<https://lovelisy.github.io/HonorOtaFinder/> 的数据来自单一文件 `packages.json`（6 字段：version_id / kernel / version / url / payload_offset / metadata_size，内核与 Range 元信息全部内联）；机型映射另见 `models.json`。两个工作流负责更新和发布：
 
 - `HonorCdnFinder`：`honor-img scan all` 扫描并提取内核，`honor-img export` 导出数据，然后构建发布站点。内置 20 小时门限（`scan-state.json`），一天最多真正扫描一次；每日由 `schedule` 或外部 cron 调 `workflow_dispatch` 触发。
 - `Kernel index`：`honor-img scan kernel` 补全内核，也可指定单个 versionID 查询。
@@ -44,8 +44,10 @@ uv run honor-img scan all -P .proxy/proxies.txt -r 8 -t 8 --stats
 # 单独补全内核
 uv run honor-img scan kernel
 
-# 导出 packages.json / kernel.json
+# 导出 packages.json（内核与元信息内联，站点唯一数据源）
 uv run honor-img export
+
+# 单独导出 kernel.json（供本地提取 boot 镜像用，非站点数据）
 uv run honor-img export kernel
 
 # 导出 boot / init_boot 镜像
@@ -66,7 +68,9 @@ uv run honor-img find max
 ## 数据
 
 - `honor_img_index.db`：SQLite 唯一数据源，Git LFS 跟踪（`git lfs install && git lfs pull`）。`scanned_ids` 只记可信的 200/404；`packages` 只收 `packageType=full`、`packageSolution=base` 且 ≥1GB 的包；`kernel` 三态：`NULL` 未处理、空串失败、非空为版本号
-- `packages.json` / `kernel.json`：`honor-img export` 的导出结果
+- `packages.json`：`honor-img export` 的导出结果，站点唯一数据源（6 字段，内核与元信息内联）
+- `models.json`：机型映射（`versionID -> 机型`），站点机型筛选/标签用
+- `kernel.json`：`honor-img export kernel` 的可选导出，供本地提取 boot 镜像用，不再发布到站点
 - `scan-state.json`：上次扫描时间，供 20 小时门限判断
 - `logs/`、`export/`、`backups/`：本地产物，已忽略
 

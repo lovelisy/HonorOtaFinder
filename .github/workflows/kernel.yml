@@ -2,7 +2,7 @@ name: Kernel index
 
 # 给已入库的全量包补提取内核版本（上游 honor-img scan kernel，内置多线程）。
 # 由 HonorCdnFinder 在扫描成功后主动派发，也可在 Actions 页面手动触发。
-# 内核直接写回 honor_img_index.db；导出 kernel.json 并发布站点。
+# 内核直接写回 honor_img_index.db；导出 packages.json（内核内联）并发布站点。
 
 on:
   workflow_dispatch:
@@ -124,12 +124,11 @@ jobs:
           echo "honor-img scan kernel -t $THREADS --stats $EXTRA"
           uv run honor-img scan kernel -t "$THREADS" --stats $EXTRA
 
-      - name: Export kernel
+      - name: Export packages
         if: ${{ inputs.single_id == 0 }}
         run: |
-          uv run honor-img export kernel -o kernel.json
           uv run honor-img export -o packages.json
-          python3 -c "import json;print('kernel 条目', len(json.load(open('kernel.json'))))"
+          python3 -c "import json;d=json.load(open('packages.json'));print('包', len(d), '| 内核', sum(1 for p in d if p.get('kernel')))"
 
       - name: Build site
         if: ${{ inputs.single_id == 0 }}
@@ -148,7 +147,7 @@ jobs:
           set -e
           git config user.name "lovelisy"
           git config user.email "182245995+lovelisy@users.noreply.github.com"
-          git add -A packages.json kernel.json
+          git add -A packages.json
           git diff --cached --quiet || git commit -m "kernel: $(date -u +%FT%TZ)"
           for i in 1 2 3 4; do
             git fetch -q origin master
@@ -182,10 +181,11 @@ jobs:
         run: |
           python3 - <<'PY' >> $GITHUB_STEP_SUMMARY
           import json, os
-          if os.path.exists("kernel.json"):
-            rows = json.load(open("kernel.json"))
+          if os.path.exists("packages.json"):
+            rows = json.load(open("packages.json"))
             print("| 项 | 值 |\n|---|---|")
-            print("| 内核条目 | %s |" % len(rows))
+            print("| 全量包 | %s |" % len(rows))
+            print("| 内核已解析 | %s |" % sum(1 for p in rows if p.get("kernel")))
           else:
-            print("no kernel.json")
+            print("no packages.json")
           PY

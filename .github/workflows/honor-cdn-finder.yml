@@ -1,6 +1,6 @@
 name: HonorCdnFinder
 
-# 扫描 CDN → 写入 honor_img_index.db → 导出 packages.json / kernel.json → 构建并发布站点。
+# 扫描 CDN → 写入 honor_img_index.db → 导出 packages.json（内核与元信息内联）→ 构建并发布站点。
 # 脚本使用统一 CLI（honor-img），本工作流负责调度与发布。
 #
 # 触发：
@@ -261,7 +261,7 @@ jobs:
 
           case "$EXTRA" in
             EXPORT_ONLY)
-              echo "仅导出：honor-img export && export kernel"
+              echo "仅导出：honor-img export"
               ;;
             KERNEL_ONLY)
               echo "补内核：honor-img scan kernel -t $THREADS"
@@ -277,8 +277,7 @@ jobs:
         run: |
           set -e
           uv run honor-img export -o packages.json
-          uv run honor-img export kernel -o kernel.json
-          python3 -c "import json;print('packages', len(json.load(open('packages.json'))), '| kernel', len(json.load(open('kernel.json'))))"
+          python3 -c "import json;d=json.load(open('packages.json'));print('packages', len(d), '| 内核', sum(1 for p in d if p.get('kernel')))"
 
       - name: Build site
         run: |
@@ -297,7 +296,7 @@ jobs:
           git config user.name "lovelisy"
           git config user.email "182245995+lovelisy@users.noreply.github.com"
           python3 -c "import json,time;json.dump({'last_scan':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),'packages':len(json.load(open('packages.json')))},open('scan-state.json','w'),ensure_ascii=False)"
-          git add -A packages.json kernel.json scan-state.json
+          git add -A packages.json scan-state.json
           git diff --cached --quiet && { echo "数据无变化，跳过提交"; exit 0; }
           git commit -m "data: $(date -u +%FT%TZ) $(python3 -c "import json;print(len(json.load(open('packages.json'))))") packages"
           for i in 1 2 3 4; do
