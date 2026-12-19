@@ -24,14 +24,28 @@
 
 `version_id` · `kernel` · `version` · `url` · `payload_offset` · `metadata_size`
 
-机型映射另见 `models.json`。两个工作流负责更新与发布：
+机型映射另见 `models.json`。两个工作流分工明确：
 
 | 工作流 | 触发 | 职责 |
 |---|:---:|---|
-| `HonorCdnFinder` | 每日 `schedule` / 外部 cron 调 `workflow_dispatch` | `scan all` 扫描提取内核 → `export` 导出 → 构建发布站点；内置 20 小时门限（`scan-state.json`），一天最多真正扫描一次 |
-| `Kernel index` | 手动 | `scan kernel` 补全内核，也可指定单个 versionID 查询 |
+| `HonorCdnFinder` | 定时（北京 12:00）/ 手动 | `scan all` 扫描 + 边扫边提取内核 → `export` 导出 → 构建发布站点。内置 20 小时门限（`scan-state.json`），一天最多真正扫描一次；**独占站点发布，一次运行只触发一次 Pages 构建** |
+| `Kernel index` | 仅手动 | `scan kernel` 补内核，支持单个 versionID 查询、强制重解、重试失败项；结果提交 `packages.json` 并上传 db artifact，**不发布站点**（避免额外 Pages 构建） |
 
-前端源码在 `gh-pages` 分支的 `web/`（`index.html` + `build.py`），构建前从该分支拉取；`honor_img_index.db` 由 Git LFS 跟踪，工作流之间用 artifact 传递。
+前端源码在 `gh-pages` 分支的 `web/`（`index.html` + `build.py`），构建前从该分支拉取；`honor_img_index.db` 由 Git LFS 跟踪，两个工作流之间用 artifact 传递。
+
+### 手动触发 HonorCdnFinder
+
+在 Actions 页点 `Run workflow` 时可填参数，常用的：
+
+| 参数 | 作用 |
+|---|---|
+| `mode` | `incremental`（默认，从库里最高版本往上追新）/ `up` / `down` / `both` / `full`（全量）/ `kernel`（仅补内核）/ `export_only`（仅重新导出发布） |
+| `force` | 忽略 20h 门限立即扫描（手动默认开） |
+| `skip_crawl` | 跳过扫描，只重新导出并发布站点 |
+| `threads` | 内核提取并发数（默认 20） |
+| `rate` / `window` | 请求速率与在飞窗口；被限速时可调小 / 开代理池 |
+
+> 注：GitHub 原生 `schedule` 的派发在不同仓库表现不一，若定时未生效，用手动触发或外部定时器调 `workflow_dispatch` 即可。
 
 ## 安装
 
