@@ -1,5 +1,797 @@
 [
   {
+    "version_id": 983710,
+    "kernel": "Linux version 5.15.194-android13-8-00038-g853eb7b6b965-ab15936612 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Jul 24 14:10:46 UTC 2026",
+    "version": "11.0.0.127",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v983710/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 292660
+  },
+  {
+    "version_id": 983699,
+    "kernel": "Linux version 5.15.194-android13-8-00038-g853eb7b6b965-ab15936612 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Jul 24 14:10:46 UTC 2026",
+    "version": "11.0.0.124",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v983699/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 264190
+  },
+  {
+    "version_id": 983670,
+    "kernel": "Linux version 5.15.194-android13-8-00038-g853eb7b6b965-ab15936612 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Jul 24 14:10:46 UTC 2026",
+    "version": "11.0.0.127",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v983670/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 287339
+  },
+  {
+    "version_id": 983659,
+    "kernel": "Linux version 5.15.194-android13-8-00038-g853eb7b6b965-ab15936612 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Jul 24 14:10:46 UTC 2026",
+    "version": "11.0.0.121",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v983659/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 299166
+  },
+  {
+    "version_id": 983630,
+    "kernel": "Linux version 5.10.252-android12-9-00009-gf960ed27302b-ab15212796 (build-user@build-host) (Android (7284624, based on r416183b) clang version 12.0.5 (https://android.googlesource.com/toolchain/llvm-project c935d99d7cf2016289302412d708641d52d2f7ee), LLD 12.0.5 (/buildbot/src/android/llvm-toolchain/out/llvm-project",
+    "version": "8.0.0.420",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v983630/f1/full/update_full_base.zip",
+    "payload_offset": 808,
+    "metadata_size": 241408
+  },
+  {
+    "version_id": 983611,
+    "kernel": "Linux version 5.10.252-android12-9-00009-gf960ed27302b-ab15212796 (build-user@build-host) (Android (7284624, based on r416183b) clang version 12.0.5 (https://android.googlesource.com/toolchain/llvm-project c935d99d7cf2016289302412d708641d52d2f7ee), LLD 12.0.5 (/buildbot/src/android/llvm-toolchain/out/llvm-project",
+    "version": "8.0.0.418",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v983611/f1/full/update_full_base.zip",
+    "payload_offset": 808,
+    "metadata_size": 241409
+  },
+  {
+    "version_id": 983608,
+    "kernel": "Linux version 6.6.118-android15-8-g21be90ecfb5e-ab15480137-4k (kleaf@build-host) (Android (11368308, +pgo, +bolt, +lto, +mlgo, based on r510928) clang version 18.0.0 (https://android.googlesource.com/toolchain/llvm-project 477610d4d0d988e69dbc3fae4fe86bff3f07f2b5), LLD 18.0.0) #1 SMP PREEMPT Fri May 22 09:39:08 U",
+    "version": "9.0.0.526",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v983608/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 270906
+  },
+  {
+    "version_id": 983587,
+    "kernel": "Linux version 5.10.117-android12-9-gd0535f5f36f2 (build-user@build-host) (Android (7284624, based on r416183b) clang version 12.0.5 (https://android.googlesource.com/toolchain/llvm-project c935d99d7cf2016289302412d708641d52d2f7ee), LLD 12.0.5 (/buildbot/src/android/llvm-toolchain/out/llvm-project/lld c935d99d7cf2",
+    "version": "7.1.0.133",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v983587/f1/full/update_full_base.zip",
+    "payload_offset": 772,
+    "metadata_size": 268916
+  },
+  {
+    "version_id": 983571,
+    "kernel": "Linux version 6.6.118-android15-8-g064a026b7e84-4k (kleaf@build-host) (Android (11368308, +pgo, +bolt, +lto, +mlgo, based on r510928) clang version 18.0.0 (https://android.googlesource.com/toolchain/llvm-project 477610d4d0d988e69dbc3fae4fe86bff3f07f2b5), LLD 18.0.0) #1 SMP PREEMPT Tue Dec  1 17:01:48 UTC 2026",
+    "version": "9.0.0.199",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v983571/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 234716
+  },
+  {
+    "version_id": 983566,
+    "kernel": "Linux version 6.6.118-android15-8-g064a026b7e84-4k (kleaf@build-host) (Android (11368308, +pgo, +bolt, +lto, +mlgo, based on r510928) clang version 18.0.0 (https://android.googlesource.com/toolchain/llvm-project 477610d4d0d988e69dbc3fae4fe86bff3f07f2b5), LLD 18.0.0) #1 SMP PREEMPT Tue Dec  1 17:01:48 UTC 2026",
+    "version": "9.0.0.199",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v983566/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 234716
+  },
+  {
+    "version_id": 983562,
+    "kernel": "Linux version 6.6.118-android15-8-g21be90ecfb5e-ab15480137-4k (kleaf@build-host) (Android (11368308, +pgo, +bolt, +lto, +mlgo, based on r510928) clang version 18.0.0 (https://android.googlesource.com/toolchain/llvm-project 477610d4d0d988e69dbc3fae4fe86bff3f07f2b5), LLD 18.0.0) #1 SMP PREEMPT Fri May 22 09:39:08 U",
+    "version": "9.0.0.258",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v983562/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 270906
+  },
+  {
+    "version_id": 983529,
+    "kernel": "Linux version 5.15.194-android13-8-00038-g853eb7b6b965-ab15936612 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Jul 24 14:10:46 UTC 2026",
+    "version": "11.0.0.121(log)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v983529/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 301255
+  },
+  {
+    "version_id": 983506,
+    "kernel": "Linux version 6.6.139-android15-8-g5d4eda39ff22-ab16881058-4k (kleaf@build-host) (Android (11368308, +pgo, +bolt, +lto, +mlgo, based on r510928) clang version 18.0.0 (https://android.googlesource.com/toolchain/llvm-project 477610d4d0d988e69dbc3fae4fe86bff3f07f2b5), LLD 18.0.0) #1 SMP PREEMPT Mon Nov  9 22:17:22 U",
+    "version": "11.0.0.127",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v983506/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 361023
+  },
+  {
+    "version_id": 983491,
+    "kernel": "Linux version 6.6.139-android15-8-g5d4eda39ff22-ab16881058-4k (kleaf@build-host) (Android (11368308, +pgo, +bolt, +lto, +mlgo, based on r510928) clang version 18.0.0 (https://android.googlesource.com/toolchain/llvm-project 477610d4d0d988e69dbc3fae4fe86bff3f07f2b5), LLD 18.0.0) #1 SMP PREEMPT Mon Nov  9 22:17:22 U",
+    "version": "11.0.0.122",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v983491/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 282637
+  },
+  {
+    "version_id": 983464,
+    "kernel": "Linux version 5.10.252-android12-9-00009-gf960ed27302b-ab15212796 (build-user@build-host) (Android (7284624, based on r416183b) clang version 12.0.5 (https://android.googlesource.com/toolchain/llvm-project c935d99d7cf2016289302412d708641d52d2f7ee), LLD 12.0.5 (/buildbot/src/android/llvm-toolchain/out/llvm-project",
+    "version": "8.0.0.265",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v983464/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 274164
+  },
+  {
+    "version_id": 983463,
+    "kernel": "Linux version 5.10.252-android12-9-00009-gf960ed27302b-ab15212796 (build-user@build-host) (Android (7284624, based on r416183b) clang version 12.0.5 (https://android.googlesource.com/toolchain/llvm-project c935d99d7cf2016289302412d708641d52d2f7ee), LLD 12.0.5 (/buildbot/src/android/llvm-toolchain/out/llvm-project",
+    "version": "9.0.0.192",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v983463/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 272052
+  },
+  {
+    "version_id": 983360,
+    "kernel": "Linux version 5.15.194-android13-8-00038-g853eb7b6b965-ab15936612 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Jul 24 14:10:46 UTC 2026",
+    "version": "11.0.0.122(log)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v983360/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 265328
+  },
+  {
+    "version_id": 983350,
+    "kernel": "Linux version 5.15.194-android13-8-gaa5549078519 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Tue Dec 1 02:27:45 UTC 2026",
+    "version": "8.0.0.441",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v983350/f1/full/update_full_base.zip",
+    "payload_offset": 808,
+    "metadata_size": 225404
+  },
+  {
+    "version_id": 983278,
+    "kernel": "Linux version 5.15.194-android13-8-gc095f79fdd5f (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Tue Dec 1 02:26:44 UTC 2026",
+    "version": "8.0.0.376",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v983278/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 231374
+  },
+  {
+    "version_id": 983264,
+    "kernel": "Linux version 5.10.252-android12-9-00009-gf960ed27302b-ab15212796 (build-user@build-host) (Android (7284624, based on r416183b) clang version 12.0.5 (https://android.googlesource.com/toolchain/llvm-project c935d99d7cf2016289302412d708641d52d2f7ee), LLD 12.0.5 (/buildbot/src/android/llvm-toolchain/out/llvm-project",
+    "version": "8.0.0.264",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v983264/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 269421
+  },
+  {
+    "version_id": 983259,
+    "kernel": "Linux version 5.15.194-android13-8-gf4337b6c9fb3 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Tue Dec 1 02:32:31 UTC 2026",
+    "version": "8.0.0.375",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v983259/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 231374
+  },
+  {
+    "version_id": 983256,
+    "kernel": "Linux version 6.1.157-android14-11-gc7dd3fa941b3-ab15371444 (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu May  7 23:55:",
+    "version": "11.0.0.140",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v983256/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 375571
+  },
+  {
+    "version_id": 983217,
+    "kernel": "Linux version 5.10.252-android12-9-00009-gf960ed27302b-ab15212796 (build-user@build-host) (Android (7284624, based on r416183b) clang version 12.0.5 (https://android.googlesource.com/toolchain/llvm-project c935d99d7cf2016289302412d708641d52d2f7ee), LLD 12.0.5 (/buildbot/src/android/llvm-toolchain/out/llvm-project",
+    "version": "8.0.0.414",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v983217/f1/full/update_full_base.zip",
+    "payload_offset": 808,
+    "metadata_size": 241408
+  },
+  {
+    "version_id": 983205,
+    "kernel": "Linux version 5.15.194-android13-8-00038-g853eb7b6b965-ab15936612 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Jul 24 14:10:46 UTC 2026",
+    "version": "9.0.0.282",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v983205/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 298100
+  },
+  {
+    "version_id": 983199,
+    "kernel": "Linux version 5.15.194-android13-8-00038-g853eb7b6b965-ab15936612 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Jul 24 14:10:46 UTC 2026",
+    "version": "9.0.0.283",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v983199/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 298101
+  },
+  {
+    "version_id": 982806,
+    "kernel": "Linux version 6.1.157-android14-11-g5dfe68921a06 (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu Nov 26 08:24:15 UTC 2026",
+    "version": "11.0.0.132",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v982806/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 413751
+  },
+  {
+    "version_id": 982802,
+    "kernel": "Linux version 6.1.157-android14-11-g5dfe68921a06 (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu Nov 26 08:24:15 UTC 2026",
+    "version": "11.0.0.132",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v982802/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 411929
+  },
+  {
+    "version_id": 982796,
+    "kernel": "Linux version 6.1.157-android14-11-gdeddd23ead12 (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu Nov 26 08:23:56 UTC 2026",
+    "version": "11.0.0.132",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v982796/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 432808
+  },
+  {
+    "version_id": 982646,
+    "kernel": "Linux version 6.6.118-android15-8-g443a198f58bf-ab16467009-4k (kleaf@build-host) (Android (11368308, +pgo, +bolt, +lto, +mlgo, based on r510928) clang version 18.0.0 (https://android.googlesource.com/toolchain/llvm-project 477610d4d0d988e69dbc3fae4fe86bff3f07f2b5), LLD 18.0.0) #1 SMP PREEMPT Tue Sep 29 05:28:02 U",
+    "version": "11.0.0.127",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v982646/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 510603
+  },
+  {
+    "version_id": 982603,
+    "kernel": "Linux version 6.12.58-android16-6-g3a7ac1674240-abogki541502914-4k (kleaf@build-host) (Android (14043575, +pgo, +bolt, +lto, +mlgo, based on r536225) clang version 19.0.1 (https://android.googlesource.com/toolchain/llvm-project b3a530ec6537146650e42be89f1089e9a3588460), LLD 19.0.1) #1 SMP PREEMPT Tue Jul 28 12:52",
+    "version": "11.0.0.117(SP3)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v982603/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 383200
+  },
+  {
+    "version_id": 982476,
+    "kernel": "Linux version 6.12.81-android16-6-g890797cbdad4-abogki586174351-4k (kleaf@build-host) (Android (14043575, +pgo, +bolt, +lto, +mlgo, based on r536225) clang version 19.0.1 (https://android.googlesource.com/toolchain/llvm-project b3a530ec6537146650e42be89f1089e9a3588460), LLD 19.0.1) #1 SMP PREEMPT Sun Nov 15 12:03",
+    "version": "11.0.0.130(SP6)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v982476/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 399261
+  },
+  {
+    "version_id": 982395,
+    "kernel": "Linux version 5.15.194-android13-8-00038-g853eb7b6b965-ab15936612 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Jul 24 14:10:46 UTC 2026",
+    "version": "11.0.0.124",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v982395/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 320652
+  },
+  {
+    "version_id": 982317,
+    "kernel": "Linux version 5.15.194-android13-8-00038-g853eb7b6b965-ab15936612 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Jul 24 14:10:46 UTC 2026",
+    "version": "10.0.0.195",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v982317/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 216707
+  },
+  {
+    "version_id": 982308,
+    "kernel": "Linux version 5.10.252-android12-9-00009-gf960ed27302b-ab15212796 (build-user@build-host) (Android (7284624, based on r416183b) clang version 12.0.5 (https://android.googlesource.com/toolchain/llvm-project c935d99d7cf2016289302412d708641d52d2f7ee), LLD 12.0.5 (/buildbot/src/android/llvm-toolchain/out/llvm-project",
+    "version": "8.0.0.410",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v982308/f1/full/update_full_base.zip",
+    "payload_offset": 808,
+    "metadata_size": 241409
+  },
+  {
+    "version_id": 982294,
+    "kernel": "Linux version 5.15.194-android13-8-00038-g853eb7b6b965-ab15936612 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Jul 24 14:10:46 UTC 2026",
+    "version": "8.0.0.312",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v982294/f1/full/update_full_base.zip",
+    "payload_offset": 808,
+    "metadata_size": 263603
+  },
+  {
+    "version_id": 982288,
+    "kernel": "Linux version 5.10.252-android12-9-00009-gf960ed27302b-ab15212796 (build-user@build-host) (Android (7284624, based on r416183b) clang version 12.0.5 (https://android.googlesource.com/toolchain/llvm-project c935d99d7cf2016289302412d708641d52d2f7ee), LLD 12.0.5 (/buildbot/src/android/llvm-toolchain/out/llvm-project",
+    "version": "9.0.0.216",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v982288/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 306688
+  },
+  {
+    "version_id": 982283,
+    "kernel": "Linux version 5.10.252-android12-9-00009-gf960ed27302b-ab15212796 (build-user@build-host) (Android (7284624, based on r416183b) clang version 12.0.5 (https://android.googlesource.com/toolchain/llvm-project c935d99d7cf2016289302412d708641d52d2f7ee), LLD 12.0.5 (/buildbot/src/android/llvm-toolchain/out/llvm-project",
+    "version": "9.0.0.215",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v982283/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 306688
+  },
+  {
+    "version_id": 982280,
+    "kernel": "Linux version 6.6.118-android15-8-gc901ea41aa32-ab15981388-4k (kleaf@build-host) (Android (11368308, +pgo, +bolt, +lto, +mlgo, based on r510928) clang version 18.0.0 (https://android.googlesource.com/toolchain/llvm-project 477610d4d0d988e69dbc3fae4fe86bff3f07f2b5), LLD 18.0.0) #1 SMP PREEMPT Thu Jul 30 02:48:45 U",
+    "version": "11.0.0.142",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v982280/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 368076
+  },
+  {
+    "version_id": 982238,
+    "kernel": "Linux version 5.15.194-android13-8-00038-g853eb7b6b965-ab15936612 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Jul 24 14:10:46 UTC 2026",
+    "version": "8.0.0.317",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v982238/f1/full/update_full_base.zip",
+    "payload_offset": 808,
+    "metadata_size": 263604
+  },
+  {
+    "version_id": 982235,
+    "kernel": "Linux version 5.10.252-android12-9-00009-gf960ed27302b-ab15212796 (build-user@build-host) (Android (7284624, based on r416183b) clang version 12.0.5 (https://android.googlesource.com/toolchain/llvm-project c935d99d7cf2016289302412d708641d52d2f7ee), LLD 12.0.5 (/buildbot/src/android/llvm-toolchain/out/llvm-project",
+    "version": "8.0.0.421",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v982235/f1/full/update_full_base.zip",
+    "payload_offset": 808,
+    "metadata_size": 241406
+  },
+  {
+    "version_id": 982188,
+    "kernel": "Linux version 6.6.139-android15-8-g51a21ba1eeac-abogki583315530-4k (kleaf@build-host) (Android (11368308, +pgo, +bolt, +lto, +mlgo, based on r510928) clang version 18.0.0 (https://android.googlesource.com/toolchain/llvm-project 477610d4d0d988e69dbc3fae4fe86bff3f07f2b5), LLD 18.0.0) #1 SMP PREEMPT Sun Nov  8 12:00",
+    "version": "11.0.0.111(SP20)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v982188/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 280315
+  },
+  {
+    "version_id": 982163,
+    "kernel": "Linux version 6.6.118-android15-8-g21be90ecfb5e-ab15480137-4k (kleaf@build-host) (Android (11368308, +pgo, +bolt, +lto, +mlgo, based on r510928) clang version 18.0.0 (https://android.googlesource.com/toolchain/llvm-project 477610d4d0d988e69dbc3fae4fe86bff3f07f2b5), LLD 18.0.0) #1 SMP PREEMPT Fri May 22 09:39:08 U",
+    "version": "9.0.0.253",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v982163/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 270906
+  },
+  {
+    "version_id": 982156,
+    "kernel": "Linux version 5.15.194-android13-8-g0689b73e222c (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Tue Dec 1 02:29:14 UTC 2026",
+    "version": "8.0.0.433",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v982156/f1/full/update_full_base.zip",
+    "payload_offset": 808,
+    "metadata_size": 225404
+  },
+  {
+    "version_id": 981752,
+    "kernel": "Linux version 5.15.194-android13-8-00038-g853eb7b6b965-ab15936612 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Jul 24 14:10:46 UTC 2026",
+    "version": "8.0.0.313",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v981752/f1/full/update_full_base.zip",
+    "payload_offset": 808,
+    "metadata_size": 263603
+  },
+  {
+    "version_id": 981714,
+    "kernel": "Linux version 6.12.81-android16-6-g890797cbdad4-abogki586174351-4k (kleaf@build-host) (Android (14043575, +pgo, +bolt, +lto, +mlgo, based on r536225) clang version 19.0.1 (https://android.googlesource.com/toolchain/llvm-project b3a530ec6537146650e42be89f1089e9a3588460), LLD 19.0.1) #1 SMP PREEMPT Sun Nov 15 12:03",
+    "version": "11.0.0.130(SP30)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v981714/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 399263
+  },
+  {
+    "version_id": 981682,
+    "kernel": "Linux version 6.6.139-android15-8-g51a21ba1eeac-abogki583315530-4k (kleaf@build-host) (Android (11368308, +pgo, +bolt, +lto, +mlgo, based on r510928) clang version 18.0.0 (https://android.googlesource.com/toolchain/llvm-project 477610d4d0d988e69dbc3fae4fe86bff3f07f2b5), LLD 18.0.0) #1 SMP PREEMPT Sun Nov  8 12:00",
+    "version": "11.0.0.105(SP20)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v981682/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 362455
+  },
+  {
+    "version_id": 981447,
+    "kernel": "Linux version 6.6.118-android15-8-g893e848657cc-4k (kleaf@build-host) (Android (11368308, +pgo, +bolt, +lto, +mlgo, based on r510928) clang version 18.0.0 (https://android.googlesource.com/toolchain/llvm-project 477610d4d0d988e69dbc3fae4fe86bff3f07f2b5), LLD 18.0.0) #1 SMP PREEMPT Tue Mar  3 06:16:36 UTC 2026",
+    "version": "9.0.0.211",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v981447/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 228395
+  },
+  {
+    "version_id": 981442,
+    "kernel": "Linux version 5.15.194-android13-8-00038-g853eb7b6b965-ab15936612 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Jul 24 14:10:46 UTC 2026",
+    "version": "8.0.0.311",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v981442/f1/full/update_full_base.zip",
+    "payload_offset": 808,
+    "metadata_size": 263601
+  },
+  {
+    "version_id": 981433,
+    "kernel": "Linux version 5.15.194-android13-8-00038-g853eb7b6b965-ab15936612 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Jul 24 14:10:46 UTC 2026",
+    "version": "9.0.0.235",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v981433/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 300528
+  },
+  {
+    "version_id": 981429,
+    "kernel": "Linux version 5.10.252-android12-9-g330bb503ac5a-dirty (build-user@build-host) (Android (7284624, based on r416183b) clang version 12.0.5 (https://android.googlesource.com/toolchain/llvm-project c935d99d7cf2016289302412d708641d52d2f7ee), LLD 12.0.5 (/buildbot/src/android/llvm-toolchain/out/llvm-project/lld c935d9",
+    "version": "8.0.0.383",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v981429/f1/full/update_full_base.zip",
+    "payload_offset": 808,
+    "metadata_size": 217958
+  },
+  {
+    "version_id": 981423,
+    "kernel": "Linux version 5.10.252-android12-9-00009-gf960ed27302b-ab15212796 (build-user@build-host) (Android (7284624, based on r416183b) clang version 12.0.5 (https://android.googlesource.com/toolchain/llvm-project c935d99d7cf2016289302412d708641d52d2f7ee), LLD 12.0.5 (/buildbot/src/android/llvm-toolchain/out/llvm-project",
+    "version": "9.0.0.190",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v981423/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 285834
+  },
+  {
+    "version_id": 981371,
+    "kernel": "Linux version 6.12.58-android16-6-g459a4285ccf8-abogki532718632-4k (kleaf@build-host) (Android (14043575, +pgo, +bolt, +lto, +mlgo, based on r536225) clang version 19.0.1 (https://android.googlesource.com/toolchain/llvm-project b3a530ec6537146650e42be89f1089e9a3588460), LLD 19.0.1) #1 SMP PREEMPT Sun Jul  5 12:01",
+    "version": "10.0.0.500",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v981371/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 378737
+  },
+  {
+    "version_id": 981366,
+    "kernel": "Linux version 6.12.58-android16-6-g4792ecc0258f-abogki361520241-4k (kleaf@build-host) (Android (14043575, +pgo, +bolt, +lto, +mlgo, based on r536225) clang version 19.0.1 (https://android.googlesource.com/toolchain/llvm-project b3a530ec6537146650e42be89f1089e9a3588460), LLD 19.0.1) #1 SMP PREEMPT Wed Nov  4 09:12",
+    "version": "11.0.0.500(SP27)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v981366/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 385790
+  },
+  {
+    "version_id": 981361,
+    "kernel": "Linux version 6.12.58-android16-6-g4792ecc0258f-abogki361520241-4k (kleaf@build-host) (Android (14043575, +pgo, +bolt, +lto, +mlgo, based on r536225) clang version 19.0.1 (https://android.googlesource.com/toolchain/llvm-project b3a530ec6537146650e42be89f1089e9a3588460), LLD 19.0.1) #1 SMP PREEMPT Wed Nov  4 09:12",
+    "version": "11.0.0.500(SP27)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v981361/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 392017
+  },
+  {
+    "version_id": 981337,
+    "kernel": "Linux version 5.10.252-android12-9-00009-gf960ed27302b-ab15212796 (build-user@build-host) (Android (7284624, based on r416183b) clang version 12.0.5 (https://android.googlesource.com/toolchain/llvm-project c935d99d7cf2016289302412d708641d52d2f7ee), LLD 12.0.5 (/buildbot/src/android/llvm-toolchain/out/llvm-project",
+    "version": "10.0.0.162",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v981337/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 302210
+  },
+  {
+    "version_id": 981319,
+    "kernel": "Linux version 6.1.157-android14-11-gc7dd3fa941b3-ab15371444 (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu May  7 23:55:",
+    "version": "11.0.0.136",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v981319/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 401652
+  },
+  {
+    "version_id": 981203,
+    "kernel": "Linux version 6.6.139-android15-8-g7c8257790178-ab16635604-4k (kleaf@build-host) (Android (11368308, +pgo, +bolt, +lto, +mlgo, based on r510928) clang version 18.0.0 (https://android.googlesource.com/toolchain/llvm-project 477610d4d0d988e69dbc3fae4fe86bff3f07f2b5), LLD 18.0.0) #1 SMP PREEMPT Fri Oct 16 03:00:21 U",
+    "version": "11.0.0.111",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v981203/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 277243
+  },
+  {
+    "version_id": 981155,
+    "kernel": "Linux version 6.1.157-android14-11-gc7dd3fa941b3-ab15371444 (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu May  7 23:55:",
+    "version": "11.0.0.136",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v981155/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 417317
+  },
+  {
+    "version_id": 981136,
+    "kernel": "Linux version 6.12.81-android16-6-g890797cbdad4-abogki586174351-4k (kleaf@build-host) (Android (14043575, +pgo, +bolt, +lto, +mlgo, based on r536225) clang version 19.0.1 (https://android.googlesource.com/toolchain/llvm-project b3a530ec6537146650e42be89f1089e9a3588460), LLD 19.0.1) #1 SMP PREEMPT Sun Nov 15 12:03",
+    "version": "11.0.0.125(SP2)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v981136/f1/full/update_full_base.zip",
+    "payload_offset": 836,
+    "metadata_size": 508105
+  },
+  {
+    "version_id": 981013,
+    "kernel": "Linux version 6.6.139-android15-8-g160d27909d27-abogki586174352-4k (kleaf@build-host) (Android (11368308, +pgo, +bolt, +lto, +mlgo, based on r510928) clang version 18.0.0 (https://android.googlesource.com/toolchain/llvm-project 477610d4d0d988e69dbc3fae4fe86bff3f07f2b5), LLD 18.0.0) #1 SMP PREEMPT Sun Nov 15 12:00",
+    "version": "11.0.0.121(SP1)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v981013/f1/full/update_full_base.zip",
+    "payload_offset": 836,
+    "metadata_size": 431904
+  },
+  {
+    "version_id": 981006,
+    "kernel": "Linux version 6.18.21-android17-5-gfee2325de189-abogki572422516-4k (kleaf@build-host) (Android (15323222, +pgo, +bolt, +lto, +mlgo, based on r584948c) clang version 22.0.1 (https://android.googlesource.com/toolchain/llvm-project 2d65e4108033380e6fe8e08b1f1826cd2bfb0c99), LLD 22.0.1 (/mnt/disks/build-disk/src/goog",
+    "version": "11.0.0.112(SP9log)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v981006/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 275772
+  },
+  {
+    "version_id": 980996,
+    "kernel": "Linux version 6.18.21-android17-5-gfee2325de189-abogki572422516-4k (kleaf@build-host) (Android (15323222, +pgo, +bolt, +lto, +mlgo, based on r584948c) clang version 22.0.1 (https://android.googlesource.com/toolchain/llvm-project 2d65e4108033380e6fe8e08b1f1826cd2bfb0c99), LLD 22.0.1 (/mnt/disks/build-disk/src/goog",
+    "version": "11.0.0.112(SP9)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v980996/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 275735
+  },
+  {
+    "version_id": 980960,
+    "kernel": "Linux version 5.15.194-android13-8-00038-g853eb7b6b965-ab15936612 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Jul 24 14:10:46 UTC 2026",
+    "version": "11.0.0.126",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v980960/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 344271
+  },
+  {
+    "version_id": 980951,
+    "kernel": "Linux version 5.15.194-android13-8-00038-g853eb7b6b965-ab15936612 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Jul 24 14:10:46 UTC 2026",
+    "version": "11.0.0.127",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v980951/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 345882
+  },
+  {
+    "version_id": 980936,
+    "kernel": "Linux version 5.15.194-android13-8-g0284f9e873da (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Nov 27 07:07:40 UTC 2026",
+    "version": "8.0.0.431",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v980936/f1/full/update_full_base.zip",
+    "payload_offset": 808,
+    "metadata_size": 225403
+  },
+  {
+    "version_id": 980894,
+    "kernel": "Linux version 6.12.58-android16-6-g09eda8c8505a-ab15950084-4k (kleaf@build-host) (Android (14043575, +pgo, +bolt, +lto, +mlgo, based on r536225) clang version 19.0.1 (https://android.googlesource.com/toolchain/llvm-project b3a530ec6537146650e42be89f1089e9a3588460), LLD 19.0.1) #1 SMP PREEMPT Mon Jul 27 12:15:30 U",
+    "version": "10.0.0.165",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v980894/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 295928
+  },
+  {
+    "version_id": 980805,
+    "kernel": "Linux version 5.15.194-android13-8-ge92e657edb73 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Nov 27 06:27:58 UTC 2026",
+    "version": "8.0.0.373",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v980805/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 231374
+  },
+  {
+    "version_id": 980796,
+    "kernel": "Linux version 6.1.157-android14-11-gc7dd3fa941b3-ab15371444 (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu May  7 23:55:",
+    "version": "11.0.0.136",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v980796/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 317325
+  },
+  {
+    "version_id": 980786,
+    "kernel": "Linux version 5.15.194-android13-8-gd9cae183e049 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Nov 27 06:25:46 UTC 2026",
+    "version": "8.0.0.372",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v980786/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 231374
+  },
+  {
+    "version_id": 980770,
+    "kernel": "Linux version 5.10.252-android12-9-gc789c0751570-dirty (build-user@build-host) (Android (7284624, based on r416183b) clang version 12.0.5 (https://android.googlesource.com/toolchain/llvm-project c935d99d7cf2016289302412d708641d52d2f7ee), LLD 12.0.5 (/buildbot/src/android/llvm-toolchain/out/llvm-project/lld c935d9",
+    "version": "8.0.0.350",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v980770/f1/full/update_full_base.zip",
+    "payload_offset": 808,
+    "metadata_size": 217816
+  },
+  {
+    "version_id": 980651,
+    "kernel": "Linux version 4.19.157-perf+ (android@localhost) (clang version 10.0.7 for Android NDK, GNU ld (binutils-2.27-bd24d23f) 2.27.0.20170315) #1 SMP PREEMPT Wed Jun 21 18:01:05 CST 2023",
+    "version": "7.1.0.115",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v980651/f1/full/update_full_base.zip",
+    "payload_offset": 808,
+    "metadata_size": 215992
+  },
+  {
+    "version_id": 980627,
+    "kernel": "Linux version 5.15.194-android13-8-g24edf6cce7af (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Nov 27 07:09:12 UTC 2026",
+    "version": "8.0.0.430",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v980627/f1/full/update_full_base.zip",
+    "payload_offset": 808,
+    "metadata_size": 225404
+  },
+  {
+    "version_id": 980624,
+    "kernel": "Linux version 6.6.118-android15-8-g21be90ecfb5e-ab15480137-4k (kleaf@build-host) (Android (11368308, +pgo, +bolt, +lto, +mlgo, based on r510928) clang version 18.0.0 (https://android.googlesource.com/toolchain/llvm-project 477610d4d0d988e69dbc3fae4fe86bff3f07f2b5), LLD 18.0.0) #1 SMP PREEMPT Fri May 22 09:39:08 U",
+    "version": "9.0.0.252",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v980624/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 270719
+  },
+  {
+    "version_id": 980616,
+    "kernel": "Linux version 5.10.252-android12-9-g3f5e7bef9800-dirty (build-user@build-host) (Android (7284624, based on r416183b) clang version 12.0.5 (https://android.googlesource.com/toolchain/llvm-project c935d99d7cf2016289302412d708641d52d2f7ee), LLD 12.0.5 (/buildbot/src/android/llvm-toolchain/out/llvm-project/lld c935d9",
+    "version": "8.0.0.382",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v980616/f1/full/update_full_base.zip",
+    "payload_offset": 808,
+    "metadata_size": 217957
+  },
+  {
+    "version_id": 980610,
+    "kernel": "Linux version 5.15.194-android13-8-00038-g853eb7b6b965-ab15936612 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Jul 24 14:10:46 UTC 2026",
+    "version": "9.0.0.278",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v980610/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 298368
+  },
+  {
+    "version_id": 980545,
+    "kernel": "Linux version 5.10.252-android12-9-g466478ad65aa (build-user@build-host) (Android (7284624, based on r416183b) clang version 12.0.5 (https://android.googlesource.com/toolchain/llvm-project c935d99d7cf2016289302412d708641d52d2f7ee), LLD 12.0.5 (/buildbot/src/android/llvm-toolchain/out/llvm-project/lld c935d99d7cf2",
+    "version": "10.0.0.200(SP1)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v980545/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 425411
+  },
+  {
+    "version_id": 980477,
+    "kernel": "Linux version 6.6.139-android15-8-g51a21ba1eeac-abogki583315530-4k (kleaf@build-host) (Android (11368308, +pgo, +bolt, +lto, +mlgo, based on r510928) clang version 18.0.0 (https://android.googlesource.com/toolchain/llvm-project 477610d4d0d988e69dbc3fae4fe86bff3f07f2b5), LLD 18.0.0) #1 SMP PREEMPT Sun Nov  8 12:00",
+    "version": "11.0.0.110(SP20)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v980477/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 280316
+  },
+  {
+    "version_id": 980416,
+    "kernel": "Linux version 5.10.252-android12-9-g240cf8782771 (build-user@build-host) (Android (7284624, based on r416183b) clang version 12.0.5 (https://android.googlesource.com/toolchain/llvm-project c935d99d7cf2016289302412d708641d52d2f7ee), LLD 12.0.5 (/buildbot/src/android/llvm-toolchain/out/llvm-project/lld c935d99d7cf2",
+    "version": "10.0.0.200(SP1)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v980416/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 373538
+  },
+  {
+    "version_id": 980217,
+    "kernel": "Linux version 6.6.139-android15-8-g160d27909d27-abogki586174352-4k (kleaf@build-host) (Android (11368308, +pgo, +bolt, +lto, +mlgo, based on r510928) clang version 18.0.0 (https://android.googlesource.com/toolchain/llvm-project 477610d4d0d988e69dbc3fae4fe86bff3f07f2b5), LLD 18.0.0) #1 SMP PREEMPT Sun Nov 15 12:00",
+    "version": "11.0.0.120(SP9)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v980217/f1/full/update_full_base.zip",
+    "payload_offset": 836,
+    "metadata_size": 415221
+  },
+  {
+    "version_id": 980173,
+    "kernel": "Linux version 5.15.194-android13-8-00038-g853eb7b6b965-ab15936612 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Jul 24 14:10:46 UTC 2026",
+    "version": "11.0.0.130",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v980173/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 345891
+  },
+  {
+    "version_id": 980128,
+    "kernel": "Linux version 6.12.81-android16-6-g890797cbdad4-abogki586174351-4k (kleaf@build-host) (Android (14043575, +pgo, +bolt, +lto, +mlgo, based on r536225) clang version 19.0.1 (https://android.googlesource.com/toolchain/llvm-project b3a530ec6537146650e42be89f1089e9a3588460), LLD 19.0.1) #1 SMP PREEMPT Sun Nov 15 12:03",
+    "version": "11.0.0.125(SP31log)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v980128/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 318580
+  },
+  {
+    "version_id": 980116,
+    "kernel": "Linux version 6.12.81-android16-6-g890797cbdad4-abogki586174351-4k (kleaf@build-host) (Android (14043575, +pgo, +bolt, +lto, +mlgo, based on r536225) clang version 19.0.1 (https://android.googlesource.com/toolchain/llvm-project b3a530ec6537146650e42be89f1089e9a3588460), LLD 19.0.1) #1 SMP PREEMPT Sun Nov 15 12:03",
+    "version": "11.0.0.125(SP31)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v980116/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 318549
+  },
+  {
+    "version_id": 980104,
+    "kernel": "Linux version 6.12.81-android16-6-g890797cbdad4-abogki586174351-4k (kleaf@build-host) (Android (14043575, +pgo, +bolt, +lto, +mlgo, based on r536225) clang version 19.0.1 (https://android.googlesource.com/toolchain/llvm-project b3a530ec6537146650e42be89f1089e9a3588460), LLD 19.0.1) #1 SMP PREEMPT Sun Nov 15 12:03",
+    "version": "11.0.0.125(SP1log)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v980104/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 318579
+  },
+  {
+    "version_id": 980094,
+    "kernel": "Linux version 6.12.81-android16-6-g890797cbdad4-abogki586174351-4k (kleaf@build-host) (Android (14043575, +pgo, +bolt, +lto, +mlgo, based on r536225) clang version 19.0.1 (https://android.googlesource.com/toolchain/llvm-project b3a530ec6537146650e42be89f1089e9a3588460), LLD 19.0.1) #1 SMP PREEMPT Sun Nov 15 12:03",
+    "version": "11.0.0.125(SP1)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v980094/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 318548
+  },
+  {
+    "version_id": 979961,
+    "kernel": "Linux version 5.15.194-android13-8-00038-g853eb7b6b965-ab15936612 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Jul 24 14:10:46 UTC 2026",
+    "version": "11.0.0.125",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v979961/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 292658
+  },
+  {
+    "version_id": 979951,
+    "kernel": "Linux version 6.6.118-android15-8-g21be90ecfb5e-ab15480137-4k (kleaf@build-host) (Android (11368308, +pgo, +bolt, +lto, +mlgo, based on r510928) clang version 18.0.0 (https://android.googlesource.com/toolchain/llvm-project 477610d4d0d988e69dbc3fae4fe86bff3f07f2b5), LLD 18.0.0) #1 SMP PREEMPT Fri May 22 09:39:08 U",
+    "version": "9.0.0.254",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v979951/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 270906
+  },
+  {
+    "version_id": 979908,
+    "kernel": "Linux version 6.12.81-android16-6-g890797cbdad4-abogki586174351-4k (kleaf@build-host) (Android (14043575, +pgo, +bolt, +lto, +mlgo, based on r536225) clang version 19.0.1 (https://android.googlesource.com/toolchain/llvm-project b3a530ec6537146650e42be89f1089e9a3588460), LLD 19.0.1) #1 SMP PREEMPT Sun Nov 15 12:03",
+    "version": "11.0.0.130(SP2)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v979908/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 399263
+  },
+  {
+    "version_id": 979832,
+    "kernel": "Linux version 6.6.118-android15-8-g21be90ecfb5e-ab15480137-4k (kleaf@build-host) (Android (11368308, +pgo, +bolt, +lto, +mlgo, based on r510928) clang version 18.0.0 (https://android.googlesource.com/toolchain/llvm-project 477610d4d0d988e69dbc3fae4fe86bff3f07f2b5), LLD 18.0.0) #1 SMP PREEMPT Fri May 22 09:39:08 U",
+    "version": "9.0.0.256",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v979832/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 270719
+  },
+  {
+    "version_id": 979826,
+    "kernel": "Linux version 5.15.194-android13-8-00038-g853eb7b6b965-ab15936612 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Jul 24 14:10:46 UTC 2026",
+    "version": "8.0.0.522",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v979826/f1/full/update_full_base.zip",
+    "payload_offset": 808,
+    "metadata_size": 263603
+  },
+  {
+    "version_id": 979821,
+    "kernel": "Linux version 5.15.194-android13-8-00038-g853eb7b6b965-ab15936612 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Jul 24 14:10:46 UTC 2026",
+    "version": "11.0.0.131",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v979821/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 344277
+  },
+  {
+    "version_id": 979816,
+    "kernel": "Linux version 6.6.118-android15-8-g21be90ecfb5e-ab15480137-4k (kleaf@build-host) (Android (11368308, +pgo, +bolt, +lto, +mlgo, based on r510928) clang version 18.0.0 (https://android.googlesource.com/toolchain/llvm-project 477610d4d0d988e69dbc3fae4fe86bff3f07f2b5), LLD 18.0.0) #1 SMP PREEMPT Fri May 22 09:39:08 U",
+    "version": "9.0.0.359",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v979816/f1/full/update_full_base.zip",
+    "payload_offset": 808,
+    "metadata_size": 259717
+  },
+  {
+    "version_id": 979800,
+    "kernel": "Linux version 6.18.21-android17-5-gfee2325de189-abogki572422516-4k (kleaf@build-host) (Android (15323222, +pgo, +bolt, +lto, +mlgo, based on r584948c) clang version 22.0.1 (https://android.googlesource.com/toolchain/llvm-project 2d65e4108033380e6fe8e08b1f1826cd2bfb0c99), LLD 22.0.1 (/mnt/disks/build-disk/src/goog",
+    "version": "11.0.0.112(SP6log)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v979800/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 275766
+  },
+  {
+    "version_id": 979790,
+    "kernel": "Linux version 6.18.21-android17-5-gfee2325de189-abogki572422516-4k (kleaf@build-host) (Android (15323222, +pgo, +bolt, +lto, +mlgo, based on r584948c) clang version 22.0.1 (https://android.googlesource.com/toolchain/llvm-project 2d65e4108033380e6fe8e08b1f1826cd2bfb0c99), LLD 22.0.1 (/mnt/disks/build-disk/src/goog",
+    "version": "11.0.0.112(SP6)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v979790/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 275729
+  },
+  {
+    "version_id": 979714,
+    "kernel": "Linux version 6.12.81-android16-6-g52d15df5db87-abogki576042287-4k (kleaf@build-host) (Android (14043575, +pgo, +bolt, +lto, +mlgo, based on r536225) clang version 19.0.1 (https://android.googlesource.com/toolchain/llvm-project b3a530ec6537146650e42be89f1089e9a3588460), LLD 19.0.1) #1 SMP PREEMPT Wed Oct 28 02:24",
+    "version": "10.0.0.577(SP1)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v979714/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 281048
+  },
+  {
+    "version_id": 979711,
+    "kernel": "Linux version 6.12.81-android16-6-g52d15df5db87-abogki576042287-4k (kleaf@build-host) (Android (14043575, +pgo, +bolt, +lto, +mlgo, based on r536225) clang version 19.0.1 (https://android.googlesource.com/toolchain/llvm-project b3a530ec6537146650e42be89f1089e9a3588460), LLD 19.0.1) #1 SMP PREEMPT Wed Oct 28 02:24",
+    "version": "10.0.0.200(SP1)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v979711/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 281048
+  },
+  {
+    "version_id": 979536,
+    "kernel": "Linux version 6.6.139-android15-8-g160d27909d27-abogki586174352-4k (kleaf@build-host) (Android (11368308, +pgo, +bolt, +lto, +mlgo, based on r510928) clang version 18.0.0 (https://android.googlesource.com/toolchain/llvm-project 477610d4d0d988e69dbc3fae4fe86bff3f07f2b5), LLD 18.0.0) #1 SMP PREEMPT Sun Nov 15 12:00",
+    "version": "11.0.0.120(SP8)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v979536/f1/full/update_full_base.zip",
+    "payload_offset": 836,
+    "metadata_size": 431899
+  },
+  {
+    "version_id": 979509,
+    "kernel": "Linux version 6.12.81-android16-6-g890797cbdad4-abogki586174351-4k (kleaf@build-host) (Android (14043575, +pgo, +bolt, +lto, +mlgo, based on r536225) clang version 19.0.1 (https://android.googlesource.com/toolchain/llvm-project b3a530ec6537146650e42be89f1089e9a3588460), LLD 19.0.1) #1 SMP PREEMPT Sun Nov 15 12:03",
+    "version": "11.0.0.120(SP8)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v979509/f1/full/update_full_base.zip",
+    "payload_offset": 836,
+    "metadata_size": 436160
+  },
+  {
+    "version_id": 979424,
+    "kernel": "Linux version 6.6.139-android15-8-g160d27909d27-abogki586174352-4k (kleaf@build-host) (Android (11368308, +pgo, +bolt, +lto, +mlgo, based on r510928) clang version 18.0.0 (https://android.googlesource.com/toolchain/llvm-project 477610d4d0d988e69dbc3fae4fe86bff3f07f2b5), LLD 18.0.0) #1 SMP PREEMPT Sun Nov 15 12:00",
+    "version": "11.0.0.120(SP8)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v979424/f1/full/update_full_base.zip",
+    "payload_offset": 836,
+    "metadata_size": 415221
+  },
+  {
+    "version_id": 979360,
+    "kernel": "Linux version 6.1.157-android14-11-g5dfe68921a06 (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu Nov 26 08:24:15 UTC 2026",
+    "version": "11.0.0.131(SP1)",
+    "url": "https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v979360/f1/full/update_full_base.zip",
+    "payload_offset": 828,
+    "metadata_size": 413753
+  },
+  {
     "version_id": 979336,
     "kernel": "Linux version 6.1.157-android14-11-g5dfe68921a06 (build-user@build-host) (Android (10087095, +pgo, +bolt, +lto, -mlgo, based on r487747c) clang version 17.0.2 (https://android.googlesource.com/toolchain/llvm-project d9f89f4d16663d5012e5c09495f3b30ece3d2362), LLD 17.0.2) #1 SMP PREEMPT Thu Nov 26 08:24:15 UTC 2026",
     "version": "11.0.0.131(SP1)",
