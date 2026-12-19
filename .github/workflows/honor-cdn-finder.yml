@@ -4,13 +4,13 @@ name: HonorCdnFinder
 # 脚本使用统一 CLI（honor-img），本工作流负责调度与发布。
 #
 # 触发：
-# - schedule：每天北京 00:00（UTC 16:00），由 GitHub 原生定时触发。
+# - schedule：每天北京 12:00（UTC 04:00），由 GitHub 原生定时触发。
 # - workflow_dispatch：手动按钮，或外部定时器调用（force=false 走 20h gate）。
 # 是否真扫由 Should run 按 scan-state.json 判断（距上次满 20h）。
 
 on:
   schedule:
-    - cron: "0 16 * * *"   # 北京 00:00
+    - cron: "0 4 * * *"    # 北京 12:00
   workflow_dispatch:
     inputs:
       force:
