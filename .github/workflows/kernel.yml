@@ -2,8 +2,9 @@ name: Kernel index
 
 # 给已入库的全量包补提取内核版本（上游 honor-img scan kernel，内置多线程）。
 # 手动精查工具：仅在 Actions 页面手动触发，不再由 HonorCdnFinder 自动派发。
-# 内核写回 honor_img_index.db；导出 packages.json 提交 master，并上传 db artifact
-# 供下一轮扫描恢复。不发布 gh-pages（避免额外 Pages 构建），站点更新由 HonorCdnFinder 负责。
+# 内核写回 honor_img_index.db；导出 packages.json 提交 master、上传 db artifact，
+# 并重建发布 gh-pages，使手动补的内核同步到线上站点。
+# 单查模式（single_id）只打印结果，不写库、不提交、不发布。
 
 on:
   workflow_dispatch:
@@ -107,7 +108,7 @@ jobs:
           uv run honor-img export -o packages.json
           python3 -c "import json;d=json.load(open('packages.json'));print('包', len(d), '| 内核', sum(1 for p in d if p.get('kernel')))"
 
-      - name: Commit packages & upload db
+      - name: Commit packages
         if: ${{ inputs.single_id == 0 }}
         run: |
           set -e
@@ -134,6 +135,42 @@ jobs:
           retention-days: 30
           if-no-files-found: warn
           compression-level: 6
+
+      - name: Build site
+        if: ${{ inputs.single_id == 0 }}
+        run: |
+          set -e
+          # web 源码保存在 gh-pages 分支的 web/ 下，构建前取出
+          git fetch -q --depth=1 origin gh-pages
+          mkdir -p web
+          git archive FETCH_HEAD web | tar -x
+          python3 web/build.py
+          touch site/.nojekyll
+
+      - name: Publish gh-pages
+        if: ${{ inputs.single_id == 0 }}
+        run: |
+          set -e
+          cd site
+          git init -q -b gh-pages
+          git config user.name "lovelisy"
+          git config user.email "182245995+lovelisy@users.noreply.github.com"
+          REMOTE="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git remote add origin "$REMOTE"
+          git fetch -q --depth=1 origin gh-pages || true
+          # 保留 gh-pages 上的 web/ 源码目录（构建与发布共用），避免强推覆盖
+          if git cat-file -e FETCH_HEAD:web/build.py 2>/dev/null; then
+            git archive FETCH_HEAD web | tar -x
+          fi
+          OLD=$(git rev-parse FETCH_HEAD^{tree} 2>/dev/null || echo none)
+          git add -A
+          NEW=$(git write-tree)
+          if [ "$NEW" = "$OLD" ]; then
+            echo "站点内容无变化，跳过 gh-pages 推送（省一次 Pages 构建）"
+            exit 0
+          fi
+          git commit -q -m "site: $(date -u +%FT%TZ)"
+          git push -f -q origin gh-pages
 
       - name: Summary
         if: always()
