@@ -82,7 +82,9 @@ def extract_kernel_from_image(img: bytes) -> str:
             raise PayloadError(f"内核 gzip 解压失败: {exc}") from exc
     elif k[:4].hex() in ("02214c18", "04224d18"):
         k = _decompress_lz4(k)
-    m = re.search(rb"Linux version [^\x00\n]{10,300}", k)
+    # 上限要足够长：完整 banner 含 clang/LLD 长路径 + "#1 SMP PREEMPT <date>"，
+    # 旧上限 300 会截断在 clang 段，丢掉构建时间。
+    m = re.search(rb"Linux version [^\x00\n]{10,1024}", k)
     if not m:
         raise PayloadError("内核数据中没有 Linux version 字符串")
     return m.group(0).decode(errors="ignore")

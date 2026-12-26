@@ -160,3 +160,24 @@ def test_extract_kernel_from_image_gzip():
     )
     with pytest.raises(PayloadError):
         extract_kernel_from_image(b"not-boot")
+
+
+def test_extract_kernel_banner_not_truncated():
+    """完整 banner（含长 clang 路径 + #1 SMP PREEMPT + 日期）不应被截断。"""
+    banner = (
+        b"Linux version 6.1.157-android14-11-gf8caf7a18019 (build-user@build-host) "
+        b"(Android (15323222, +pgo, +bolt, +lto, +mlgo, based on r584948c) "
+        b"clang version 22.0.1 (https://android.googlesource.com/toolchain/llvm-project "
+        b"2d65e4108033380e6fe8e08b1f1826cd2bfb0c99), LLD 22.0.1 "
+        b"(/mnt/disks/build-disk/src/googleplex-android/llvm-toolchain/out/llvm-project)) "
+        b"#1 SMP PREEMPT Wed May   6 08:58:49 UTC 2026"
+    )
+    assert len(banner) > 300
+    kernel = gzip.compress(b"junk " + banner + b"\x00tail")
+    page = 4096
+    img = bytearray(page + len(kernel) + page)
+    img[:8] = b"ANDROID!"
+    struct.pack_into("<I", img, 8, len(kernel))
+    struct.pack_into("<I", img, 36, page)
+    img[page : page + len(kernel)] = kernel
+    assert extract_kernel_from_image(bytes(img)).encode() == banner

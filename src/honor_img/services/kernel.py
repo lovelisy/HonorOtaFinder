@@ -31,6 +31,7 @@ class ScanKernelOptions:
     limit: int = 0
     model: str | None = None
     retry_failed: bool = False
+    incomplete: bool = False
     list_failed: bool = False
     force: bool = False
     dry_run: bool = False
@@ -363,6 +364,8 @@ def _select_scan_kernel_packages(db: Database, opts: ScanKernelOptions) -> list[
         mode = "all"
     elif opts.retry_failed:
         mode = "failed"
+    elif opts.incomplete:
+        mode = "incomplete"
     else:
         mode = "null"
     return db.packages(model=opts.model, kernel_mode=mode, limit=opts.limit)

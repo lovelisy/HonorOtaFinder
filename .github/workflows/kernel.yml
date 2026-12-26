@@ -29,6 +29,10 @@ on:
         description: "只重试上次失败（kernel=''）的条目"
         type: boolean
         default: false
+      incomplete:
+        description: "只重提被截断（缺 #N 构建时间）的 kernel"
+        type: boolean
+        default: false
       single_id:
         description: "单查指定 versionID，只打印结果不写文件（填 0 = 正常全量）"
         type: number
@@ -92,6 +96,7 @@ jobs:
           MODEL: ${{ inputs.model }}
           FORCE: ${{ inputs.force }}
           RETRY: ${{ inputs.retry_failed }}
+          INCOMPLETE: ${{ inputs.incomplete }}
         run: |
           set -e
           EXTRA=""
@@ -99,6 +104,7 @@ jobs:
           [ "$LIMIT" != "0" ] && [ -n "$LIMIT" ] && EXTRA="$EXTRA -n $LIMIT"
           [ "$FORCE" = "true" ] && EXTRA="$EXTRA --force"
           [ "$RETRY" = "true" ] && EXTRA="$EXTRA --retry-failed"
+          [ "$INCOMPLETE" = "true" ] && EXTRA="$EXTRA --incomplete"
           echo "honor-img scan kernel -t $THREADS --stats $EXTRA"
           uv run honor-img scan kernel -t "$THREADS" --stats $EXTRA
 

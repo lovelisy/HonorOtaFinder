@@ -182,6 +182,10 @@ class Database:
             where.append("kernel = ''")
         elif kernel_mode == "nonempty":
             where.append("kernel IS NOT NULL AND kernel != ''")
+        elif kernel_mode == "incomplete":
+            # 旧版提取上限 300 字符会把 banner 截断在 clang 段，丢掉 "#1 ... <date>"。
+            # 完整 Linux banner 必含 "#N"，不含即为截断残缺，需要重提。
+            where.append("kernel IS NOT NULL AND kernel != '' AND instr(kernel, '#') = 0")
         elif kernel_mode == "all":
             pass
         else:

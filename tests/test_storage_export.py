@@ -86,6 +86,8 @@ def test_database_schema_and_queries(tmp_path):
         assert [p.version_id for p in db.packages(kernel_mode="null")] == [11]
         assert [p.version_id for p in db.packages(kernel_mode="failed")] == [12]
         assert [p.version_id for p in db.packages(kernel_mode="nonempty")] == [10]
+        # kernel "Linux version 6.1" 不含 "#N" → 视为截断残缺
+        assert [p.version_id for p in db.packages(kernel_mode="incomplete")] == [10]
         assert [p.version_id for p in db.packages(model="OTHER")] == [11]
         assert [p.version_id for p in db.packages(limit=2)] == [12, 11]
         assert db.counts() == {

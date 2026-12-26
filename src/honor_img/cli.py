@@ -90,6 +90,7 @@ def _add_scan_kernel(parser):
     parser.add_argument("-m", "--model", default=None, help="只处理指定 model（精确匹配）")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--retry-failed", action=argparse.BooleanOptionalAction, default=None, help="只处理上次失败（kernel=''）的条目")
+    group.add_argument("--incomplete", action=argparse.BooleanOptionalAction, default=None, help="只重提被截断（缺 #N 构建时间）的 kernel")
     group.add_argument("--force", action=argparse.BooleanOptionalAction, default=None, help="重新提取全部（含成功、失败、未处理）")
     parser.add_argument("--list-failed", action=argparse.BooleanOptionalAction, default=None, help="列出失败条目后退出")
     parser.add_argument("--dry-run", action=argparse.BooleanOptionalAction, default=None, help="只显示待处理条目，不联网不写库")
@@ -331,9 +332,10 @@ def _dispatch(args, cfg) -> int:
     if args.command == "scan" and args.scan_command == "kernel":
         sec = cfg.section("scan.kernel")
         retry_failed = bool(_pick(args, sec, "retry_failed", False))
+        incomplete = bool(_pick(args, sec, "incomplete", False))
         force = bool(_pick(args, sec, "force", False))
-        if retry_failed and force:
-            raise ValueError("--retry-failed 与 --force 不能同时使用")
+        if sum((retry_failed, incomplete, force)) > 1:
+            raise ValueError("--retry-failed、--incomplete、--force 不能同时使用")
         opts = ScanKernelOptions(
             db_path=db_path,
             ids=list(args.ids or []),
@@ -341,6 +343,7 @@ def _dispatch(args, cfg) -> int:
             limit=int(_pick(args, sec, "limit", 0)),
             model=_pick(args, sec, "model", None),
             retry_failed=retry_failed,
+            incomplete=incomplete,
             list_failed=bool(_pick(args, sec, "list_failed", False)),
             force=force,
             dry_run=bool(_pick(args, sec, "dry_run", False)),
