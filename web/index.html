@@ -215,6 +215,7 @@ select{
   background:var(--primary-container);color:var(--on-primary-container)}
 .gh-dev{font-size:11px;font-weight:700;letter-spacing:.2px;color:var(--primary);background:var(--primary-container);
   padding:2px 8px;border-radius:6px;flex:0 1 auto;min-width:0;white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.gh-dev.none,.tag.none{background:var(--surface-container-high);color:var(--on-surface-variant);font-weight:600}
 .gh-meta{font-size:11.5px;color:var(--on-surface-variant);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gh-meta .gh-badge{margin-right:7px;vertical-align:1px}
 .gh-tail{display:flex;align-items:center;gap:10px;flex:none}
@@ -231,20 +232,23 @@ select{
 @media(min-width:1180px){ .group-body{grid-template-columns:minmax(0,1fr)} }
 @media(max-width:520px){
   .group-head{
-    display:grid;grid-template-columns:34px minmax(0,1fr) auto;grid-template-rows:auto auto;
-    column-gap:9px;row-gap:3px;padding:11px 12px;
+    display:grid;grid-template-columns:34px minmax(0,1fr) auto;grid-template-rows:auto auto auto;
+    align-items:center;column-gap:9px;row-gap:2px;padding:10px 12px;
   }
-  .gh-icon{grid-column:1;grid-row:1/3;align-self:center;width:34px;height:34px;border-radius:10px}
+  .gh-icon{grid-column:1;grid-row:1/4;align-self:center;width:34px;height:34px;border-radius:10px}
   .gh-icon svg{width:18px;height:18px}
   .gh-text{display:contents}
-  .gh-title{grid-column:2;grid-row:1;min-width:0;gap:7px;overflow:hidden}
-  .gh-meta{grid-column:2;grid-row:2;min-width:0;align-self:start;font-size:11px}
+  .gh-title{display:contents}
+  .gh-dev{grid-column:2;grid-row:1;justify-self:start;max-width:100%;font-size:11px;line-height:1.35;
+    padding:3px 8px;white-space:normal;overflow-wrap:anywhere;text-overflow:clip;overflow:visible;text-align:left}
+  .gh-ver-main{grid-column:2;grid-row:2;font-size:15px;line-height:1.25;white-space:normal;overflow-wrap:anywhere;
+    max-width:100%;overflow:visible;text-overflow:clip;text-align:left}
+  .gh-meta{grid-column:2;grid-row:3;min-width:0;align-self:center;font-size:11px;line-height:1.35;
+    white-space:normal;overflow-wrap:anywhere;overflow:visible;text-overflow:clip}
   .gh-meta-extra{display:none}
-  .gh-ver-main{font-size:14px;flex:none}
-  .gh-dev{flex:0 1 auto;min-width:0;max-width:150px;font-size:11px}
   .gh-tail{display:contents}
-  .gh-chev{grid-column:3;grid-row:1;align-self:center}
-  .gh-count{grid-column:3;grid-row:2;align-self:center;padding:0 9px}
+  .gh-chev{grid-column:3;grid-row:1/3;align-self:center;justify-self:end}
+  .gh-count{grid-column:3;grid-row:3;align-self:center;justify-self:end;padding:0 9px;height:24px;white-space:nowrap}
 }
 
 /* card */
@@ -265,6 +269,7 @@ main#list,.group{min-width:0}
 .dev-pre{font-size:.72em;font-weight:700;letter-spacing:.2px;color:var(--primary);background:var(--primary-container);
   padding:2px 7px;border-radius:6px;margin-right:7px;vertical-align:2px;white-space:nowrap;font-family:inherit}
 .dev-pre.gc{font-size:11px;vertical-align:1px;margin-right:5px}
+.dev-pre.none,.gh-dev.none,.tag.none{background:var(--surface-container-high);color:var(--on-surface-variant);font-weight:600}
 .tag.k{background:var(--tertiary-container);color:var(--on-tertiary-container)}
 .vid{margin-left:auto;font:500 11px/1 "JetBrains Mono",monospace;color:var(--outline)}
 .card-ver{font-size:19px;font-weight:700;letter-spacing:-.2px;line-height:1.25;overflow-wrap:anywhere}
@@ -302,7 +307,8 @@ aside.detail{
 .d-empty-tips{display:flex;flex-direction:column;gap:8px;margin-top:22px;font-size:11.5px;opacity:.8}
 .d-empty-tips span{display:flex;align-items:center;justify-content:center;gap:5px}
 .d-empty-tips kbd{font-family:inherit;font-size:11px;line-height:1;padding:3px 6px;border-radius:5px;border:1px solid var(--outline-variant);background:var(--surface-container-low);color:var(--on-surface-variant)}
-.d-head{display:flex;align-items:flex-start;gap:8px;margin-bottom:4px}
+.d-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:6px}
+.d-head .dev-pre{margin-right:0;vertical-align:0}
 .d-ver{font-size:22px;font-weight:700;line-height:1.25;word-break:break-word}
 .d-actions{display:flex;gap:6px;margin:14px 0 6px;flex-wrap:wrap}
 .dl{border-top:1px solid var(--outline-variant);margin-top:14px}
@@ -1426,8 +1432,8 @@ html[data-theme="dark"] .ins-tile-primary{
 "use strict";
 /* ============================================================
    HonorOtaFinder · 荣耀 OTA 全量包索引（MD3）
-   数据源：packages.json（上游 honor-img export，6 字段：version_id/kernel/version/url/payload_offset/metadata_size）
-   kernel 与内核 Range 元信息已内联；机型由 models.json 提供，按系统版本分组。
+   数据源：packages.json（上游 honor-img export，7 字段：version_id/model/kernel/version/url/payload_offset/metadata_size）
+   机型、内核与内核 Range 元信息已内联；models.json 仅作旧数据回退，按系统版本分组。
    ============================================================ */
 
 const SOURCES = [
@@ -1510,14 +1516,15 @@ function normalize(p, kmap) {
   // 用系统版本本身作为分组键（见分组/卡片处的"版本"语义）。
   o.version = p.version || "";
   o.model = o.version || "未知版本";         // 分组键 = 系统版本（保持不变）
-  o.dev = (MODEL_MAP && MODEL_MAP.get(o.vid)) || "";  // 真实机型（如 CGL-LGRP11-CHN），用于机型筛选
+  // 真实机型（如 CGL-LGRP11-CHN）：优先用 packages.json 内联的 model，旧数据回退 models.json
+  o.dev = (typeof p.model === "string" && p.model.trim()) || (MODEL_MAP && MODEL_MAP.get(o.vid)) || "";
   o.branch = ""; o.region = ""; o.solution = "base";
   o.internal = o.version;
   o.base_version = "";
   // spath 从 url 还原（下载命令/文件名展示需要）
   o.spath = p.spath || (p.url ? String(p.url).split("?")[0].split("/").pop() : "");
   o.url = p.url || dlUrl(o);
-  o.size = Number(p.size || 0);              // 上游 6 字段不含体积，保留兼容
+  o.size = Number(p.size || 0);              // 上游数据不含体积，保留兼容
   o.sha256 = p.sha256 || "";
   o.patch = p.patch || "";
 
@@ -1648,7 +1655,7 @@ function buildKernelMap(rows) {
 }
 
 function hydrate(rows, kmap, opts) {
-  // 上游 packages.json 是纯数组（6 字段，kernel 与元信息内联）；兼容旧 schema 2 对象
+  // 上游 packages.json 是纯数组（7 字段，机型/内核/元信息内联）；兼容旧 schema 2 对象
   const list = Array.isArray(rows) ? rows : ((rows && rows.packages) || []);
   const meta = (rows && !Array.isArray(rows)) ? rows : {};
   S.pkgs = list.map((p) => normalize(p, kmap));
@@ -2332,7 +2339,7 @@ function cardHTML(p) {
   const devName = (typeof p.dev === "string" && p.dev) ? p.dev : "";
   const tags = [devName
     ? '<span class="tag model" title="机型">' + esc(devName) + "</span>"
-    : '<span class="tag model">' + esc(p.model || "未知") + "</span>"];
+    : '<span class="tag model none" title="未解析到机型">未知机型</span>'];
   if (p.branch) tags.push('<span class="tag">' + esc(p.branch) + "</span>");
   if (p.region) tags.push('<span class="tag">' + esc(p.region) + "</span>");
   if (p.solution) tags.push('<span class="tag">' + esc(p.solution) + "</span>");
@@ -2344,7 +2351,7 @@ function cardHTML(p) {
     '<div class="card-top">' + tags.join("") + '<span class="vid">#' + p.vid + "</span>" +
       '<button class="mini star-btn' + (fav ? " on" : "") + '" data-star="' + p.vid + '" title="收藏" aria-label="收藏" aria-pressed="' + fav + '">' +
       '<svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3 1.1-6.4L2.6 9.4l6.5-.9L12 2.6z"/></svg></button></div>' +
-    '<div class="card-ver">' + (devName ? '<span class="dev-pre">' + esc(devName) + "</span>" : "") + esc(verText(p.version)) + "</div>" +
+    '<div class="card-ver">' + esc(verText(p.version)) + "</div>" +
     '<div class="card-meta">' + meta.map(esc).join('<span class="sep">·</span>') + "</div>" +
     '<div class="card-kernel mono">' + (p.kernel_built || p.kernel
       ? kernelLines(p.kernel_built || p.kernel)
@@ -2381,7 +2388,7 @@ function gridCardHTML(p) {
   return '<article class="gcard' + (S.sel && S.sel.vid === p.vid ? " sel" : "") + '" data-vid="' + p.vid + '" style="--gc-accent:' + gridAccent(p) + '">' +
     (isNew ? '<span class="gcard-new">NEW</span>' : "") +
     '<div class="gcard-top"><span class="gcard-and">' + esc(and) + "</span>" + star + "</div>" +
-    '<div class="gcard-ver">' + (devName ? '<span class="dev-pre gc">' + esc(devName) + "</span>" : "") + esc(verText(p.version)) + "</div>" +
+    '<div class="gcard-ver">' + (devName ? '<span class="dev-pre gc">' + esc(devName) + "</span>" : '<span class="dev-pre gc none">未知机型</span>') + esc(verText(p.version)) + "</div>" +
     '<div class="gcard-id">#' + p.vid + (p.size ? " · " + esc(fmtSize(p.size)) : "") + "</div>" +
     '<div class="gcard-foot">' +
       (shortVer ? '<span class="gcard-kernel mono" title="' + esc(kern) + '">' + esc(shortVer) + "</span>" : '<span class="gcard-kernel none">暂无内核</span>') +
@@ -2463,6 +2470,8 @@ function render() {
       devTag = '<span class="gh-dev" title="' + esc(devs[0]) + '">' + esc(devs[0]) + "</span>";
     } else if (devs.length > 1) {
       devTag = '<span class="gh-dev" title="' + esc(devs.join(" / ")) + '">' + esc(devs[0]) + " +" + (devs.length - 1) + "</span>";
+    } else {
+      devTag = '<span class="gh-dev none" title="未解析到机型">未知机型</span>';
     }
     const vBadge = maxVid === globalMaxVid ? '<span class="gh-badge">最新</span>' : (top.major ? '<span class="gh-badge">M' + esc(top.major) + "</span>" : "");
     html += '<section class="group">' +
@@ -2514,9 +2523,11 @@ function detailHTML(p) {
 
   const head =
     '<div class="d-head">' +
-      '<span class="d-ver">' + (devName ? '<span class="dev-pre">' + esc(devName) + "</span>" : "") + esc(verText(p.version)) + "</span>" +
+      (devName ? '<span class="dev-pre" title="机型">' + esc(devName) + "</span>"
+               : '<span class="dev-pre none" title="未解析到机型">未知机型</span>') +
+      '<span class="d-ver">' + esc(verText(p.version)) + "</span>" +
     "</div>" +
-    '<div class="card-top"><span class="tag model">' + esc(p.model || "未知") + "</span>" +
+    '<div class="card-top">' +
       (p.branch ? '<span class="tag">' + esc(p.branch) + "</span>" : "") +
       (p.region ? '<span class="tag">' + esc(p.region) + "</span>" : "") +
       (p.osAndroid ? '<span class="tag">Android ' + esc(p.osAndroid) + "</span>" : "") +
@@ -2534,7 +2545,7 @@ function detailHTML(p) {
 
   const basic = sec("包信息", [
     kv("系统 Android 版本", p.osAndroid ? "Android " + esc(p.osAndroid) : "—"),
-    kv("机型", (devName ? '<span class="dev-pre">' + esc(devName) + "</span> " : "") + '<span class="mono">' + esc(p.model || "未知") + "</span>"),
+    kv("机型", devName ? '<span class="dev-pre">' + esc(devName) + "</span>" : '<span class="muted">—</span>'),
     kv("分支 / 区域", esc([p.branch, p.region].filter(Boolean).join(" / ") || "—")),
     kv("版本", esc(verText(p.version))),
     kv("完整版本串", '<span class="mono wrap">' + esc(p.internal || "—") + "</span>", p.internal || ""),
