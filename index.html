@@ -1069,7 +1069,7 @@ aside.detail{
   .bar{height:calc(var(--h) * 44px)}
   .chart-card{padding:8px 11px 5px}
   .layout{padding:12px 14px 64px}
-  /* 移动端：概览可折叠（默认收起，把首屏还给列表）+ 触控目标达标 */
+  /* 移动端：概览默认展开，可手动折叠（记住偏好）+ 触控目标达标 */
   .ins-toggle{
     display:inline-flex;align-items:center;gap:1px;flex:none;height:36px;padding:0 8px 0 11px;border-radius:var(--r-full);
     background:var(--surface-container-high);color:var(--on-surface-variant);font-size:11.5px;font-weight:600;
@@ -2971,7 +2971,7 @@ const DEMO_ANN = {
   })();
 })();
 
-/* ---------- 数据概览折叠（移动端默认收起，把首屏还给列表） ---------- */
+/* ---------- 数据概览折叠（移动端默认展开；仅用户手动收起后记住偏好） ---------- */
 (function insCollapse() {
   const sec = $("insights"), btn = $("btnInsToggle"), txt = $("insToggleTxt");
   if (!sec || !btn) return;
@@ -2984,8 +2984,8 @@ const DEMO_ANN = {
   }
   let pref = null;
   try { pref = localStorage.getItem("honor.ins.open.v1"); } catch (e) {}
-  apply(mq.matches ? pref === "1" : true, false);
-  const onChange = () => apply(mq.matches ? pref === "1" : true, false);
+  apply(mq.matches ? pref !== "0" : true, false);
+  const onChange = () => apply(mq.matches ? pref !== "0" : true, false);
   if (mq.addEventListener) mq.addEventListener("change", onChange);
   else if (mq.addListener) mq.addListener(onChange);
   btn.addEventListener("click", () => {
