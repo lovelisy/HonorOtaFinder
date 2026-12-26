@@ -3369,7 +3369,7 @@ const DEMO_ANN = {
     } else if(!list.length){
       mmList.innerHTML='<div class="find-menu-empty">没有匹配的机型<br>可直接输入自定义代码后匹配</div>';
     } else {
-      mmList.innerHTML=list.slice(0,80).map(m=>{
+      mmList.innerHTML=list.map(m=>{
         const sel=exact&&m.code===exact.code?"true":"false";
         return '<button type="button" class="find-opt" role="option" id="fmo-'+esc(m.code)+'" data-code="'+esc(m.code)+'" aria-selected="'+sel+'">'+
           '<span class="find-opt-code">'+esc(m.code)+'</span>'+
