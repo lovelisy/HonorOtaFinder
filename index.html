@@ -1132,23 +1132,53 @@ html[data-theme="dark"] .ins-tile-primary{
 .hero-find-row{display:flex;align-items:center;gap:10px}
 .hero-find-row .search{flex:1;min-width:0}
 .find-cta{
-  flex:none;height:54px;padding:0 19px;border-radius:var(--r-full);
-  display:inline-flex;align-items:center;gap:7px;
-  background:var(--primary);color:var(--on-primary);font-size:14px;font-weight:650;letter-spacing:.1px;white-space:nowrap;
-  box-shadow:0 8px 20px -12px color-mix(in srgb,var(--primary) 82%,transparent);
-  transition:filter .15s,transform .15s;
+  flex:none;height:54px;padding:6px 16px 6px 7px;border-radius:var(--r-full);position:relative;
+  display:inline-flex;align-items:center;gap:9px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 82%,#fff 18%),var(--primary));
+  color:var(--on-primary);letter-spacing:.1px;white-space:nowrap;
+  box-shadow:0 10px 24px -13px color-mix(in srgb,var(--primary) 92%,transparent),
+    inset 0 1px 0 color-mix(in srgb,var(--on-primary) 18%,transparent);
+  transition:filter .16s,transform .16s,box-shadow .16s;
 }
-.find-cta:hover{filter:brightness(1.07)}
-.find-cta:active{transform:scale(.985)}
-.find-cta svg{width:19px;height:19px;fill:currentColor;flex:none}
+.find-cta:hover{filter:brightness(1.05);transform:translateY(-1px);
+  box-shadow:0 14px 26px -13px color-mix(in srgb,var(--primary) 96%,transparent),
+    inset 0 1px 0 color-mix(in srgb,var(--on-primary) 22%,transparent)}
+.find-cta:active{transform:translateY(0) scale(.985)}
+.find-cta:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.fc-ico{
+  width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:color-mix(in srgb,var(--on-primary) 17%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--on-primary) 24%,transparent);
+}
+.fc-ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fc-txt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.12;gap:2px}
+.fc-main{font-size:14px;font-weight:700;letter-spacing:.2px}
+.fc-sub{font-size:9.5px;font-weight:550;letter-spacing:.45px;opacity:.78}
+.fc-kbd{
+  font:600 10px/1 "JetBrains Mono",ui-monospace,monospace;padding:3px 5px;border-radius:5px;margin-left:1px;
+  background:color-mix(in srgb,var(--on-primary) 14%,transparent);
+  border:1px solid color-mix(in srgb,var(--on-primary) 22%,transparent);
+}
 .find-dialog{width:min(600px,calc(100% - 28px))}
 .find-dialog .dialog-body{padding-top:2px}
+.find-title{display:flex;align-items:center;gap:11px;min-width:0}
+.find-title>div{min-width:0}
+.find-title-ic{
+  width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;
+  background:var(--primary-container);color:var(--on-primary-container);
+}
+.find-title-ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .find-detect{
-  display:flex;align-items:flex-start;gap:7px;padding:8px 10px;margin-bottom:10px;
-  border:1px solid var(--outline-variant);border-radius:11px;background:var(--surface-container-low);
+  display:flex;align-items:center;gap:9px;padding:8px 10px;margin-bottom:11px;
+  border:1px solid var(--outline-variant);border-radius:12px;background:var(--surface-container-low);
   font-size:11.5px;line-height:1.5;color:var(--on-surface-variant);
 }
-.find-detect svg{width:15px;height:15px;fill:currentColor;flex:none;margin-top:1px;opacity:.8}
+.find-detect .fd-ic{
+  width:26px;height:26px;border-radius:9px;display:grid;place-items:center;flex:none;
+  background:var(--surface-container-high);color:var(--primary);
+}
+.find-detect .fd-ic svg{width:15px;height:15px;fill:currentColor}
+.find-detect .fd-tx{min-width:0}
 .find-detect b{color:var(--on-surface);font-weight:650}
 .find-field{display:flex;flex-direction:column;gap:5px;min-width:0;margin-bottom:10px}
 .find-lbl{font-size:12px;font-weight:600;color:var(--on-surface);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -1164,6 +1194,52 @@ html[data-theme="dark"] .ins-tile-primary{
 .find-paste:hover{filter:brightness(.96)}
 .find-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .find-grid .f-q{height:38px;border-radius:11px;font-size:13px}
+.find-model-field{position:relative}
+.find-combo{position:relative;display:block}
+.find-combo .f-q{padding-right:38px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px}
+.find-combo .f-q::placeholder{font-family:Roboto,"Noto Sans SC",sans-serif;font-size:11.5px}
+.find-combo-btn{
+  position:absolute;right:4px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:9px;
+  display:grid;place-items:center;color:var(--on-surface-variant);transition:background .15s;
+}
+.find-combo-btn:hover{background:var(--surface-container)}
+.find-combo-btn svg{width:17px;height:17px;fill:currentColor;transition:transform .18s ease}
+.find-combo.open .find-combo-btn{color:var(--primary)}
+.find-combo.open .find-combo-btn svg{transform:rotate(180deg)}
+.find-menu{
+  position:fixed;z-index:70;
+  display:flex;flex-direction:column;overflow:hidden;
+  background:var(--surface-container-lowest);border:1px solid var(--outline-variant);
+  border-radius:13px;box-shadow:var(--shadow-2);
+  animation:findMenuIn .14s ease;
+}
+.find-menu[hidden]{display:none}
+@keyframes findMenuIn{from{opacity:0;translate:0 -4px}to{opacity:1;translate:0 0}}
+.find-menu-list{position:relative;flex:1;min-height:0;max-height:208px;overflow:auto;overscroll-behavior:contain;padding:5px}
+.find-menu-list::-webkit-scrollbar{width:8px}
+.find-menu-list::-webkit-scrollbar-thumb{background:var(--outline-variant);border-radius:8px;border:2px solid var(--surface-container-lowest)}
+.find-opt{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;
+  width:100%;min-height:36px;padding:5px 7px;border-radius:9px;text-align:left;color:var(--on-surface);
+  transition:background .12s;
+}
+.find-opt:hover,.find-opt.act{background:var(--surface-container)}
+.find-opt[aria-selected="true"]{background:color-mix(in srgb,var(--primary) 12%,transparent)}
+.find-opt-code{
+  font:700 10.5px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.2px;
+  min-width:42px;padding:5px 6px;border-radius:6px;text-align:center;
+  background:var(--surface-container-high);color:var(--on-surface);
+}
+.find-opt[aria-selected="true"] .find-opt-code{background:var(--primary);color:var(--on-primary)}
+.find-opt-name{font:500 10.5px/1.35 "JetBrains Mono",ui-monospace,monospace;color:var(--on-surface-variant);
+  white-space:normal;overflow-wrap:anywhere;min-width:0}
+.find-opt-cnt{font-size:10.5px;color:var(--on-surface-variant);font-variant-numeric:tabular-nums;white-space:nowrap}
+.find-menu-empty{padding:14px 10px;font-size:11.5px;line-height:1.55;text-align:center;color:var(--on-surface-variant)}
+.find-menu-foot{
+  display:flex;justify-content:flex-start;gap:8px;padding:6px 9px;border-top:1px solid var(--outline-variant);
+  background:var(--surface-container-low);font-size:10.5px;color:var(--on-surface-variant);white-space:nowrap;
+}
+.find-menu-foot span{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .find-tip{font-size:11px;line-height:1.6;color:var(--on-surface-variant);margin:0 0 10px}
 .find-tip code,.find-rules code,.find-empty code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;padding:1px 5px;border-radius:5px;background:var(--surface-container-high);color:var(--on-surface)}
 .find-result{min-height:92px}
@@ -1207,8 +1283,11 @@ html[data-theme="dark"] .ins-tile-primary{
 .fm-count{margin-top:8px;font-size:10.5px;line-height:1.5;color:var(--on-surface-variant)}
 @media(max-width:600px){
   .hero-find-row{gap:8px}
-  .find-cta{height:50px;padding:0 14px;font-size:13px;gap:5px}
-  .find-cta svg{width:17px;height:17px}
+  .find-cta{height:50px;padding:5px 11px 5px 6px;gap:7px}
+  .fc-ico{width:34px;height:34px}
+  .fc-ico svg{width:18px;height:18px}
+  .fc-main{font-size:13px}
+  .fc-sub,.fc-kbd{display:none}
   #findOverlay .dialog{
     width:100%;max-width:100%;margin:0;border-radius:24px 24px 0 0;
     max-height:90vh;padding:14px 16px 12px;padding-bottom:max(12px,env(safe-area-inset-bottom));
@@ -1218,13 +1297,31 @@ html[data-theme="dark"] .ins-tile-primary{
   #findOverlay .dialog-body{padding-top:4px}
   #findOverlay .f-q{font-size:16px}
   #findOverlay .f-q::placeholder{font-size:12px}
+  #findOverlay .find-combo .f-q{font-size:14px}
+  #findOverlay .find-combo .f-q::placeholder{font-size:12px}
+  .find-title-ic{width:36px;height:36px;border-radius:11px}
+  .find-title-ic svg{width:19px;height:19px}
+  .find-menu-list{max-height:min(228px,30vh)}
+  .find-opt{min-height:40px}
+  .find-opt-code{font-size:11px;padding:5px 7px}
+  .find-opt-name{font-size:10px}
+  .find-menu-foot{font-size:10px}
   .find-tip{font-size:10.5px}
   .fm-ver{font-size:20px}
 }
 @media(max-width:360px){
-  .find-cta{padding:0 11px;font-size:12.5px}
-  .find-cta svg{width:16px;height:16px}
+  .find-cta{padding:4px 9px 4px 5px;gap:6px}
+  .fc-ico{width:32px;height:32px}
+  .fc-ico svg{width:17px;height:17px}
+  .fc-main{font-size:12px}
   .find-grid{grid-template-columns:1fr;gap:0}
+}
+@media(max-width:400px){
+  .topbar-in{padding:0 10px;gap:6px}
+  .topbar-actions .icon-btn{width:34px;height:34px}
+  .topbar-actions .icon-btn svg{width:17px;height:17px}
+  .topbar-actions #btnCmd{display:none}
+  .brand-title{font-size:14px}
 }
 </style>
 </head>
@@ -1289,9 +1386,10 @@ html[data-theme="dark"] .ins-tile-primary{
             <svg viewBox="0 0 24 24"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6 6.4 5z"/></svg>
           </button>
         </div>
-        <button class="find-cta" id="btnFind" type="button" title="按本机内核版本 + 机型一键匹配官方全量包">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2.4 1 2.2 2.4.3-1.8 1.6.5 2.4-2.1-1.2-2.1 1.2.5-2.4L6.6 10l2.4-.3 1-2.3z"/></svg>
-          <span>一键找包</span>
+        <button class="find-cta" id="btnFind" type="button" title="按本机内核版本 + 机型一键匹配官方全量包（快捷键 M）">
+          <span class="fc-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M12 7.4 13.3 10.7 16.6 12 13.3 13.3 12 16.6 10.7 13.3 7.4 12 10.7 10.7 12 7.4Z"/></svg></span>
+          <span class="fc-txt"><span class="fc-main">一键找包</span><span class="fc-sub">内核 · 机型匹配</span></span>
+          <kbd class="fc-kbd" aria-hidden="true">M</kbd>
         </button>
       </div>
     </div>
@@ -1498,9 +1596,12 @@ html[data-theme="dark"] .ins-tile-primary{
 <div class="overlay center" id="findOverlay" hidden>
   <div class="dialog find-dialog" role="dialog" aria-modal="true" aria-labelledby="findTitle">
     <div class="dialog-head">
-      <div>
-        <h3 id="findTitle">一键找包</h3>
-        <p class="sub">用本机内核版本 + 机型，匹配最贴切的官方全量包</p>
+      <div class="find-title">
+        <span class="find-title-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M12 7.4 13.3 10.7 16.6 12 13.3 13.3 12 16.6 10.7 13.3 7.4 12 10.7 10.7 12 7.4Z"/></svg></span>
+        <div>
+          <h3 id="findTitle">一键找包</h3>
+          <p class="sub">用本机内核版本 + 机型，匹配最贴切的官方全量包</p>
+        </div>
       </div>
       <button class="mini" id="btnFindX" aria-label="关闭一键找包">
         <svg viewBox="0 0 24 24"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6 6.4 5z"/></svg>
@@ -1516,17 +1617,25 @@ html[data-theme="dark"] .ins-tile-primary{
         </div>
       </div>
       <div class="find-grid">
-        <div class="find-field">
-          <label class="find-lbl" for="findModel">机型代码 <em>可选</em></label>
-          <input id="findModel" class="f-q" list="findModelList" autocomplete="off" spellcheck="false" placeholder="如 WKL / PTP">
-          <datalist id="findModelList"></datalist>
+        <div class="find-field find-model-field">
+          <label class="find-lbl" for="findModel">机型代码 <em>可选 · 可从列表选择</em></label>
+          <div class="find-combo" id="findCombo">
+            <input id="findModel" class="f-q" type="text" role="combobox" aria-expanded="false" aria-controls="findModelMenu" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="选择或输入，如 PTP">
+            <button class="find-combo-btn" id="btnFindModelToggle" type="button" aria-label="展开机型列表" tabindex="-1">
+              <svg viewBox="0 0 24 24"><path d="M7.4 9.4 12 14l4.6-4.6L18 10.8l-6 6-6-6z"/></svg>
+            </button>
+            <div class="find-menu" id="findModelMenu" hidden>
+              <div class="find-menu-list" id="findModelList" role="listbox" aria-label="机型代码列表"></div>
+              <div class="find-menu-foot"><span id="findModelFoot"></span></div>
+            </div>
+          </div>
         </div>
         <div class="find-field">
           <label class="find-lbl" for="findVer">系统版本 <em>可选</em></label>
           <input id="findVer" class="f-q" autocomplete="off" spellcheck="false" placeholder="如 11.0.0.141(SP3)">
         </div>
       </div>
-      <p class="find-tip">手机终端执行 <code>uname -r</code> 可得内核版本；也可直接粘贴完整 <code>Linux version …</code> 内核串。机型可填 <code>PTP-AN10</code> 或代码 <code>PTP</code>。</p>
+      <p class="find-tip">手机终端执行 <code>uname -r</code> 可得内核版本；也可直接粘贴完整 <code>Linux version …</code> 内核串。机型可从下拉列表选择代码，也可直接输入 <code>PTP-AN10</code> 或 <code>PTP</code>。</p>
       <div class="find-result" id="findResult" aria-live="polite"></div>
     </div>
     <div class="dialog-actions">
@@ -3172,9 +3281,12 @@ const DEMO_ANN = {
 /* ---------- 一键找包：内核 release + 机型 + 系统版本三键打分 ---------- */
 (function findKit(){
   const ov=$("findOverlay"), kEl=$("findKernel"), mEl=$("findModel"), vEl=$("findVer"),
-        resEl=$("findResult"), detEl=$("findDetect"), pasteBtn=$("btnFindPaste");
+        resEl=$("findResult"), detEl=$("findDetect"), pasteBtn=$("btnFindPaste"),
+        combo=$("findCombo"), menu=$("findModelMenu"), mmList=$("findModelList"),
+        mFoot=$("findModelFoot"), mToggle=$("btnFindModelToggle");
   if(!ov||!kEl||!resEl) return;
   let ref=null, byRel=new Map(), rels=[], modelCodes=[], last=null, timer=0, opener=null, uaDet=null, hideTimer=0;
+  let menuOpen=false, actIdx=-1;
   const spRe=/SP\d+/i, v3Re=/\d+\.\d+\.\d+/;
   const spOf=s=>{const m=spRe.exec(s||"");return m?m[0].toUpperCase():""};
   const v3Of=s=>{const m=v3Re.exec(s||"");return m?m[0]:""};
@@ -3191,7 +3303,7 @@ const DEMO_ANN = {
   function ensureIndex(){
     if(ref===S.pkgs) return;
     ref=S.pkgs; byRel=new Map(); rels=[]; modelCodes=[];
-    const mc=new Set();
+    const byCode=new Map();
     for(const p of S.pkgs){
       const rel=String(p.kernel||"").trim().split(/\s+/)[0];
       if(!rel) continue;
@@ -3199,12 +3311,19 @@ const DEMO_ANN = {
       if(!arr){ arr=[]; byRel.set(rel,arr); rels.push(rel); }
       arr.push(p);
       const code=(p.dev||"").split("-")[0].toUpperCase();
-      if(code) mc.add(code);
+      if(code){
+        let it=byCode.get(code);
+        if(!it){ it={code,count:0,names:new Map()}; byCode.set(code,it); }
+        it.count++;
+        const nm=p.dev||"";
+        if(nm) it.names.set(nm,(it.names.get(nm)||0)+1);
+      }
     }
-    modelCodes=[...mc].sort();
-    const dl=$("findModelList");
-    if(dl && !dl.childElementCount) dl.innerHTML=modelCodes.map(x=>'<option value="'+esc(x)+'"></option>').join("");
-    else if(dl) dl.innerHTML=modelCodes.map(x=>'<option value="'+esc(x)+'"></option>').join("");
+    modelCodes=[...byCode.values()].map(it=>{
+      let name="", best=0;
+      it.names.forEach((n,key)=>{ if(n>best){ best=n; name=key; } });
+      return {code:it.code,name:name||it.code,count:it.count,variants:it.names.size};
+    }).sort((a,b)=>b.count-a.count||a.code.localeCompare(b.code));
     const stat=$("findIndexStat");
     if(stat) stat.textContent=indexStat();
   }
@@ -3230,7 +3349,86 @@ const DEMO_ANN = {
     } else {
       txt="未从浏览器识别到机型，可手动填写机型代码（如 WKL / PTP），留空则取同内核最新包";
     }
-    detEl.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 2v14h8V4H8zm3 15v1h2v-1h-2z"/></svg><span>'+txt+"</span>";
+    detEl.innerHTML='<span class="fd-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 2v14h8V4H8zm3 15v1h2v-1h-2z"/></svg></span><span class="fd-tx">'+txt+"</span>";
+  }
+  function filteredModels(q){
+    const raw=String(q||"").trim().toUpperCase();
+    if(!raw) return modelCodes;
+    const code=raw.split(/[-\s]/)[0];
+    return modelCodes.filter(m=>m.code.startsWith(raw)||(code&&m.code.startsWith(code))||m.name.toUpperCase().includes(raw));
+  }
+  function renderModelMenu(){
+    if(!mmList) return;
+    const raw=mEl.value.trim().toUpperCase();
+    const list=filteredModels(raw);
+    const exact=modelCodes.find(m=>m.code===raw||m.code===raw.split(/[-\s]/)[0]);
+    actIdx=-1;
+    mEl.removeAttribute("aria-activedescendant");
+    if(!modelCodes.length){
+      mmList.innerHTML='<div class="find-menu-empty">索引加载中，请稍候…</div>';
+    } else if(!list.length){
+      mmList.innerHTML='<div class="find-menu-empty">没有匹配的机型<br>可直接输入自定义代码后匹配</div>';
+    } else {
+      mmList.innerHTML=list.slice(0,80).map(m=>{
+        const sel=exact&&m.code===exact.code?"true":"false";
+        return '<button type="button" class="find-opt" role="option" id="fmo-'+esc(m.code)+'" data-code="'+esc(m.code)+'" aria-selected="'+sel+'">'+
+          '<span class="find-opt-code">'+esc(m.code)+'</span>'+
+          '<span class="find-opt-name" title="'+esc(m.name)+'">'+esc(m.name)+'</span>'+
+          '<span class="find-opt-cnt">'+m.count.toLocaleString()+' 包</span></button>';
+      }).join("");
+    }
+    if(mFoot) mFoot.textContent=!modelCodes.length?"索引加载中":(raw?("匹配 "+list.length+" / "+modelCodes.length+" 个机型"):("共 "+modelCodes.length+" 个机型 · 按包数排序"));
+  }
+  function positionMenu(){
+    if(!menuOpen||!menu||!combo) return;
+    const r=combo.getBoundingClientRect();
+    const pad=10, gap=5, vw=document.documentElement.clientWidth, vh=window.innerHeight;
+    if(r.bottom<0||r.top>vh){ closeMenu(); return; }
+    const width=Math.min(Math.max(r.width,240),vw-pad*2);
+    const below=vh-r.bottom-gap-pad, above=r.top-gap-pad;
+    const up=below<220&&above>below;
+    const avail=up?above:below;
+    menu.style.width=width+"px";
+    menu.style.left=Math.max(pad,Math.min(r.left,vw-pad-width))+"px";
+    menu.style.maxHeight=Math.max(132,Math.min(260,avail))+"px";
+    menu.classList.toggle("up",up);
+    if(up){ menu.style.top="auto"; menu.style.bottom=(vh-r.top+gap)+"px"; }
+    else { menu.style.bottom="auto"; menu.style.top=(r.bottom+gap)+"px"; }
+  }
+  function openMenu(){
+    if(!menu||menuOpen) return;
+    ensureIndex();
+    renderModelMenu();
+    menu.hidden=false; menuOpen=true;
+    combo.classList.add("open");
+    mEl.setAttribute("aria-expanded","true");
+    positionMenu();
+  }
+  function closeMenu(){
+    if(!menu||!menuOpen) return;
+    menu.hidden=true; menuOpen=false; actIdx=-1;
+    combo.classList.remove("open");
+    mEl.setAttribute("aria-expanded","false");
+    mEl.removeAttribute("aria-activedescendant");
+    menu.classList.remove("up");
+  }
+  function pickModel(code){
+    const item=modelCodes.find(m=>m.code===code);
+    mEl.value=item?item.code:code;
+    closeMenu();
+    last=null; paintDetect(false); clearTimeout(timer); compute();
+  }
+  function moveAct(dir){
+    if(!mmList) return;
+    const opts=[...mmList.querySelectorAll(".find-opt")];
+    if(!opts.length) return;
+    actIdx=actIdx<0?(dir>0?0:opts.length-1):(actIdx+dir+opts.length)%opts.length;
+    opts.forEach((o,i)=>o.classList.toggle("act",i===actIdx));
+    const o=opts[actIdx];
+    mEl.setAttribute("aria-activedescendant",o.id);
+    const top=o.offsetTop, h=o.offsetHeight;
+    if(top<mmList.scrollTop) mmList.scrollTop=top;
+    else if(top+h>mmList.scrollTop+mmList.clientHeight) mmList.scrollTop=top+h-mmList.clientHeight;
   }
   function introHTML(){
     return '<div class="find-rules">'+
@@ -3320,6 +3518,7 @@ const DEMO_ANN = {
   function queue(){ clearTimeout(timer); timer=setTimeout(compute,160); }
   function open(){
     ensureIndex();
+    closeMenu();
     uaDet=detectUA();
     paintDetect(true);
     compute();
@@ -3331,6 +3530,7 @@ const DEMO_ANN = {
   }
   function close(){
     if(ov.hidden) return;
+    closeMenu();
     clearTimeout(timer);
     ov.classList.remove("on");
     clearTimeout(hideTimer);
@@ -3343,9 +3543,44 @@ const DEMO_ANN = {
   $("btnFindX").addEventListener("click",close);
   ov.addEventListener("click",e=>{ if(e.target===ov) close(); });
   kEl.addEventListener("input",()=>{ last=null; queue(); });
-  mEl.addEventListener("input",()=>{ paintDetect(false); queue(); });
+  mEl.addEventListener("input",()=>{
+    paintDetect(false); last=null; queue();
+    if(menuOpen) renderModelMenu(); else openMenu();
+  });
   vEl.addEventListener("input",()=>{ last=null; queue(); });
-  [kEl,mEl,vEl].forEach(el=>el.addEventListener("keydown",e=>{
+  mEl.addEventListener("click",openMenu);
+  mEl.addEventListener("focus",()=>{ if(document.activeElement===mEl) openMenu(); });
+  if(mToggle) mToggle.addEventListener("click",()=>{
+    if(menuOpen) closeMenu();
+    else { try{ mEl.focus({preventScroll:true}); }catch(e){} openMenu(); }
+  });
+  mEl.addEventListener("keydown",e=>{
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+      e.preventDefault();
+      if(!menuOpen){ openMenu(); requestAnimationFrame(()=>moveAct(e.key==="ArrowDown"?1:-1)); return; }
+      moveAct(e.key==="ArrowDown"?1:-1);
+    } else if(e.key==="Enter"){
+      e.preventDefault();
+      if(menuOpen){
+        const opts=mmList?[...mmList.querySelectorAll(".find-opt")]:[];
+        if(actIdx>=0&&opts[actIdx]){ pickModel(opts[actIdx].dataset.code); return; }
+        closeMenu();
+      }
+      last=null; clearTimeout(timer); compute();
+    } else if(e.key==="Escape"&&menuOpen){
+      e.preventDefault(); e.stopPropagation(); closeMenu();
+    } else if(e.key==="Tab"&&menuOpen){ closeMenu(); }
+  });
+  if(mmList) mmList.addEventListener("click",e=>{
+    const opt=e.target.closest(".find-opt");
+    if(opt){ e.preventDefault(); pickModel(opt.dataset.code); }
+  });
+  document.addEventListener("pointerdown",e=>{
+    if(menuOpen&&combo&&!combo.contains(e.target)&&!(menu&&menu.contains(e.target))) closeMenu();
+  },true);
+  ov.addEventListener("scroll",()=>{ if(menuOpen) positionMenu(); },true);
+  window.addEventListener("resize",()=>{ if(menuOpen) positionMenu(); });
+  [kEl,vEl].forEach(el=>el.addEventListener("keydown",e=>{
     if(e.key==="Enter"){ e.preventDefault(); clearTimeout(timer); compute(); }
   }));
   $("btnFindRun").addEventListener("click",()=>{
@@ -3354,6 +3589,7 @@ const DEMO_ANN = {
   });
   $("btnFindClear").addEventListener("click",()=>{
     kEl.value=""; mEl.value=""; vEl.value=""; last=null;
+    closeMenu();
     paintDetect(false); clearTimeout(timer); compute();
     if(window.innerWidth>600) kEl.focus();
   });
