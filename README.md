@@ -12,7 +12,7 @@
   <a href="https://github.com/lovelisy/HonorOtaFinder/blob/master/LICENSE"><img src="https://img.shields.io/badge/协议-GPL--3.0-6f42c1?style=for-the-badge"></a>
 </p>
 
-荣耀 OTA 全量包索引站：自动扫描荣耀 OTA CDN、记录全量包元数据并从 boot 分区提取 Linux 内核版本；站点支持按 MagicOS 版本、机型与内核筛选、排序及直链下载。基于 [GPL-3.0](LICENSE) 开源。
+荣耀 OTA 全量包索引站：自动扫描荣耀 OTA CDN、记录全量包元数据并从 boot 分区提取 Linux 内核版本；站点支持按 MagicOS 版本、机型与内核筛选、排序及直链下载，并内置「一键找包」（按本机内核 release + 机型 + 系统版本匹配官方全量包）。基于 [GPL-3.0](LICENSE) 开源。
 
 | 🔎 多维筛选 | 📦 全量包索引 | 🔄 每日更新 |
 |:---:|:---:|:---:|
