@@ -20,11 +20,11 @@
 
 ## 数据与工作流
 
-站点数据来自单一文件 `packages.json`，内核与 Range 元信息全部内联，6 个字段：
+站点数据来自单一文件 `packages.json`，机型、内核与 Range 元信息全部内联，7 个字段：
 
-`version_id` · `kernel` · `version` · `url` · `payload_offset` · `metadata_size`
+`version_id` · `model` · `kernel` · `version` · `url` · `payload_offset` · `metadata_size`
 
-机型映射另见 `models.json`。两个工作流分工明确：
+`models.json` 作为旧前端的兼容回退保留。两个工作流分工明确：
 
 | 工作流 | 触发 | 职责 |
 |---|:---:|---|
@@ -94,8 +94,8 @@ uv run honor-img find max
 ## 数据
 
 - `honor_img_index.db`：SQLite 唯一数据源，Git LFS 跟踪（`git lfs install && git lfs pull`）。`scanned_ids` 只记可信的 200/404；`packages` 只收 `packageType=full`、`packageSolution=base` 且 ≥1GB 的包；`kernel` 三态：`NULL` 未处理、空串失败、非空为版本号
-- `packages.json`：`honor-img export` 的导出结果，站点唯一数据源（6 字段，内核与元信息内联）
-- `models.json`：机型映射（`versionID -> 机型`），站点机型筛选/标签用
+- `packages.json`：`honor-img export` 的导出结果，站点唯一数据源（7 字段，机型、内核与元信息内联）
+- `models.json`：机型映射（`versionID -> 机型`），旧前端兼容回退
 - `kernel.json`：`honor-img export kernel` 的可选导出，供本地提取 boot 镜像用，不再发布到站点
 - `scan-state.json`：上次扫描时间，供 20 小时门限判断
 - `logs/`、`export/`、`backups/`：本地产物，已忽略

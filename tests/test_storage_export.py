@@ -117,8 +117,10 @@ def test_export_packages_and_kernel(tmp_path):
             "https://example.com/TDS/data/bl/files/v21/f1/full/update_full_base.zip"
         )
         assert list(rows[0].keys()) == [
-            "version_id", "kernel", "version", "url", "payload_offset", "metadata_size"
+            "version_id", "model", "kernel", "version", "url",
+            "payload_offset", "metadata_size"
         ]
+        assert rows[0]["model"] == "TEST-LGRP1-CHN"
 
         out_dedupe = tmp_path / "dedupe.json"
         result = export_packages(db, out_dedupe, dedupe=True)

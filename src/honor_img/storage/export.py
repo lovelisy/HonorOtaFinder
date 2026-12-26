@@ -33,6 +33,7 @@ def export_packages(
         out.append(
             {
                 "version_id": pkg.version_id,
+                "model": pkg.model,
                 "kernel": pkg.kernel,
                 "version": pkg.version,
                 "url": package_url(host, pkg.version_id, pkg.spath),
