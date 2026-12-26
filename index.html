@@ -1120,6 +1120,105 @@ html[data-theme="dark"] .ins-tile-primary{
 .d-recent button:hover{background:var(--surface-container)}
 .d-recent .dr-ver{font-weight:600;font-variant-numeric:tabular-nums;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .d-recent .dr-meta{flex:none;margin-left:auto;font-size:11px;color:var(--on-surface-variant);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ===== 一键找包 ===== */
+.hero-find-row{display:flex;align-items:center;gap:10px}
+.hero-find-row .search{flex:1;min-width:0}
+.find-cta{
+  flex:none;height:54px;padding:0 19px;border-radius:var(--r-full);
+  display:inline-flex;align-items:center;gap:7px;
+  background:var(--primary);color:var(--on-primary);font-size:14px;font-weight:650;letter-spacing:.1px;white-space:nowrap;
+  box-shadow:0 8px 20px -12px color-mix(in srgb,var(--primary) 82%,transparent);
+  transition:filter .15s,transform .15s;
+}
+.find-cta:hover{filter:brightness(1.07)}
+.find-cta:active{transform:scale(.985)}
+.find-cta svg{width:19px;height:19px;fill:currentColor;flex:none}
+.find-dialog{width:min(600px,calc(100% - 28px))}
+.find-dialog .dialog-body{padding-top:2px}
+.find-detect{
+  display:flex;align-items:flex-start;gap:7px;padding:8px 10px;margin-bottom:10px;
+  border:1px solid var(--outline-variant);border-radius:11px;background:var(--surface-container-low);
+  font-size:11.5px;line-height:1.5;color:var(--on-surface-variant);
+}
+.find-detect svg{width:15px;height:15px;fill:currentColor;flex:none;margin-top:1px;opacity:.8}
+.find-detect b{color:var(--on-surface);font-weight:650}
+.find-field{display:flex;flex-direction:column;gap:5px;min-width:0;margin-bottom:10px}
+.find-lbl{font-size:12px;font-weight:600;color:var(--on-surface);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.find-lbl em{font-style:normal;font-size:10.5px;font-weight:500;color:var(--on-surface-variant)}
+.find-input-wrap{position:relative;display:flex;align-items:center}
+.find-input-wrap .f-q{height:42px;padding-right:64px;font:500 13px/1.4 "JetBrains Mono",ui-monospace,monospace;border-radius:11px}
+.find-input-wrap .f-q::placeholder{font-family:Roboto,"Noto Sans SC",sans-serif;font-size:12px}
+.find-paste{
+  position:absolute;right:5px;height:32px;padding:0 10px;border-radius:8px;
+  background:var(--secondary-container);color:var(--on-secondary-container);font-size:12px;font-weight:600;
+  transition:filter .15s;
+}
+.find-paste:hover{filter:brightness(.96)}
+.find-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.find-grid .f-q{height:38px;border-radius:11px;font-size:13px}
+.find-tip{font-size:11px;line-height:1.6;color:var(--on-surface-variant);margin:0 0 10px}
+.find-tip code,.find-rules code,.find-empty code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;padding:1px 5px;border-radius:5px;background:var(--surface-container-high);color:var(--on-surface)}
+.find-result{min-height:92px}
+.find-rules{border:1px dashed var(--outline-variant);border-radius:13px;padding:11px 12px;display:flex;flex-direction:column;gap:7px;background:var(--surface-container-low)}
+.find-rule{display:flex;align-items:flex-start;gap:8px;font-size:11.5px;line-height:1.55;color:var(--on-surface-variant)}
+.find-rule b{flex:none;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;background:var(--primary-container);color:var(--on-primary-container);font-size:10px;font-weight:700;margin-top:1px}
+.find-rule em{font-style:normal;font-weight:700;color:var(--primary)}
+.find-stat{margin-top:2px;padding-top:7px;border-top:1px solid var(--outline-variant);font-size:11px;color:var(--on-surface-variant);font-variant-numeric:tabular-nums}
+.find-empty{padding:16px 14px;text-align:center;border:1px dashed var(--outline-variant);border-radius:13px;background:var(--surface-container-low);font-size:12px;line-height:1.6;color:var(--on-surface-variant)}
+.find-empty b{display:block;font-size:13.5px;color:var(--on-surface);margin-bottom:3px}
+.find-empty p{margin:6px 0 0;font-size:11px}
+.find-near-wrap{margin-top:9px}
+.find-near-lbl{font-size:11px;color:var(--on-surface-variant);margin-bottom:5px}
+.find-near{display:flex;flex-wrap:wrap;gap:6px}
+.find-near button{
+  min-height:32px;font:500 10.5px/1.4 "JetBrains Mono",ui-monospace,monospace;padding:6px 9px;border-radius:8px;
+  border:1px solid var(--outline-variant);background:var(--surface-container-low);color:var(--on-surface);
+  text-align:left;overflow-wrap:anywhere;max-width:100%;transition:background .15s,border-color .15s;
+}
+.find-near button:hover{background:var(--surface-container-high);border-color:var(--primary)}
+.find-match{
+  border:1px solid color-mix(in srgb,var(--primary) 38%,var(--outline-variant));border-radius:15px;
+  padding:12px 13px 11px;background:color-mix(in srgb,var(--primary-container) 24%,var(--surface-container-lowest));
+}
+.fm-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fm-ver{font-size:21px;font-weight:700;line-height:1.2;letter-spacing:-.2px;color:var(--on-surface);overflow-wrap:anywhere}
+.fm-id{margin-left:auto;font:500 11px/1 "JetBrains Mono",monospace;color:var(--on-surface-variant);white-space:nowrap}
+.fm-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.fm-reason{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.fm-chip{display:inline-flex;align-items:center;height:23px;padding:0 8px;border-radius:7px;font-size:10.5px;font-weight:600;
+  background:var(--surface-container-high);color:var(--on-surface-variant);white-space:nowrap}
+.fm-chip.hit{background:color-mix(in srgb,var(--primary) 13%,transparent);color:var(--primary)}
+.fm-chip.miss{background:color-mix(in srgb,var(--error) 9%,transparent);color:var(--error)}
+.fm-warn{margin-top:8px;padding:7px 9px;border-radius:9px;font-size:11px;line-height:1.5;
+  background:color-mix(in srgb,var(--error) 8%,transparent);color:var(--error)}
+.fm-kernel{margin-top:9px;padding:7px 9px;border-radius:9px;background:var(--surface-container-low);
+  font-size:10.5px;line-height:1.55;color:var(--on-surface-variant);overflow-wrap:anywhere;max-height:72px;overflow:auto;
+  border:1px solid var(--outline-variant)}
+.fm-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.fm-actions .btn{height:34px;padding:0 12px;font-size:12px}
+.fm-count{margin-top:8px;font-size:10.5px;line-height:1.5;color:var(--on-surface-variant)}
+@media(max-width:600px){
+  .hero-find-row{gap:8px}
+  .find-cta{height:50px;padding:0 14px;font-size:13px;gap:5px}
+  .find-cta svg{width:17px;height:17px}
+  #findOverlay .dialog{
+    width:100%;max-width:100%;margin:0;border-radius:24px 24px 0 0;
+    max-height:90vh;padding:14px 16px 12px;padding-bottom:max(12px,env(safe-area-inset-bottom));
+  }
+  #findOverlay .dialog-head{padding-bottom:4px}
+  #findOverlay .dialog h3{font-size:16px}
+  #findOverlay .dialog-body{padding-top:4px}
+  #findOverlay .f-q{font-size:16px}
+  #findOverlay .f-q::placeholder{font-size:12px}
+  .find-tip{font-size:10.5px}
+  .fm-ver{font-size:20px}
+}
+@media(max-width:360px){
+  .find-cta{padding:0 11px;font-size:12.5px}
+  .find-cta svg{width:16px;height:16px}
+  .find-grid{grid-template-columns:1fr;gap:0}
+}
 </style>
 </head>
 <body>
@@ -1174,12 +1273,18 @@ html[data-theme="dark"] .ins-tile-primary{
       <p class="hero-sub">按系统版本、内核与构建号检索，一键直链下载<span class="src-tag">update-mobile.hihonorcdn.com</span></p>
     </div>
     <div class="hero-search-wrap">
-      <div class="search">
-        <svg viewBox="0 0 24 24"><path d="M10 4a6 6 0 1 0 3.6 10.8l4.3 4.3 1.4-1.4-4.3-4.3A6 6 0 0 0 10 4zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/></svg>
-        <input id="q" type="search" placeholder="搜机型 / 版本 / ID" autocomplete="off" spellcheck="false" aria-label="搜索" title="可搜：机型、系统版本、versionID、内核版本、内核构建串">
-        <span class="kbd">/</span>
-        <button class="clear" id="btnClear" aria-label="清空">
-          <svg viewBox="0 0 24 24"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6 6.4 5z"/></svg>
+      <div class="hero-find-row">
+        <div class="search">
+          <svg viewBox="0 0 24 24"><path d="M10 4a6 6 0 1 0 3.6 10.8l4.3 4.3 1.4-1.4-4.3-4.3A6 6 0 0 0 10 4zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/></svg>
+          <input id="q" type="search" placeholder="搜机型 / 版本 / ID" autocomplete="off" spellcheck="false" aria-label="搜索" title="可搜：机型、系统版本、versionID、内核版本、内核构建串">
+          <span class="kbd">/</span>
+          <button class="clear" id="btnClear" aria-label="清空">
+            <svg viewBox="0 0 24 24"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6 6.4 5z"/></svg>
+          </button>
+        </div>
+        <button class="find-cta" id="btnFind" type="button" title="按本机内核版本 + 机型一键匹配官方全量包">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2.4 1 2.2 2.4.3-1.8 1.6.5 2.4-2.1-1.2-2.1 1.2.5-2.4L6.6 10l2.4-.3 1-2.3z"/></svg>
+          <span>一键找包</span>
         </button>
       </div>
     </div>
@@ -1383,6 +1488,50 @@ html[data-theme="dark"] .ins-tile-primary{
   </div>
 </div>
 
+<div class="overlay center" id="findOverlay" hidden>
+  <div class="dialog find-dialog" role="dialog" aria-modal="true" aria-labelledby="findTitle">
+    <div class="dialog-head">
+      <div>
+        <h3 id="findTitle">一键找包</h3>
+        <p class="sub">用本机内核版本 + 机型，匹配最贴切的官方全量包</p>
+      </div>
+      <button class="mini" id="btnFindX" aria-label="关闭一键找包">
+        <svg viewBox="0 0 24 24"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6 6.4 5z"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="find-detect" id="findDetect"></div>
+      <div class="find-field">
+        <label class="find-lbl" for="findKernel">内核版本 <em>必填 · uname -r 第一段</em></label>
+        <div class="find-input-wrap">
+          <input id="findKernel" class="f-q" type="text" autocomplete="off" spellcheck="false" placeholder="如 6.6.139-android15-8-ga812a1946391-…-4k">
+          <button class="find-paste" id="btnFindPaste" type="button">粘贴</button>
+        </div>
+      </div>
+      <div class="find-grid">
+        <div class="find-field">
+          <label class="find-lbl" for="findModel">机型代码 <em>可选</em></label>
+          <input id="findModel" class="f-q" list="findModelList" autocomplete="off" spellcheck="false" placeholder="如 WKL / PTP">
+          <datalist id="findModelList"></datalist>
+        </div>
+        <div class="find-field">
+          <label class="find-lbl" for="findVer">系统版本 <em>可选</em></label>
+          <input id="findVer" class="f-q" autocomplete="off" spellcheck="false" placeholder="如 11.0.0.141(SP3)">
+        </div>
+      </div>
+      <p class="find-tip">手机终端执行 <code>uname -r</code> 可得内核版本；也可直接粘贴完整 <code>Linux version …</code> 内核串。机型可填 <code>PTP-AN10</code> 或代码 <code>PTP</code>。</p>
+      <div class="find-result" id="findResult" aria-live="polite"></div>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn text" id="btnFindClear" type="button">清空</button>
+      <button class="btn primary" id="btnFindRun" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2.4 1 2.2 2.4.3-1.8 1.6.5 2.4-2.1-1.2-2.1 1.2.5-2.4L6.6 10l2.4-.3 1-2.3z"/></svg>
+        <span>匹配全量包</span>
+      </button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay center" id="helpOverlay" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-label="快捷键帮助" style="max-width:420px">
     <div class="dialog-head">
@@ -1396,6 +1545,7 @@ html[data-theme="dark"] .ins-tile-primary{
         <div class="help-row"><span><kbd>Ctrl</kbd><kbd>K</kbd> 打开命令面板</span><span>搜索命令与版本</span></div>
         <div class="help-row"><span><kbd>/</kbd> 聚焦搜索框</span><span>搜索</span></div>
         <div class="help-row"><span><kbd>F</kbd> 打开筛选</span><span>筛选条件</span></div>
+        <div class="help-row"><span><kbd>M</kbd> 一键找包</span><span>内核 + 机型匹配</span></div>
         <div class="help-row"><span><kbd>T</kbd> 切换深浅色</span><span>主题</span></div>
         <div class="help-row"><span><kbd>?</kbd> 打开本帮助</span><span>快捷键</span></div>
         <div class="help-row"><span><kbd>Esc</kbd> 关闭浮层 / 清空搜索</span><span>返回</span></div>
@@ -2153,6 +2303,7 @@ $("accentGrid").addEventListener("click", (e) => {
     { label: "视图：平铺列表", run: () => setView("flat") },
     { label: "视图：网格卡片", run: () => setView("grid") },
     { label: "打开筛选条件", sub: "F", run: () => { buildFilterUI(); openOverlay($("filterOverlay")); } },
+    { label: "一键找包（内核 + 机型匹配）", sub: "M", run: () => window.__openFind && window.__openFind() },
     { label: "只看已解析内核", run: () => { S.kstate = S.kstate === "has" ? "any" : "has"; render(); syncHash(); } },
     { label: "只看收藏", run: () => { S.favOnly = !S.favOnly; render(); syncHash(); } },
     { label: "导出当前结果为 CSV", run: exportCSV },
@@ -2245,14 +2396,17 @@ document.addEventListener("keydown", (e) => {
   const tag = (e.target && e.target.tagName || "").toLowerCase();
   const typing = tag === "input" || tag === "textarea" || tag === "select" || (e.target && e.target.isContentEditable);
   if (e.key === "Escape") {
+    if (!$("findOverlay").hidden) { window.__closeFind(); return; }
     if (!$("cmdkOverlay").hidden) { window.__closeCmdk(); return; }
     if (!$("helpOverlay").hidden) { closeHelp(); return; }
     if (!$("accentOverlay").hidden) { closeAccent(); return; }
   }
   if (typing) return;
+  if (!$("findOverlay").hidden) return;
   if (e.key === "?") { e.preventDefault(); openHelp(); }
   else if (e.key.toLowerCase() === "t") { if (window.Theme) window.Theme.toggle(); }
   else if (e.key.toLowerCase() === "f") { e.preventDefault(); buildFilterUI(); openOverlay($("filterOverlay")); }
+  else if (e.key.toLowerCase() === "m") { e.preventDefault(); if (window.__openFind) window.__openFind(); }
 });
 document.addEventListener("pointerdown", (e) => {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -2880,16 +3034,18 @@ function restoreFromHash() {
   }
 }
 
-/* 占位文案随宽度收敛，避免被截断 */
+/* 占位文案随输入框实际宽度收敛，避免被按钮压缩后截断 */
 (function phText() {
   const el = $("q");
+  if (!el) return;
   const set = () => {
-    const w = window.innerWidth;
-    el.placeholder = w < 430 ? "搜机型 / 版本"
-      : w < 760 ? "搜机型 / 版本 / ID"
+    const cw = el.clientWidth || 0;
+    el.placeholder = cw < 180 ? "搜机型 / 版本"
+      : cw < 370 ? "搜机型 / 版本 / ID"
       : "搜机型 / 系统版本 / versionID / 内核版本 / 构建串";
   };
   set();
+  requestAnimationFrame(set);
   window.addEventListener("resize", set, { passive: true });
 })();
 
@@ -2992,6 +3148,214 @@ const DEMO_ANN = {
     const open = sec.classList.contains("ins-collapsed");
     pref = open ? "1" : "0";
     apply(open, true);
+  });
+})();
+
+
+/* ---------- 一键找包：内核 release + 机型 + 系统版本三键打分 ---------- */
+(function findKit(){
+  const ov=$("findOverlay"), kEl=$("findKernel"), mEl=$("findModel"), vEl=$("findVer"),
+        resEl=$("findResult"), detEl=$("findDetect"), pasteBtn=$("btnFindPaste");
+  if(!ov||!kEl||!resEl) return;
+  let ref=null, byRel=new Map(), rels=[], modelCodes=[], last=null, timer=0, opener=null, uaDet=null, hideTimer=0;
+  const spRe=/SP\d+/i, v3Re=/\d+\.\d+\.\d+/;
+  const spOf=s=>{const m=spRe.exec(s||"");return m?m[0].toUpperCase():""};
+  const v3Of=s=>{const m=v3Re.exec(s||"");return m?m[0]:""};
+  const mcOf=s=>String(s||"").trim().split(/[-\s]/)[0].toUpperCase();
+  function relOf(s){
+    let t=String(s||"").trim();
+    if(!t) return "";
+    t=t.replace(/^Linux\s+version\s+/i,"");
+    return t.split(/\s+/)[0]||"";
+  }
+  function indexStat(){
+    return "当前索引："+S.pkgs.length.toLocaleString()+" 个包 · "+rels.length.toLocaleString()+" 个内核 release · "+modelCodes.length+" 个机型代码";
+  }
+  function ensureIndex(){
+    if(ref===S.pkgs) return;
+    ref=S.pkgs; byRel=new Map(); rels=[]; modelCodes=[];
+    const mc=new Set();
+    for(const p of S.pkgs){
+      const rel=String(p.kernel||"").trim().split(/\s+/)[0];
+      if(!rel) continue;
+      let arr=byRel.get(rel);
+      if(!arr){ arr=[]; byRel.set(rel,arr); rels.push(rel); }
+      arr.push(p);
+      const code=(p.dev||"").split("-")[0].toUpperCase();
+      if(code) mc.add(code);
+    }
+    modelCodes=[...mc].sort();
+    const dl=$("findModelList");
+    if(dl && !dl.childElementCount) dl.innerHTML=modelCodes.map(x=>'<option value="'+esc(x)+'"></option>').join("");
+    else if(dl) dl.innerHTML=modelCodes.map(x=>'<option value="'+esc(x)+'"></option>').join("");
+    const stat=$("findIndexStat");
+    if(stat) stat.textContent=indexStat();
+  }
+  function detectUA(){
+    const ua=navigator.userAgent||"";
+    let model="";
+    let m=/Android\s+[\d.]+;\s*([^;)]+?)(?:\s+Build\/|\))/i.exec(ua);
+    if(m) model=m[1].trim().replace(/^HONOR\s+/i,"");
+    if(!model){ m=/Build\/([A-Za-z0-9_-]+)/.exec(ua); if(m) model=m[1].replace(/^HONOR(?=[A-Z]{3})/,""); }
+    if(/^(K|U|Linux|wv|Mobile)$/i.test(model)) model="";
+    const am=/Android\s+(\d+(?:\.\d+)?)/i.exec(ua);
+    return {model, android: am?am[1]:""};
+  }
+  function paintDetect(fill){
+    if(!uaDet) uaDet=detectUA();
+    if(fill && !mEl.value.trim() && uaDet.model) mEl.value=uaDet.model;
+    const cur=mEl.value.trim(), code=mcOf(cur);
+    let txt;
+    if(cur || uaDet.model){
+      const shown=cur||uaDet.model;
+      txt="当前机型 <b>"+esc(shown)+"</b>"+(code?"（按代码 <b>"+esc(code)+"</b> 匹配）":"");
+      if(uaDet.android) txt="Android <b>"+esc(uaDet.android)+"</b> · "+txt;
+    } else {
+      txt="未从浏览器识别到机型，可手动填写机型代码（如 WKL / PTP），留空则取同内核最新包";
+    }
+    detEl.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 2v14h8V4H8zm3 15v1h2v-1h-2z"/></svg><span>'+txt+"</span>";
+  }
+  function introHTML(){
+    return '<div class="find-rules">'+
+      '<div class="find-rule"><b>1</b><span>内核 release 必须完全一致（<code>uname -r</code> 第一段）</span></div>'+
+      '<div class="find-rule"><b>2</b><span>同内核包内打分：机型代码一致 <em>+100</em> · SP 号一致 <em>+50</em> · 版本号前三位一致 <em>+30</em></span></div>'+
+      '<div class="find-rule"><b>3</b><span>同分取 versionID 最大（最新）的包</span></div>'+
+      '<div class="find-stat" id="findIndexStat"></div></div>';
+  }
+  function nearOf(rel){
+    const m=/^(\d+\.\d+)/.exec(rel);
+    const base=m?m[1]+".":"";
+    let near=base?rels.filter(r=>r!==rel&&r.startsWith(base)):[];
+    const sameBase=near.length>0;
+    if(!near.length) near=rels.slice(0,3);
+    near=near.slice().sort((a,b)=>a.length-b.length).slice(0,3);
+    return {near, sameBase};
+  }
+  function renderNoMatch(rel){
+    const {near,sameBase}=nearOf(rel);
+    let h='<div class="find-empty"><b>没有找到匹配的包</b><span>内核 release <code>'+esc(rel)+'</code> 不在当前索引中</span>'+
+      '<p>请确认只保留了 <code>uname -r</code> 的第一段，不要带 <code>#1 SMP</code> 之后的构建信息。</p></div>';
+    if(near.length){
+      h+='<div class="find-near-wrap"><div class="find-near-lbl">'+(sameBase?"相近内核 release（点击填入，仅供参考）":"索引中的部分内核 release（点击填入）")+'</div><div class="find-near">'+
+        near.map(r=>'<button type="button" data-fill-kernel="'+esc(r)+'">'+esc(r)+"</button>").join("")+"</div></div>";
+    }
+    return h;
+  }
+  function renderMatch(p,total,ctx){
+    const chips=[];
+    if(ctx.mc) chips.push(ctx.chk.model
+      ? '<span class="fm-chip hit">✓ 机型 '+esc(ctx.mc)+" +100</span>"
+      : '<span class="fm-chip miss">机型 '+esc(ctx.mc)+" 未命中</span>");
+    if(ctx.sp) chips.push(ctx.chk.sp
+      ? '<span class="fm-chip hit">✓ '+esc(ctx.sp)+" +50</span>"
+      : '<span class="fm-chip miss">'+esc(ctx.sp)+" 未命中</span>");
+    if(ctx.v3) chips.push(ctx.chk.v3
+      ? '<span class="fm-chip hit">✓ 版本 '+esc(ctx.v3)+" +30</span>"
+      : '<span class="fm-chip miss">版本 '+esc(ctx.v3)+" 未命中</span>");
+    if(!ctx.mc&&!ctx.sp&&!ctx.v3) chips.push('<span class="fm-chip">未填机型/版本 · 取同内核最新</span>');
+    else if(ctx.score>0) chips.push('<span class="fm-chip hit">匹配分 '+ctx.score+"</span>");
+    const warn=ctx.mc&&!ctx.chk.model
+      ? '<div class="fm-warn">同内核下没有机型代码 '+esc(ctx.mc)+" 的包，已按其余条件/最新 versionID 兜底，下载前请核对机型。</div>"
+      : "";
+    const tags=[
+      p.dev?'<span class="tag model" title="机型">'+esc(p.dev)+"</span>":"",
+      p.osAndroid?'<span class="tag">Android '+esc(p.osAndroid)+"</span>":"",
+      p.kernel?'<span class="tag k">内核已解析</span>':""
+    ].join("");
+    return '<div class="find-match">'+
+      '<div class="fm-head"><span class="fm-ver">'+esc(verText(p.version))+'</span><span class="fm-id">#'+p.vid+"</span></div>"+
+      '<div class="fm-tags">'+tags+"</div>"+
+      '<div class="fm-reason">'+chips.join("")+"</div>"+warn+
+      '<div class="fm-kernel mono" title="完整内核串">'+esc(p.kernel_built||p.kernel||"")+"</div>"+
+      '<div class="fm-actions">'+
+        '<button class="btn primary sm" type="button" data-find-act="detail">查看详情</button>'+
+        '<button class="btn tonal sm" type="button" data-find-act="dl">下载全量包</button>'+
+        '<button class="btn text sm" type="button" data-find-act="copy">复制直链</button>'+
+      "</div>"+
+      '<div class="fm-count">同内核共 '+total.toLocaleString()+" 个包 · 按 机型 &gt; SP &gt; 版本号 &gt; 最新 versionID 选出</div>"+
+    "</div>";
+  }
+  function compute(){
+    ensureIndex();
+    const rel=relOf(kEl.value);
+    const mc=mcOf(mEl.value), sp=spOf(vEl.value), v3=v3Of(vEl.value);
+    if(!rel){
+      last=null;
+      resEl.innerHTML=introHTML();
+      const stat=$("findIndexStat");
+      if(stat) stat.textContent=indexStat();
+      return;
+    }
+    const list=byRel.get(rel)||[];
+    if(!list.length){ last=null; resEl.innerHTML=renderNoMatch(rel); return; }
+    let best=null,bestScore=-1,bestChk=null;
+    for(const p of list){
+      let score=0; const chk={model:false,sp:false,v3:false};
+      const code=(p.dev||"").split("-")[0].toUpperCase();
+      if(mc&&code===mc){ score+=100; chk.model=true; }
+      if(sp&&spOf(p.version)===sp){ score+=50; chk.sp=true; }
+      if(v3&&v3Of(p.version)===v3){ score+=30; chk.v3=true; }
+      if(score>bestScore||(score===bestScore&&best&&p.vid>best.vid)){ best=p; bestScore=score; bestChk=chk; }
+    }
+    last=best;
+    resEl.innerHTML=renderMatch(best,list.length,{mc,sp,v3,chk:bestChk,score:bestScore});
+  }
+  function queue(){ clearTimeout(timer); timer=setTimeout(compute,160); }
+  function open(){
+    ensureIndex();
+    uaDet=detectUA();
+    paintDetect(true);
+    compute();
+    opener=document.activeElement;
+    clearTimeout(hideTimer);
+    ov.hidden=false;
+    requestAnimationFrame(()=>ov.classList.add("on"));
+    if(window.innerWidth>600) setTimeout(()=>{ try{ kEl.focus({preventScroll:true}); kEl.select(); }catch(e){} },120);
+  }
+  function close(){
+    if(ov.hidden) return;
+    clearTimeout(timer);
+    ov.classList.remove("on");
+    clearTimeout(hideTimer);
+    hideTimer=setTimeout(()=>{ ov.hidden=true; },180);
+    if(opener&&opener.focus){ try{ opener.focus({preventScroll:true}); }catch(e){} }
+  }
+  window.__openFind=open;
+  window.__closeFind=close;
+  $("btnFind").addEventListener("click",open);
+  $("btnFindX").addEventListener("click",close);
+  ov.addEventListener("click",e=>{ if(e.target===ov) close(); });
+  kEl.addEventListener("input",()=>{ last=null; queue(); });
+  mEl.addEventListener("input",()=>{ paintDetect(false); queue(); });
+  vEl.addEventListener("input",()=>{ last=null; queue(); });
+  [kEl,mEl,vEl].forEach(el=>el.addEventListener("keydown",e=>{
+    if(e.key==="Enter"){ e.preventDefault(); clearTimeout(timer); compute(); }
+  }));
+  $("btnFindRun").addEventListener("click",()=>{
+    if(!relOf(kEl.value)){ snack("请先填写内核版本（uname -r）"); kEl.focus(); return; }
+    clearTimeout(timer); compute();
+  });
+  $("btnFindClear").addEventListener("click",()=>{
+    kEl.value=""; mEl.value=""; vEl.value=""; last=null;
+    paintDetect(false); clearTimeout(timer); compute();
+    if(window.innerWidth>600) kEl.focus();
+  });
+  if(pasteBtn) pasteBtn.addEventListener("click",async()=>{
+    try{
+      const t=await navigator.clipboard.readText();
+      if(t&&t.trim()){ kEl.value=t.trim(); last=null; paintDetect(false); clearTimeout(timer); compute(); }
+      else snack("剪贴板为空");
+    }catch(e){ snack("无法读取剪贴板，请长按输入框粘贴"); }
+  });
+  resEl.addEventListener("click",e=>{
+    const fill=e.target.closest("[data-fill-kernel]");
+    if(fill){ kEl.value=fill.dataset.fillKernel||""; last=null; compute(); return; }
+    const act=e.target.closest("[data-find-act]");
+    if(!act||!last) return;
+    const p=last;
+    if(act.dataset.findAct==="detail"){ close(); setTimeout(()=>select(p.vid),190); }
+    else if(act.dataset.findAct==="dl"){ window.open(p.url,"_blank","noopener"); }
+    else if(act.dataset.findAct==="copy"){ copyText(p.url,"直链"); }
   });
 })();
 
