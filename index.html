@@ -1596,6 +1596,7 @@ html[data-theme="dark"] .ins-tile-primary{
 const SOURCES = [
   "packages.json",
   "https://lovelisy.github.io/HonorOtaFinder/packages.json",
+  "https://raw.githubusercontent.com/lovelisy/HonorOtaFinder/gh-pages/packages.json",
   "https://raw.githubusercontent.com/lovelisy/HonorOtaFinder/master/packages.json"
 ];
 const S = {
@@ -1871,7 +1872,7 @@ async function fetchFirst(urls, onBytes) {
 /* 机型映射：models.json = { models: { "机型": [version_id...] } }，建立 vid -> 机型 */
 async function loadModels() {
   if (MODEL_MAP) return MODEL_MAP;
-  const cacheKey = "models-v1";
+  const cacheKey = "models-v2";
   let data = null;
   const cached = await idb.get(cacheKey);
   if (cached && cached.models) data = cached;
@@ -1948,10 +1949,12 @@ function refreshKernels() {
 async function load(force) {
   setProgress("indet");
   await loadModels();
-  const cacheKey = "packages-v4";
+  const cacheKey = "packages-v5";
   if (!force) {
     const c = await idb.get(cacheKey);
-    if (c && c.rows) {
+    const hasInlineModel = c && Array.isArray(c.rows) && c.rows.length &&
+      c.rows.every(r => r && typeof r.model === "string" && r.model.trim());
+    if (hasInlineModel) {
       try {
         hydrate(c.rows, null, { cached: true, generated_at: c.ts ? new Date(c.ts).toISOString() : null });
         S.fromCache = true;
@@ -2180,7 +2183,7 @@ function shareLink(p) {
 function exportCSV() {
   const rows = sortList(filtered());
   const q = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
-  const lines = ["version_id,version,kernel,url"].concat(rows.map(p => [p.vid, p.version, p.kernel || "", p.url].map(q).join(",")));
+  const lines = ["version_id,model,version,kernel,url"].concat(rows.map(p => [p.vid, p.dev || "", p.version, p.kernel || "", p.url].map(q).join(",")));
   const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
   const d = new Date();
   const stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");

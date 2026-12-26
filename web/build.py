@@ -2,9 +2,9 @@
 """组装可发布的 site/ 目录。
 
 数据文件（单一数据源）：
-- packages.json：6 字段 version_id/kernel/version/url/payload_offset/metadata_size
-  （kernel 与内核 Range 元信息全部内联，前端只读这一个文件）
-- models.json：机型映射（前端机型筛选/标签用）
+- packages.json：7 字段 version_id/model/kernel/version/url/payload_offset/metadata_size
+  （机型、内核与 Range 元信息全部内联，前端只读这一个文件）
+- models.json：机型映射（旧数据兼容回退）
 
 另外生成：
 - stats.svg：带 SMIL 动画的统计卡片，README 直接引用（数据不变则内容不变）
