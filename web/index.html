@@ -3189,7 +3189,7 @@ function restoreFromHash() {
   window.addEventListener("resize", set, { passive: true });
 })();
 
-/* ===== 公告：内容来自 web/announcement.json，id 变化即重新提醒 ===== */
+/* ===== 公告：内容来自 web/announcement.json，内容变化即重新提醒 ===== */
 const DEMO_ANN = {
   id: "release-2026-12-27",
   title: "界面统一升级",
@@ -3198,11 +3198,33 @@ const DEMO_ANN = {
   html: "<b>全站界面已按 Material 3 统一重写：</b>\n• 轻卡片流列表；手机端底部悬浮快捷栏，一键筛选、排序、切视图与找包\n• 顶部为搜索 + 一键找包，快捷版本芯片改为筛选标签\n• 数据概览改为轻量指标卡与图表；工具栏改为筛选、排序弹层与视图分段按钮\n• 详情面板、筛选、找包、排序、命令面板、配色与公告全部重绘\n数据仍为每日自动扫描更新，点击任意条目可查看详情、复制直链或 curl 下载命令。"
 };
 (function annBoot() {
-  const KEY = "honor.ann.seen";
-  let cur = null, closing = null, settleT = 0;
+  /* 只记录"用户主动勾选了下次不再提醒"的公告；旧版裸 id 记录（改版时 id 未变导致新公告被吞）直接丢弃 */
+  const KEY = "honor.ann.muted.v2";
+  const LEGACY_KEYS = ["honor.ann.seen"];
+  let cur = null, closing = null, settleT = 0, autoT = 0;
   const scrim = $("annScrim");
+  try { LEGACY_KEYS.forEach((k) => localStorage.removeItem(k)); } catch (e) {}
 
-  const keyOf = (a) => String(a.id || a.updated || a.date || a.title || "");
+  /* 公告指纹 = id + 内容摘要：内容改版即使 id 没变也会重新提醒 */
+  function keyOf(a) {
+    const s = [a.id || a.updated || a.date || a.title || "", a.date || "", a.title || "", a.tag || "", a.html || a.body || ""].join("|");
+    let h = 5381;
+    for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+    return String(a.id || a.updated || a.date || a.title || "ann") + "#" + h.toString(36);
+  }
+  function readMuted() {
+    try {
+      const v = JSON.parse(localStorage.getItem(KEY) || "null");
+      return v && typeof v.k === "string" ? v.k : null;
+    } catch (e) { return null; }
+  }
+  function writeMuted(k) {
+    try { localStorage.setItem(KEY, JSON.stringify({ k: k, at: Date.now() })); } catch (e) {}
+  }
+  function clearMuted() {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+  }
+  function isMuted(a) { return !!a && readMuted() === keyOf(a); }
 
   function paint(a) {
     $("annTitle").textContent = a.title || "公告";
@@ -3216,10 +3238,13 @@ const DEMO_ANN = {
   }
 
   function open(a) {
+    if (!a) return;
     cur = a;
     clearTimeout(closing);
+    clearTimeout(autoT);
     paint(a);
-    $("annMute").checked = false;
+    /* 已设置"下次不再提醒"时，手动点开也如实显示勾选状态 */
+    $("annMute").checked = isMuted(a);
     scrim.classList.remove("out", "settled");
     scrim.classList.add("on");
     scrim.setAttribute("aria-hidden", "false");
@@ -3232,8 +3257,10 @@ const DEMO_ANN = {
 
   function close() {
     if (!scrim.classList.contains("on")) return;
-    if ($("annMute").checked && cur) {
-      try { localStorage.setItem(KEY, keyOf(cur)); } catch (e) {}
+    /* 只有勾选"下次不再提醒"才记住；未勾选则清除记录，下次进入仍会自动弹出 */
+    if (cur) {
+      if ($("annMute").checked) writeMuted(keyOf(cur));
+      else clearMuted();
     }
     clearTimeout(settleT);
     scrim.classList.add("out");
@@ -3248,7 +3275,7 @@ const DEMO_ANN = {
   $("annOk").addEventListener("click", close);
   $("annX").addEventListener("click", close);
   $("annMute").addEventListener("change", (e) => {
-    if (!e.target.checked) { try { localStorage.removeItem(KEY); } catch (err) {} }
+    if (!e.target.checked) clearMuted();
   });
   scrim.addEventListener("click", (e) => { if (e.target === scrim) close(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
@@ -3264,9 +3291,8 @@ const DEMO_ANN = {
       if (!a || !a.title) a = DEMO_ANN;
       cur = a;
       $("btnAnn").hidden = false;
-      let seen = null;
-      try { seen = localStorage.getItem(KEY); } catch (e) {}
-      if (seen !== keyOf(a)) setTimeout(() => open(a), 900);
+      /* 未勾选"下次不再提醒"时，每次进入都自动弹出当前公告 */
+      if (!isMuted(a)) autoT = setTimeout(() => open(a), 900);
     } catch (e) { /* 没有公告文件就静默 */ }
   })();
 })();
