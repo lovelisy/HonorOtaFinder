@@ -186,19 +186,6 @@ html[data-theme="dark"] body::before{opacity:.55}
 .live-dot{width:6px;height:6px;border-radius:50%;background:#22c55e;flex:none;box-shadow:0 0 0 3px rgba(34,197,94,.14)}
 @media (prefers-reduced-motion:no-preference){ .live-dot{animation:livePulse 2.4s ease-in-out infinite} }
 @keyframes livePulse{50%{box-shadow:0 0 0 6px rgba(34,197,94,.01);opacity:.72}}
-.top-search{
-  flex:0 1 430px;margin-left:6px;height:42px;display:flex;align-items:center;gap:9px;
-  padding:0 8px 0 14px;border-radius:var(--r-full);
-  background:var(--field);border:1px solid transparent;color:var(--on-surface-variant);
-  font-size:13px;text-align:left;transition:background .2s,border-color .2s,box-shadow .2s;
-}
-.top-search:hover{background:var(--field-hover);border-color:var(--hair)}
-.top-search svg{width:20px;height:20px;fill:var(--on-surface-variant)}
-.top-search .ts-label{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top-search kbd{
-  font:500 10.5px/1 var(--font-mono);color:var(--on-surface-variant);
-  border:1px solid var(--hair);border-radius:7px;padding:4px 6px;background:var(--panel);flex:none;
-}
 .topbar-actions{
   margin-left:auto;display:flex;align-items:center;gap:2px;padding:3px;
   border-radius:var(--r-full);background:color-mix(in srgb,var(--surface-container) 82%,transparent);
@@ -216,7 +203,6 @@ html[data-theme="dark"] body::before{opacity:.55}
 .progress span{display:block;height:100%;width:30%;background:var(--primary);border-radius:2px;animation:indet 1.1s ease-in-out infinite}
 .progress.done span{width:100%;animation:none;transition:width .35s}
 @keyframes indet{0%{transform:translateX(-110%)}100%{transform:translateX(360%)}}
-@media (min-width:961px){ .topbar-actions #btnCmd{display:none} }
 
 /* ===== Hero ===== */
 .hero{max-width:var(--page-max);margin:0 auto;padding:26px 24px 4px}
@@ -241,7 +227,7 @@ html[data-theme="dark"] .hero-kicker .live-tag{color:#86efac}
   background:color-mix(in srgb,var(--primary) 10%,transparent);
   padding:3px 8px;border-radius:8px;margin-left:8px;white-space:nowrap;
 }
-.hero-search-wrap{flex:0 1 640px;min-width:320px;max-width:640px}
+.hero-search-wrap{flex:0 1 680px;min-width:360px;max-width:680px}
 .hero-find-row{display:flex;align-items:center;gap:10px}
 .search{
   flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:54px;padding:0 10px 0 18px;
@@ -298,6 +284,56 @@ html[data-theme="dark"] .hero-kicker .live-tag{color:#86efac}
 .vchip.spec .vchk{display:none}
 .vchip .vstar{font-size:15px;line-height:1;color:var(--tertiary)}
 .vchip .vnew{font-size:9.5px;font-weight:800;letter-spacing:.4px;color:var(--error);border:1px solid color-mix(in srgb,var(--error) 60%,transparent);border-radius:5px;padding:1px 4px}
+
+/* 移动端快捷筛选条（替代原先首屏的版本药丸行，仅 ≤700 显示） */
+.m-quick{display:none}
+.mfilt{
+  flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 11px;border-radius:18px;
+  background:var(--field);color:var(--on-surface-variant);font-size:12.5px;font-weight:650;white-space:nowrap;
+  transition:background .15s,color .15s,transform .12s;
+}
+.mfilt:active{transform:scale(.97)}
+.mfilt .mf-k{font-weight:500;opacity:.68}
+.mfilt b{font-weight:750;color:var(--on-surface)}
+.mfilt small{font-size:11px;font-weight:650;font-variant-numeric:tabular-nums;opacity:.72}
+.mfilt>svg.ms{width:16px;height:16px;fill:currentColor;opacity:.85}
+.mfilt .mf-chev{width:16px;height:16px;fill:currentColor;opacity:.65;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.mfilt[aria-expanded="true"] .mf-chev{transform:rotate(180deg)}
+.mfilt[aria-pressed="true"]{background:var(--primary-container);color:var(--on-primary-container)}
+.mfilt[aria-pressed="true"] b,.mfilt[aria-pressed="true"] small{color:inherit}
+.mfilt .vnew{font-size:9px;font-weight:800;letter-spacing:.4px;color:var(--error);border:1px solid color-mix(in srgb,var(--error) 55%,transparent);border-radius:5px;padding:1px 4px;line-height:1.1}
+.mfilt[aria-pressed="true"] .vnew{color:inherit;border-color:currentColor;opacity:.72}
+
+/* 版本选择弹层：手机为底部 Sheet，桌面为居中对话框 */
+.overlay:has(.ver-sheet){z-index:65}
+.ver-sheet{
+  max-width:460px;padding:12px 14px 16px;border-radius:28px;
+  padding-bottom:max(16px,env(safe-area-inset-bottom));
+  border:1px solid var(--hair);box-shadow:0 24px 70px -20px rgba(0,0,0,.4);
+}
+.ver-sheet .sheet-head{padding:4px 2px 8px;justify-content:flex-start}
+.ver-sheet .handle{display:none}
+.ver-sheet .sheet-x{margin-left:auto;background:var(--field)}
+.ver-head{min-width:0}
+.ver-sub{margin:3px 0 0;font-size:12px;color:var(--on-surface-variant)}
+.ver-list{display:flex;flex-direction:column;gap:4px;max-height:min(54vh,420px);overflow:auto;overscroll-behavior:contain;padding:2px;scrollbar-width:thin}
+.ver-opt{
+  display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:9px 12px;border-radius:16px;
+  text-align:left;color:var(--on-surface);font-size:14px;font-weight:600;background:transparent;
+  transition:background .15s,color .15s;
+}
+.ver-opt:hover{background:var(--field)}
+.ver-opt[aria-pressed="true"]{background:var(--primary-container);color:var(--on-primary-container)}
+.vo-ic{
+  width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;
+  border:2px solid var(--outline);color:var(--on-primary);transition:background .18s,border-color .18s;
+}
+.vo-ic svg{width:14px;height:14px;opacity:0;transform:scale(.4);transition:opacity .16s,transform .2s cubic-bezier(.2,.8,.2,1.2)}
+.ver-opt[aria-pressed="true"] .vo-ic{background:var(--primary);border-color:var(--primary)}
+.ver-opt[aria-pressed="true"] .vo-ic svg{opacity:1;transform:none}
+.vo-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vo-cnt{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;opacity:.62;flex:none}
+.ver-opt[aria-pressed="true"] .vo-cnt{opacity:.8}
 
 /* ===== 数据概览 ===== */
 .insights{
@@ -950,7 +986,6 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
   .hero-title{font-size:30px}
 }
 @media(max-width:960px){
-  .top-search{display:none}
   .topbar-in{padding:0 16px}
   .hero{padding:18px 16px 2px}
   .hero-head{flex-direction:column;align-items:stretch;gap:14px}
@@ -1007,8 +1042,7 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
   .find-cta .fc-ico{width:44px;height:44px;background:transparent}
   .find-cta .fc-ico svg{width:22px;height:22px}
   .find-cta .fc-txt,.find-cta .fc-kbd{display:none}
-  .quick-chips{padding:12px 0 2px;gap:6px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent)}
-  .vchip{height:36px;padding:0 12px;border-radius:18px;font-size:12.5px;gap:7px}
+  .quick-chips{display:none}
 
   /* 数据概览 */
   .insights{position:static;padding:14px 0 0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0}
@@ -1050,9 +1084,11 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
   .insights.ins-collapsed .ins-toggle svg{transform:rotate(-90deg)}
 
   /* 工具栏：移动端由 Dock 接管 */
-  .ins-card>.toolbar{display:block;margin-top:8px;padding:4px 0 0}
+  .ins-card>.toolbar{display:block;margin-top:10px;padding:0}
+  .ins-card>.toolbar .stats{display:none}
+  .m-quick{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;padding:1px 0}
+  .m-quick::-webkit-scrollbar{display:none}
   .controls{display:none}
-  .stats{font-size:11px;gap:8px}
 
   /* 列表 */
   .layout{display:block;padding:10px 14px 132px}
@@ -1143,6 +1179,17 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
   .fm-ver{font-size:20px}
   .sort-sheet{border-radius:28px 28px 0 0;max-width:100%;max-height:80vh;max-height:80dvh}
   .sort-sheet .sort-opt{min-height:44px}
+  .ver-sheet{
+    border-radius:28px 28px 0 0;max-width:100%;max-height:78vh;max-height:78dvh;
+    display:flex;flex-direction:column;overflow:hidden;border:0;
+    padding:6px 14px 0;padding-bottom:max(14px,env(safe-area-inset-bottom));
+    box-shadow:0 -10px 40px rgba(0,0,0,.2);
+  }
+  .ver-sheet .sheet-head{flex:none;padding:14px 2px 8px}
+  .ver-sheet .handle{display:block}
+  .ver-sheet .sheet-x{margin-left:auto}
+  .ver-list{flex:1;min-height:0;max-height:none;padding:2px 0 6px}
+  .ver-opt{min-height:52px}
   .accent-grid{gap:4px}
   .swatch i{width:42px;height:42px}
 
@@ -1195,6 +1242,10 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
   .bt-short{display:none}
   .brand-title{font-size:15px}
 }
+@media (max-width:360px){
+  .m-quick{gap:6px}
+  .mfilt{height:34px;padding:0 9px;font-size:12px;gap:5px}
+}
 @media (max-width:400px){
   .topbar-in{padding:0 10px;gap:6px}
   .topbar-actions .icon-btn{width:34px;height:34px}
@@ -1218,11 +1269,12 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
 
 /* ===== 桌面：排序弹层改为居中对话框、深色细节 ===== */
 @media (min-width:701px){
-  #sortOverlay{align-items:center;padding:20px}
+  #sortOverlay,#verOverlay{align-items:center;padding:20px}
   .sort-sheet{
     max-width:420px;border-radius:28px;padding:14px 12px 14px;
     border:1px solid var(--hair);box-shadow:0 24px 70px -20px rgba(0,0,0,.4);
   }
+  .ver-sheet{max-height:min(82vh,620px)}
   .sort-sheet .sheet-head{position:static;min-height:0;padding:0 0 2px;justify-content:flex-end}
   .sort-sheet .handle{display:none}
   .sort-sheet .sheet-x{position:static;background:var(--field)}
@@ -1254,11 +1306,6 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
         <span class="brand-sub"><i class="live-dot"></i>荣耀 OTA 全量包 · 每日自动索引</span>
       </span>
     </a>
-    <button class="top-search" id="topSearch" aria-label="搜索版本、versionID 与内核">
-      <svg class="ms"><use href="#ic-search"/></svg>
-      <span class="ts-label">搜索版本、versionID、内核…</span>
-      <kbd>Ctrl K</kbd>
-    </button>
     <div class="topbar-actions">
       <button class="icon-btn" id="btnAnn" title="公告" aria-label="查看公告" hidden>
         <svg class="ms"><use href="#ic-campaign"/></svg>
@@ -1351,6 +1398,18 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
       </div>
     </div>
   <div class="toolbar">
+    <div class="m-quick" id="mQuick" role="group" aria-label="快捷筛选">
+      <button class="mfilt" id="mVerBtn" type="button" aria-haspopup="dialog" aria-controls="verOverlay" aria-expanded="false">
+        <span class="mf-k">版本</span><b id="mVerLabel">全部</b>
+        <svg class="ms mf-chev" aria-hidden="true"><use href="#ic-expand_more"/></svg>
+      </button>
+      <button class="mfilt" id="mFavBtn" type="button" aria-pressed="false">
+        <svg class="ms" aria-hidden="true"><use href="#ic-star"/></svg><span>收藏</span><small id="mFavCount">0</small>
+      </button>
+      <button class="mfilt" id="mNewBtn" type="button" aria-pressed="false" hidden>
+        <span class="vnew">NEW</span><span>新增</span><small id="mNewCount">0</small>
+      </button>
+    </div>
     <div class="stats" id="stats"></div>
     <div class="controls">
       <button class="tool-btn" id="btnFilter" type="button" title="筛选条件 (F)">
@@ -1633,6 +1692,20 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
     </div>
     <h3 class="sort-title">排序方式</h3>
     <div class="sort-list" id="sortList" role="listbox" aria-label="排序方式"></div>
+  </div>
+</div>
+
+<div class="overlay" id="verOverlay" hidden>
+  <div class="sheet ver-sheet" role="dialog" aria-modal="true" aria-labelledby="verTitle">
+    <div class="sheet-head">
+      <div class="handle"></div>
+      <div class="ver-head">
+        <h3 class="sheet-title" id="verTitle">MagicOS 版本</h3>
+        <p class="ver-sub">按系统大版本筛选，点选立即生效</p>
+      </div>
+      <button class="mini sheet-x" id="btnVerX" aria-label="关闭版本选择"><svg class="ms"><use href="#ic-close"/></svg></button>
+    </div>
+    <div class="ver-list" id="verList" role="listbox" aria-label="MagicOS 版本"></div>
   </div>
 </div>
 
@@ -2125,6 +2198,31 @@ function syncQuickChips() {
   }
   const cn = $("chipNew");
   if (cn) cn.setAttribute("aria-pressed", S.newOnly ? "true" : "false");
+  syncMobileQuicks();
+}
+
+/* 移动端快捷筛选条（版本 / 收藏 / 新增） */
+function syncMobileQuicks() {
+  const mv = $("mVerBtn");
+  if (mv) {
+    const lbl = S.majors.size === 0 ? "全部" : (S.majors.size === 1 ? [...S.majors][0] + ".x" : "已选 " + S.majors.size + " 项");
+    const el = $("mVerLabel");
+    if (el && el.textContent !== lbl) el.textContent = lbl;
+    mv.setAttribute("aria-pressed", S.majors.size ? "true" : "false");
+  }
+  const mf = $("mFavBtn");
+  if (mf) {
+    mf.setAttribute("aria-pressed", S.favOnly ? "true" : "false");
+    const c = $("mFavCount");
+    if (c) c.textContent = S.favs.size;
+  }
+  const mn = $("mNewBtn");
+  if (mn) {
+    mn.hidden = !(S.newSince > 0);
+    mn.setAttribute("aria-pressed", S.newOnly ? "true" : "false");
+    const c = $("mNewCount");
+    if (c) c.textContent = S.newSince > 0 ? S.pkgs.filter(p => p.vid > S.newSince).length : 0;
+  }
 }
 
 /* 数据概览 */
@@ -2282,6 +2380,68 @@ $("majorBars").addEventListener("click", (e) => {
   setMajor(b.dataset.major);
   render(); syncHash();
 });
+
+/* 版本选择弹层（移动端工具栏入口）：单选语义，点选即筛选并收起 */
+function pickMajor(v) {
+  S.majors.clear();
+  if (v) S.majors.add(v);
+  render(); syncHash();
+}
+function buildVerList() {
+  const box = $("verList");
+  if (!box) return;
+  const cnt = new Map();
+  for (const p of S.pkgs) {
+    const k = p.major;
+    if (!k) continue;
+    const n = +k;
+    if (!(n >= 5 && n <= 20)) continue;
+    cnt.set(k, (cnt.get(k) || 0) + 1);
+  }
+  const keys = [...cnt.keys()].sort((a, b) => +b - +a);
+  const opt = (v, name, n) => {
+    const on = v ? S.majors.has(v) : S.majors.size === 0;
+    return '<button type="button" class="ver-opt" role="option" data-major="' + esc(v) + '" aria-selected="' + on + '" aria-pressed="' + on + '">' +
+      '<span class="vo-ic" aria-hidden="true"><svg class="ms"><use href="#ic-check"/></svg></span>' +
+      '<span class="vo-name">' + name + '</span><span class="vo-cnt">' + n.toLocaleString() + '</span></button>';
+  };
+  box.innerHTML = opt("", "全部版本", S.pkgs.length) + keys.map(k => opt(k, "MagicOS " + esc(k) + ".x", cnt.get(k))).join("");
+}
+(function verSheetInit() {
+  const ov = $("verOverlay"), btn = $("mVerBtn");
+  if (!ov || !btn) return;
+  let hideT = 0;
+  function open() {
+    buildVerList();
+    ov.hidden = false;
+    btn.setAttribute("aria-expanded", "true");
+    requestAnimationFrame(() => ov.classList.add("on"));
+  }
+  function close() {
+    if (ov.hidden) return;
+    ov.classList.remove("on");
+    btn.setAttribute("aria-expanded", "false");
+    clearTimeout(hideT);
+    hideT = setTimeout(() => { ov.hidden = true; }, 180);
+  }
+  btn.addEventListener("click", open);
+  $("btnVerX").addEventListener("click", close);
+  ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
+  $("verList").addEventListener("click", (e) => {
+    const b = e.target.closest(".ver-opt");
+    if (!b) return;
+    pickMajor(b.dataset.major);
+    close();
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.hidden) { e.preventDefault(); close(); } });
+  window.__closeVer = close;
+})();
+$("mFavBtn").addEventListener("click", () => {
+  S.favOnly = !S.favOnly; S.newOnly = false; S.limit = 80; S.groupLimit = 60; render(); syncHash();
+});
+$("mNewBtn").addEventListener("click", () => {
+  S.newOnly = !S.newOnly; S.favOnly = false; S.limit = 80; S.groupLimit = 60; render(); syncHash();
+});
 function toggleKAndroid(v) {
   if (!v) return;
   if (S.kandroids.has(v)) S.kandroids.delete(v); else S.kandroids.add(v);
@@ -2305,7 +2465,6 @@ $("btnNewOnly").addEventListener("click", () => {
 $("btnExport").addEventListener("click", exportCSV);
 
 /* 顶栏搜索入口（打开命令面板） */
-$("topSearch").addEventListener("click", () => { if (window.__openCmdk) window.__openCmdk(); });
 
 /* 浮动按钮 + 顶栏阴影 + 概览吸顶阴影 */
 function onScroll() {
