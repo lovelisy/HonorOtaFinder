@@ -205,9 +205,16 @@ html[data-theme="dark"] body::before{opacity:.55}
 @keyframes indet{0%{transform:translateX(-110%)}100%{transform:translateX(360%)}}
 
 /* ===== Hero ===== */
-.hero{max-width:var(--page-max);margin:0 auto;padding:26px 24px 4px}
-.hero-head{display:flex;align-items:flex-end;justify-content:space-between;gap:32px}
-.hero-copy{flex:1;min-width:260px}
+.hero{position:relative;max-width:var(--page-max);margin:0 auto;padding:22px 24px 16px}
+.hero-head{
+  display:flex;align-items:center;justify-content:space-between;gap:28px;
+  padding:24px 26px;border-radius:28px;border:1px solid var(--hair);
+  background:
+    radial-gradient(560px 220px at 0% 0%, color-mix(in srgb,var(--primary) 10%,transparent), transparent 72%),
+    radial-gradient(520px 220px at 100% 100%, color-mix(in srgb,var(--tertiary) 8%,transparent), transparent 72%),
+    var(--panel);
+}
+.hero-copy{flex:1;min-width:0;max-width:560px}
 .hero-kicker{
   font:600 10.5px/1 var(--font-mono);letter-spacing:1.4px;color:var(--primary);
   display:flex;align-items:center;gap:8px;margin-bottom:9px;
@@ -220,14 +227,14 @@ html[data-theme="dark"] body::before{opacity:.55}
 html[data-theme="dark"] .hero-kicker .live-tag{color:#86efac}
 .hero-kicker .kicker-sep{width:1px;height:11px;background:var(--hair-strong)}
 .hero-kicker .data-time{color:var(--on-surface-variant);letter-spacing:.4px;font-weight:500}
-.hero-title{margin:0;font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.8px}
-.hero-sub{margin:8px 0 0;color:var(--on-surface-variant);font-size:13.5px}
+.hero-title{margin:0;font-size:36px;line-height:1.08;font-weight:800;letter-spacing:-.9px}
+.hero-sub{margin:10px 0 0;color:var(--on-surface-variant);font-size:13.5px;line-height:1.55}
 .hero-sub .src-tag{
   font-family:var(--font-mono);font-size:11px;color:var(--primary);
   background:color-mix(in srgb,var(--primary) 10%,transparent);
   padding:3px 8px;border-radius:8px;margin-left:8px;white-space:nowrap;
 }
-.hero-search-wrap{flex:0 1 680px;min-width:360px;max-width:680px}
+.hero-search-wrap{flex:0 1 590px;min-width:400px;max-width:590px}
 .hero-find-row{display:flex;align-items:center;gap:10px}
 .search{
   flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:54px;padding:0 10px 0 18px;
@@ -977,22 +984,25 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
   .charts{display:grid;grid-column:1/-1;grid-template-columns:1.25fr 1fr;gap:10px}
   .bars{height:76px}
   .bar{height:calc(var(--h) * 48px)}
-  .hero{padding:22px 20px 2px}
+  .hero{padding:18px 20px 14px}
   .hero-title{font-size:30px}
   .layout{padding:18px 20px 84px}
   .new-banner{padding:0 20px}
 }
 @media(max-width:1120px) and (min-width:701px){
-  .hero-head{flex-direction:column;align-items:stretch;gap:14px}
-  .hero-search-wrap{flex:none;width:100%;max-width:700px}
+  .hero-head{flex-direction:column;align-items:stretch;gap:16px;padding:22px 24px}
+  .hero-copy{max-width:none}
+  .hero-search-wrap{flex:none;width:100%;max-width:none;min-width:0}
   .hero-title{font-size:30px}
+  #viewSeg button span{display:none}
+  #viewSeg button{padding:0 11px}
 }
 @media(max-width:960px){
   .topbar-in{padding:0 16px}
-  .hero{padding:18px 16px 2px}
-  .hero-head{flex-direction:column;align-items:stretch;gap:14px}
-  .hero-copy{min-width:0}
-  .hero-title{font-size:27px}
+  .hero{padding:16px 16px 12px}
+  .hero-head{flex-direction:column;align-items:stretch;gap:14px;padding:20px 20px}
+  .hero-copy{min-width:0;max-width:none}
+  .hero-title{font-size:28px}
   .hero-search-wrap{flex:none;min-width:0;width:100%;max-width:none}
   .ins-card{padding:0 16px}
   .layout{padding:14px 16px 72px}
@@ -1017,7 +1027,8 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
 
   /* Hero */
   .hero{padding:10px 16px 0}
-  .hero-head{flex-direction:column;align-items:stretch;gap:0}
+  .hero-head{flex-direction:column;align-items:stretch;gap:0;padding:0;border:0;border-radius:0;background:none}
+  .hero-title{font-size:26px}
   .hero-copy{min-width:0}
   .hero-kicker{font-size:10px;letter-spacing:1.1px;margin-bottom:6px;gap:6px;flex-wrap:nowrap;overflow:hidden}
   .hero-kicker .data-time{margin-left:auto;overflow:hidden;text-overflow:ellipsis}
