@@ -676,11 +676,13 @@ aside.detail{
   position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;
   background:color-mix(in srgb,var(--on-surface) 16%,transparent);
   opacity:0;pointer-events:none;transition:opacity .3s ease;
+  isolation:isolate;transform:translateZ(0);overscroll-behavior:contain;
 }
+html.modal-open,html.modal-open body{overflow:hidden;overscroll-behavior:none}
 .ann-scrim.on{opacity:1;pointer-events:auto}
 .ann-scrim.out{opacity:0;transition:opacity .3s ease .08s}
 .ann-card{
-  position:relative;width:min(440px,100%);max-height:min(80vh,620px);overflow:auto;
+  position:relative;width:min(440px,100%);max-height:min(80vh,620px);max-height:min(80dvh,620px);overflow:auto;overscroll-behavior:contain;
   background:var(--panel);color:var(--on-surface);border:1px solid var(--hair);
   border-radius:28px;padding:20px;
   box-shadow:0 26px 64px -18px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.12);
@@ -697,6 +699,7 @@ aside.detail{
 .ann-scrim.on .ann-card>*:nth-child(4){transition-delay:.17s}
 .ann-scrim.on .ann-card>*:nth-child(5){transition-delay:.21s}
 .ann-scrim.on .ann-card>*:nth-child(6){transition-delay:.25s}
+.ann-scrim.settled .ann-card>*{opacity:1;transform:none;transition:none}
 .ann-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .ann-chip{
   display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 9px;
@@ -3192,7 +3195,7 @@ const DEMO_ANN = {
 };
 (function annBoot() {
   const KEY = "honor.ann.seen";
-  let cur = null, closing = null;
+  let cur = null, closing = null, settleT = 0;
   const scrim = $("annScrim");
 
   const keyOf = (a) => String(a.id || a.updated || a.date || a.title || "");
@@ -3213,9 +3216,11 @@ const DEMO_ANN = {
     clearTimeout(closing);
     paint(a);
     $("annMute").checked = false;
-    scrim.classList.remove("out");
+    scrim.classList.remove("out", "settled");
     scrim.classList.add("on");
     scrim.setAttribute("aria-hidden", "false");
+    clearTimeout(settleT);
+    settleT = setTimeout(() => { scrim.classList.add("settled"); }, 880);
     /* 非阻断公告：不锁页面滚动，背景仍可浏览 */
     const card = scrim.querySelector(".ann-card");
     setTimeout(() => { card.setAttribute("tabindex", "-1"); card.focus({ preventScroll: true }); }, 420);
@@ -3226,10 +3231,12 @@ const DEMO_ANN = {
     if ($("annMute").checked && cur) {
       try { localStorage.setItem(KEY, keyOf(cur)); } catch (e) {}
     }
+    clearTimeout(settleT);
     scrim.classList.add("out");
     closing = setTimeout(() => {
       scrim.classList.remove("on");
       scrim.classList.remove("out");
+      scrim.classList.remove("settled");
       scrim.setAttribute("aria-hidden", "true");
     }, 400);
   }
@@ -3836,6 +3843,35 @@ load(false);
   });
 
   apply(resolved());
+})();
+</script>
+
+<script>
+/* ============================================================
+   弹层 / 公告打开时锁住页面滚动：避免背景惯性滚动导致的分层、穿透
+   ============================================================ */
+(function modalScrollLock() {
+  "use strict";
+  var els = Array.prototype.slice.call(document.querySelectorAll(".overlay, #annScrim"));
+  if (!els.length) return;
+  var locked = false, pad = 0;
+  function sync() {
+    var open = els.some(function (e) { return !e.hidden && e.classList.contains("on"); });
+    if (open === locked) return;
+    locked = open;
+    var de = document.documentElement;
+    if (open) {
+      var cw = window.innerWidth - de.clientWidth;
+      if (cw > 8 && !pad) { pad = cw; document.body.style.paddingRight = cw + "px"; }
+      de.classList.add("modal-open");
+    } else {
+      de.classList.remove("modal-open");
+      if (pad) { pad = 0; document.body.style.paddingRight = ""; }
+    }
+  }
+  var mo = new MutationObserver(sync);
+  els.forEach(function (e) { mo.observe(e, { attributes: true, attributeFilter: ["class", "hidden"] }); });
+  sync();
 })();
 </script>
 
