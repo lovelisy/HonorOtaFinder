@@ -128,7 +128,7 @@ html[data-theme="dark"] body::before{opacity:.55}
 @media (prefers-reduced-motion:no-preference){ body::before{transition:opacity .5s ease} }
 
 /* ===== 通用按钮 / 胶囊 / 涟漪 ===== */
-.btn,.icon-btn,.chip,.segmented button,.mini,.ann-ok,.ann-x,.fab,.bar-col,.dleg,.swatch,.cmdk-item,.vchip,.find-cta,.dk-btn,.dk-go,.sort-opt,.tool-btn{position:relative;overflow:hidden}
+.btn,.icon-btn,.chip,.segmented button,.mini,.ann-ok,.ann-x,.fab,.bar-col,.swatch,.cmdk-item,.vchip,.find-cta,.dk-btn,.dk-go,.sort-opt,.tool-btn{position:relative;overflow:hidden}
 .btn{
   height:40px;padding:0 18px;border-radius:var(--r-full);font-size:13.5px;font-weight:650;
   display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;text-decoration:none;
@@ -424,8 +424,7 @@ html[data-theme="dark"] .hero-kicker .live-tag{color:#86efac}
 .bar-lbl{font-size:10.5px;color:var(--on-surface-variant);white-space:nowrap}
 .donut-wrap{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
 .donut{width:74px;height:74px;flex:none;transform:rotate(-90deg);overflow:visible}
-.donut circle.seg{fill:none;stroke-width:14;cursor:pointer;transition:stroke-width .15s,opacity .15s}
-.donut circle.seg:hover{stroke-width:17}
+.donut circle.seg{fill:none;stroke-width:14;pointer-events:none}
 .donut-c{font-size:13px;font-weight:700;fill:var(--on-surface);transform:rotate(90deg);transform-origin:50% 50%;text-anchor:middle;dominant-baseline:central}
 .seg-0{stroke:var(--primary)}
 .seg-1{stroke:var(--tertiary)}
@@ -438,12 +437,9 @@ html[data-theme="dark"] .hero-kicker .live-tag{color:#86efac}
 .sw-3{background:color-mix(in srgb,var(--tertiary) 62%,var(--error))}
 .sw-4{background:color-mix(in srgb,var(--primary) 42%,var(--field-hover))}
 .dlegend{display:flex;flex-direction:column;gap:0;min-width:0;flex:1}
-.dleg{display:flex;align-items:center;gap:5px;font-size:11px;line-height:1.35;color:var(--on-surface-variant);cursor:pointer;border-radius:8px;padding:1px 4px;text-align:left;width:100%;white-space:nowrap}
-.dleg:hover{background:var(--field-hover)}
+.dleg{display:flex;align-items:center;gap:5px;font-size:11px;line-height:1.35;color:var(--on-surface-variant);border-radius:8px;padding:1px 4px;text-align:left;width:100%;white-space:nowrap;cursor:default}
 .dleg i{width:8px;height:8px;border-radius:3px;flex:none}
 .dleg b{margin-left:auto;color:var(--on-surface);font-variant-numeric:tabular-nums;font-weight:600}
-.dleg[aria-pressed="true"]{background:var(--primary-container);color:var(--on-primary-container)}
-.dleg[aria-pressed="true"] b{color:var(--on-primary-container)}
 
 /* 工具栏 */
 .ins-card>.toolbar{display:flex;align-items:center;gap:12px;margin-top:8px;padding:0;flex-wrap:wrap}
@@ -1432,9 +1428,9 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
           <div class="bars" id="majorBars"></div>
         </div>
         <div class="chart-card">
-          <div class="chart-title"><span>系统 Android 分布</span><b>点击图例筛选</b></div>
+          <div class="chart-title"><span>系统 Android 分布</span><b>按包数量 · 前 5</b></div>
           <div class="donut-wrap">
-            <svg class="donut" id="kaDonut" viewBox="0 0 100 100" aria-label="系统 Android 分布"></svg>
+            <svg class="donut" id="kaDonut" viewBox="0 0 100 100" role="img" aria-label="系统 Android 分布"></svg>
             <div class="dlegend" id="kaLegend"></div>
           </div>
         </div>
@@ -2363,19 +2359,19 @@ function drawCharts() {
   let svg = '<circle cx="50" cy="50" r="' + R + '" fill="none" stroke="var(--surface-container-high)" stroke-width="13"/>';
   ks.forEach(([k, n], i) => {
     const len = C * (n / ktotal);
-    svg += '<circle class="seg seg-' + i + '" data-ka="' + esc(k) + '" cx="50" cy="50" r="' + R + '" stroke-dasharray="' + len.toFixed(2) + ' ' + (C - len + 0.5).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '"><title>Android ' + esc(k) + ' · ' + n + '</title></circle>';
+    svg += '<circle class="seg seg-' + i + '" cx="50" cy="50" r="' + R + '" stroke-dasharray="' + len.toFixed(2) + ' ' + (C - len + 0.5).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '"></circle>';
     off += len;
   });
   svg += '<text class="donut-c" x="50" y="50">' + ktotal.toLocaleString() + '</text>';
   $("kaDonut").innerHTML = svg;
   $("kaLegend").innerHTML = ks.map(([k, n], i) =>
-    '<button class="dleg" data-ka="' + esc(k) + '" aria-pressed="' + (S.kandroids.has(k) ? "true" : "false") + '"><i class="sw-' + i + '"></i>Android ' + esc(k) + ' <b>' + n.toLocaleString() + '</b></button>'
+    '<div class="dleg"><i class="sw-' + i + '"></i>Android ' + esc(k) + ' <b>' + n.toLocaleString() + '</b></div>'
   ).join("");
   renderChartsPressed();
 }
 function renderChartsPressed() {
   document.querySelectorAll("#majorBars .bar-col").forEach(b => b.setAttribute("aria-pressed", S.majors.has(b.dataset.major) ? "true" : "false"));
-  document.querySelectorAll("#kaLegend .dleg, #kaDonut [data-ka]").forEach(el => el.setAttribute("aria-pressed", S.kandroids.has(el.dataset.ka) ? "true" : "false"));
+
 }
 
 /* 收藏 / 分享 */
@@ -2513,19 +2509,6 @@ $("mFavBtn").addEventListener("click", () => {
 });
 $("mNewBtn").addEventListener("click", () => {
   S.newOnly = !S.newOnly; S.favOnly = false; S.limit = 80; S.groupLimit = 60; render(); syncHash();
-});
-function toggleKAndroid(v) {
-  if (!v) return;
-  if (S.kandroids.has(v)) S.kandroids.delete(v); else S.kandroids.add(v);
-  S.limit = 80; S.groupLimit = 60; buildFilterUI(); render(); syncHash();
-}
-$("kaDonut").addEventListener("click", (e) => {
-  const c = e.target.closest("[data-ka]");
-  if (c) toggleKAndroid(c.dataset.ka);
-});
-$("kaLegend").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-ka]");
-  if (b) toggleKAndroid(b.dataset.ka);
 });
 $("btnNewClose").addEventListener("click", () => { $("newBanner").hidden = true; });
 $("btnNewOnly").addEventListener("click", () => {
@@ -2706,7 +2689,7 @@ document.addEventListener("keydown", (e) => {
 });
 document.addEventListener("pointerdown", (e) => {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const el = e.target.closest(".btn,.icon-btn,.chip,.segmented button,.mini,.ann-ok,.ann-x,.fab,.bar-col,.dleg,.swatch,.cmdk-item");
+  const el = e.target.closest(".btn,.icon-btn,.chip,.segmented button,.mini,.ann-ok,.ann-x,.fab,.bar-col,.swatch,.cmdk-item");
   if (!el) return;
   const r = el.getBoundingClientRect();
   const d = Math.max(r.width, r.height) * 1.1;
