@@ -54,7 +54,13 @@ class AppStore(private val app: Application) {
         app, scope,
         onShow = { tab = MainTab.DOWNLOAD },
         snack = { msg -> snack(msg) },
-        onDownloaded = { f, v -> ex.open(f, v) },
+        onDownloaded = { f, v, model, kernel -> ex.open(f, v, model, kernel) },
+    )
+
+    /** 从 GitHub Releases 检查更新、镜像测速并下载 APK。 */
+    val updater: UpdateController = UpdateController(
+        app, scope,
+        snack = { msg -> snack(msg) },
     )
 
     /** 点「下载」后待确认的包（询问是否下载后解析全量包）。 */
@@ -76,7 +82,7 @@ class AppStore(private val app: Application) {
     /** 直接解析包链接（不下载整包）：只读清单，解析后按需提取所选分区。 */
     fun parseLink(p: Pkg) {
         dlAsk = null
-        ex.openUrl(p.url, p.verText)
+        ex.openUrl(p.url, p.verText, p.dev, p.kernel)
     }
 
     // ---------- 数据 ----------
@@ -152,8 +158,9 @@ class AppStore(private val app: Application) {
                     applyPkgs(list, cache.lastModified(), cached = true)
                 }
             }
-            // 2) 公告
+            // 2) 公告 + 检查更新（有新版会弹不可取消的强制更新弹窗）
             launch { fetchAnnouncement() }
+            launch { updater.check() }
             // 3) 网络刷新
             refresh()
         }

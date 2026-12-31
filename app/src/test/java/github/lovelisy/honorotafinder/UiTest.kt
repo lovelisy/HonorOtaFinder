@@ -37,7 +37,13 @@ import github.lovelisy.honorotafinder.data.ExPart
 import github.lovelisy.honorotafinder.data.ExPhase
 import github.lovelisy.honorotafinder.data.ExState
 import github.lovelisy.honorotafinder.data.MainTab
+import github.lovelisy.honorotafinder.data.MirrorProbe
 import github.lovelisy.honorotafinder.data.Pkg
+import github.lovelisy.honorotafinder.data.ProbeState
+import github.lovelisy.honorotafinder.data.UpdateInfo
+import github.lovelisy.honorotafinder.data.UpdatePhase
+import github.lovelisy.honorotafinder.data.UpdateState
+import github.lovelisy.honorotafinder.data.UpdateUtil
 import github.lovelisy.honorotafinder.data.PkgParser
 import github.lovelisy.honorotafinder.data.SortKey
 import github.lovelisy.honorotafinder.ui.App
@@ -52,6 +58,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -719,5 +726,152 @@ class UiTest {
         rule.onNodeWithTag("linkConfirm").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         rule.onNodeWithText("链接需要以 http:// 或 https:// 开头").assertExists()
+    }
+
+    private fun updateInfoForTest() = UpdateInfo(
+        tag = "v9.9.9",
+        version = "9.9.9",
+        notes = "## 功能\n- 新增强制更新\n- 镜像测速加速下载\n\n安装：下载 APK",
+        apkUrl = "https://example.com/HonorOtaFinder-9.9.9.apk",
+        apkName = "HonorOtaFinder-9.9.9.apk",
+        apkSize = 1_718_081L,
+    )
+
+    @Test
+    fun moreSheet_hasCheckUpdateEntry() {
+        show()
+        rule.onNodeWithContentDescription("更多操作").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("重新拉取数据").assertExists()
+        rule.onNodeWithText("检查更新").assertExists()
+        rule.onNodeWithText("GitHub 镜像").assertExists()
+        rule.onNodeWithText("自动").assertExists()
+    }
+
+    @Test
+    fun mirrorSetting_defaultsAutoAndCanPickMirror() {
+        assertEquals("auto", store.updater.mirrorMode)
+        assertEquals("自动", store.updater.mirrorLabel)
+        show()
+        rule.onNodeWithContentDescription("更多操作").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("GitHub 镜像").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("mirrorSheet").assertExists()
+        rule.onNodeWithText("自动（测速选最快）").assertExists()
+        rule.onNodeWithTag("mirrorOption_github").assertExists()
+        rule.onNodeWithTag("mirrorOption_ghproxy").assertExists()
+        rule.onNodeWithTag("mirrorOption_ghproxy").performClick()
+        rule.waitForIdle()
+        assertEquals("ghproxy", store.updater.mirrorMode)
+        assertEquals("gh-proxy 镜像", store.updater.mirrorLabel)
+        // 再次打开更多菜单，显示当前镜像
+        rule.onNodeWithContentDescription("更多操作").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("gh-proxy 镜像").assertExists()
+        rule.runOnIdle { store.updater.chooseMirror("auto") }
+        assertEquals("auto", store.updater.mirrorMode)
+    }
+
+    @Test
+    fun updateDialog_showsMirrorHint() {
+        show()
+        // 默认自动
+        rule.runOnIdle { store.updater.setStateForTest(UpdateState(phase = UpdatePhase.AVAILABLE, info = updateInfoForTest())) }
+        rule.waitForIdle()
+        rule.onNodeWithTag("updateHint").assertExists()
+        rule.onNodeWithText("镜像设置：自动", substring = true).assertExists()
+        rule.runOnIdle { store.updater.setStateForTest(UpdateState()) }
+        rule.waitForIdle()
+        // 固定镜像
+        rule.runOnIdle { store.updater.chooseMirror("ghproxy") }
+        rule.runOnIdle { store.updater.setStateForTest(UpdateState(phase = UpdatePhase.AVAILABLE, info = updateInfoForTest())) }
+        rule.waitForIdle()
+        rule.onNodeWithText("当前镜像：gh-proxy 镜像", substring = true).assertExists()
+        rule.runOnIdle {
+            store.updater.chooseMirror("auto")
+            store.updater.setStateForTest(UpdateState())
+        }
+    }
+
+    @Test
+    fun updateDialog_isMandatoryWithoutCancel() {
+        store.updater.setStateForTest(UpdateState(phase = UpdatePhase.AVAILABLE, info = updateInfoForTest()))
+        show()
+        rule.onNodeWithTag("updateDialog").assertExists()
+        rule.onNodeWithText("强制更新").assertExists()
+        rule.onNodeWithText("发现新版本 v9.9.9").assertExists()
+        rule.onNodeWithTag("updateNotes").assertExists()
+        rule.onNodeWithText("立即更新").assertExists()
+        rule.onNodeWithTag("updateStart").assertExists()
+        // 强制更新：不可取消、没有稍后 / 关闭
+        rule.onNodeWithText("稍后").assertDoesNotExist()
+        rule.onNodeWithText("取消").assertDoesNotExist()
+        rule.onNodeWithText("以后再说").assertDoesNotExist()
+        rule.onAllNodesWithContentDescription("关闭").assertCountEquals(0)
+    }
+
+    @Test
+    fun updateDialog_downloadingShowsMirrorSpeeds() {
+        store.updater.setStateForTest(
+            UpdateState(
+                phase = UpdatePhase.DOWNLOADING,
+                info = updateInfoForTest(),
+                probes = listOf(
+                    MirrorProbe("github", "GitHub 直连", "https://example.com/a.apk", speed = 512 * 1024L, state = ProbeState.OK),
+                    MirrorProbe("ghproxy", "gh-proxy 镜像", "https://gh-proxy.com/x", speed = 3 * 1024 * 1024L, state = ProbeState.OK),
+                    MirrorProbe("ghfast", "ghfast 镜像", "https://ghfast.top/x", state = ProbeState.FAILED, error = "HTTP 502"),
+                ),
+                chosenId = "ghproxy",
+                done = 512_000L,
+                total = 1_718_081L,
+                progress = 0.3f,
+                speed = 3 * 1024 * 1024L,
+            )
+        )
+        show()
+        rule.onNodeWithText("下载源：gh-proxy 镜像").assertExists()
+        rule.onNodeWithText("已选：gh-proxy 镜像").assertExists()
+        rule.onNodeWithText("不可用").assertExists()
+        rule.onNodeWithText("正在下载…").assertExists()
+        rule.onNodeWithText("${UpdateUtil.fmtBytes(512_000L)} / ${UpdateUtil.fmtBytes(1_718_081L)}").assertExists()
+        rule.onNodeWithText("取消").assertDoesNotExist()
+    }
+
+    @Test
+    fun updateDialog_readyInvokesInstallCallback() {
+        val apk = File.createTempFile("honor-update", ".apk").apply { deleteOnExit() }
+        var installed: File? = null
+        store.updater.setStateForTest(
+            UpdateState(
+                phase = UpdatePhase.READY,
+                info = updateInfoForTest(),
+                apkPath = apk.absolutePath,
+                done = 1_718_081L,
+                total = 1_718_081L,
+                progress = 1f,
+            )
+        )
+        rule.setContent {
+            AppTheme("blue", false) {
+                App(store, onOpenUrl = {}, onShare = {}, onInstallApk = { installed = it })
+            }
+        }
+        rule.waitForIdle()
+        rule.onNodeWithText("安装更新").assertExists()
+        rule.onNodeWithTag("updateInstall").performClick()
+        rule.waitForIdle()
+        assertEquals(apk.absolutePath, installed?.absolutePath)
+    }
+
+    @Test
+    fun updateDialog_failedShowsErrorAndRetry() {
+        store.updater.setStateForTest(
+            UpdateState(phase = UpdatePhase.FAILED, info = updateInfoForTest(), error = "所有下载源测速失败，请检查网络后重试")
+        )
+        show()
+        rule.onNodeWithText("所有下载源测速失败，请检查网络后重试").assertExists()
+        rule.onNodeWithText("重试").assertExists()
+        rule.onNodeWithText("取消").assertDoesNotExist()
     }
 }

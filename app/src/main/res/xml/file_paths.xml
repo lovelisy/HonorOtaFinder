@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- 更新包下载目录：getExternalFilesDir("update") 与 filesDir/update 回退 -->
+    <external-files-path name="update_ext" path="update/" />
+    <files-path name="update_int" path="update/" />
+</paths>

@@ -1,0 +1,161 @@
+package github.lovelisy.honorotafinder
+
+import github.lovelisy.honorotafinder.data.ProbeState
+import github.lovelisy.honorotafinder.data.UpdateInfo
+import github.lovelisy.honorotafinder.data.UpdatePhase
+import github.lovelisy.honorotafinder.data.UpdateSources
+import github.lovelisy.honorotafinder.data.UpdateState
+import github.lovelisy.honorotafinder.data.UpdateUtil
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** 更新检测的纯函数：版本比较、GitHub Release 解析、镜像地址、说明清理、哈希与状态判定。 */
+class UpdaterTest {
+
+    private val releaseJson = """
+        {
+          "tag_name": "v2.9.0",
+          "html_url": "https://github.com/lovelisy/HonorOtaFinder/releases/tag/v2.9.0",
+          "body": "## 功能\n- 新增强制更新\n- 镜像测速加速下载\n\n**安装**：下载 APK",
+          "assets": [
+            {"name": "notes.txt", "browser_download_url": "https://example.com/notes.txt", "size": 12},
+            {
+              "name": "HonorOtaFinder-2.9.0.apk",
+              "browser_download_url": "https://github.com/lovelisy/HonorOtaFinder/releases/download/v2.9.0/HonorOtaFinder-2.9.0.apk",
+              "size": 2000000,
+              "digest": "sha256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            }
+          ]
+        }
+    """.trimIndent()
+
+    @Test
+    fun comparesVersions() {
+        assertTrue(UpdateUtil.compareVersions("2.9.0", "2.8.6") > 0)
+        assertTrue(UpdateUtil.compareVersions("v2.10.0", "2.9.9") > 0)
+        assertTrue(UpdateUtil.compareVersions("2.8.6", "2.9.0") < 0)
+        assertEquals(0, UpdateUtil.compareVersions("2.9", "2.9.0"))
+        assertEquals(0, UpdateUtil.compareVersions("v2.9.0", "2.9.0"))
+        assertFalse(UpdateUtil.isNewer("2.9.0", "2.9.0"))
+        assertTrue(UpdateUtil.isNewer("3.0.0", "2.9.0"))
+        assertFalse(UpdateUtil.isNewer("2.8.6", "2.9.0"))
+    }
+
+    @Test
+    fun parsesGithubReleaseJson() {
+        val info = UpdateUtil.parseReleaseJson(releaseJson)
+        assertNotNull(info)
+        assertEquals("v2.9.0", info!!.tag)
+        assertEquals("2.9.0", info.version)
+        assertEquals("HonorOtaFinder-2.9.0.apk", info.apkName)
+        assertEquals(2000000L, info.apkSize)
+        assertEquals("https://github.com/lovelisy/HonorOtaFinder/releases/download/v2.9.0/HonorOtaFinder-2.9.0.apk", info.apkUrl)
+        // digest 去掉 sha256: 前缀并转小写
+        assertEquals("a".repeat(64), info.apkSha256)
+        assertTrue(info.notes.contains("新增强制更新"))
+        assertEquals("https://github.com/lovelisy/HonorOtaFinder/releases/tag/v2.9.0", info.releaseUrl)
+    }
+
+    @Test
+    fun rejectsInvalidOrApklessReleaseJson() {
+        assertNull(UpdateUtil.parseReleaseJson("not json"))
+        assertNull(UpdateUtil.parseReleaseJson("""{"tag_name":"v3.0.0","assets":[]}"""))
+        assertNull(UpdateUtil.parseReleaseJson("""{"assets":[]}"""))
+        assertNull(UpdateUtil.parseReleaseJson("""{"tag_name":"v3.0.0"}"""))
+        // digest 缺失或非法时不带校验值，但版本信息仍可用
+        val info = UpdateUtil.parseReleaseJson(
+            """{"tag_name":"v3.0.0","assets":[{"name":"app.apk","browser_download_url":"https://x/app.apk","size":10}]}"""
+        )
+        assertNotNull(info)
+        assertEquals("", info!!.apkSha256)
+        assertEquals(10L, info.apkSize)
+    }
+
+    @Test
+    fun buildsMirrorProbesForAllSources() {
+        val original = "https://github.com/lovelisy/HonorOtaFinder/releases/download/v2.9.0/app.apk"
+        val probes = UpdateSources.mirrorProbes(original)
+        assertEquals(UpdateSources.MIRRORS.size, probes.size)
+        // 第一项是 GitHub 直连，其余为镜像前缀拼接
+        assertEquals(original, probes.first().url)
+        assertTrue(probes.drop(1).all { it.url.endsWith(original) && it.url.length > original.length })
+        assertTrue(probes.any { it.id == "ghproxy" && it.url == UpdateSources.GH_PROXY + original })
+        // API 候选：直连 + 镜像
+        assertEquals(2, UpdateSources.API_CANDIDATES.size)
+        assertTrue(UpdateSources.API_CANDIDATES[0].startsWith("https://api.github.com/"))
+        assertTrue(UpdateSources.API_CANDIDATES[1].startsWith(UpdateSources.GH_PROXY))
+        // 镜像选择：默认自动（auto 映射为 null），固定镜像按 id 查找
+        assertNull(UpdateSources.mirrorById(UpdateSources.MIRROR_AUTO))
+        assertNull(UpdateSources.mirrorById(null))
+        assertNull(UpdateSources.mirrorById("not-exist"))
+        assertEquals("gh-proxy 镜像", UpdateSources.mirrorById("ghproxy")?.label)
+        assertEquals("自动", UpdateSources.mirrorLabel(UpdateSources.MIRROR_AUTO))
+        assertEquals("ghfast 镜像", UpdateSources.mirrorLabel("ghfast"))
+        assertEquals("自动", UpdateSources.mirrorLabel("not-exist"))
+    }
+
+    @Test
+    fun cleansMarkdownNotesForMobile() {
+        val raw = "## 功能\n- 新增**强制更新**\n- 修复 `bug`\n\n[链接](https://example.com)\n\n\n\n### 安装"
+        val out = UpdateUtil.cleanNotes(raw)
+        assertTrue(out.contains("▸ 功能"))
+        assertTrue(out.contains("• 新增强制更新"))
+        assertTrue(out.contains("• 修复 bug"))
+        assertTrue(out.contains("链接"))
+        assertFalse(out.contains("**"))
+        assertFalse(out.contains("`"))
+        assertFalse(out.contains("https://example.com"))
+        assertFalse(out.contains("\n\n\n"))
+        assertEquals("", UpdateUtil.cleanNotes("   "))
+    }
+
+    @Test
+    fun formatsSpeedAndBytes() {
+        assertEquals("—", UpdateUtil.fmtSpeed(0))
+        assertEquals("512 B/s", UpdateUtil.fmtSpeed(512))
+        assertEquals("2 KB/s", UpdateUtil.fmtSpeed(2048))
+        assertEquals("3.0 MB/s", UpdateUtil.fmtSpeed(3 * 1024 * 1024))
+        assertEquals("0 B", UpdateUtil.fmtBytes(0))
+        assertEquals("2.0 KB", UpdateUtil.fmtBytes(2048))
+        assertEquals("1.64 MB", UpdateUtil.fmtBytes(1_718_081))
+    }
+
+    @Test
+    fun hashesSha256BytesAndFile() {
+        assertEquals("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", UpdateUtil.sha256Hex("abc".toByteArray()))
+        val f = java.io.File.createTempFile("upd-sha", ".bin")
+        try {
+            f.writeText("abc")
+            assertEquals("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", UpdateUtil.sha256Hex(f))
+        } finally {
+            f.delete()
+        }
+    }
+
+    @Test
+    fun mandatoryOnlyWhenUpdateAvailable() {
+        val info = UpdateInfo(
+            tag = "v2.9.0", version = "2.9.0", notes = "x",
+            apkUrl = "https://x/app.apk", apkName = "app.apk", apkSize = 1,
+        )
+        assertFalse(UpdateState().mandatory)
+        assertFalse(UpdateState(phase = UpdatePhase.CHECKING).mandatory)
+        assertFalse(UpdateState(phase = UpdatePhase.UP_TO_DATE).mandatory)
+        assertFalse(UpdateState(phase = UpdatePhase.FAILED).mandatory)
+        for (phase in listOf(UpdatePhase.AVAILABLE, UpdatePhase.PROBING, UpdatePhase.DOWNLOADING, UpdatePhase.READY, UpdatePhase.FAILED)) {
+            assertTrue("phase=$phase 有新版时应强制更新", UpdateState(phase = phase, info = info).mandatory)
+        }
+        val st = UpdateState(
+            phase = UpdatePhase.DOWNLOADING, info = info, chosenId = "ghproxy",
+            probes = listOf(
+                github.lovelisy.honorotafinder.data.MirrorProbe("github", "GitHub 直连", "u1", speed = 1, state = ProbeState.OK),
+                github.lovelisy.honorotafinder.data.MirrorProbe("ghproxy", "gh-proxy 镜像", "u2", speed = 2, state = ProbeState.OK),
+            ),
+        )
+        assertEquals("gh-proxy 镜像", st.chosen?.label)
+    }
+}

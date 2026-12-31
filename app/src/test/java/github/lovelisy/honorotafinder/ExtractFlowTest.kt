@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import github.lovelisy.honorotafinder.data.ExController
 import github.lovelisy.honorotafinder.data.ExPhase
+import github.lovelisy.honorotafinder.payload.FileSource
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
 import kotlinx.coroutines.CoroutineScope
@@ -131,6 +132,31 @@ class ExtractFlowTest {
         assertEquals(listOf(outZip.name), left)
         assertEquals(1f, done.overall)
         scope.cancel()
+    }
+
+    @Test
+    fun extractedZipNameStartsWithModelAndKernel() {
+        val built = PayloadFixtures.build()
+        val zip = File(tmp.root, "ota-model.zip")
+        PayloadFixtures.writeZip(zip, built.bytes)
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val ex = ExController(app, scope) {}
+        ex.openWith(
+            "model", zip.name, zip.length(), "11.0.0.127",
+            model = "LGN-AN00",
+            kernel = "Linux version 6.12.38-android16-6-gabcdef123 (build-user@build-host) clang version 14.0.7",
+        ) { FileSource(zip) }
+        waitFor { ex.state.phase == ExPhase.READY || ex.state.phase == ExPhase.FAILED }
+        assertEquals(ExPhase.READY, ex.state.phase)
+        ex.toggle("boot")
+        ex.start()
+        waitFor(30_000) { ex.state.phase == ExPhase.DONE || ex.state.phase == ExPhase.FAILED }
+        val st = ex.state
+        assertEquals("提取失败：${st.error}", ExPhase.DONE, st.phase)
+        val outZip = File(st.zipPath)
+        assertEquals("LGN-AN00-6.12.38-android16_boot.zip", outZip.name)
+        assertTrue(outZip.isFile)
+        outZip.delete()
     }
 
     @Test

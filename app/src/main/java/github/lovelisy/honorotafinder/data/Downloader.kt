@@ -42,7 +42,7 @@ data class DlFile(
     val size: Long,
     val mtime: Long,
     val version: String,
-    /** 分区提取打包出来的 ZIP（如 `<版本>_xbl-boot.zip`），不是整包 OTA。 */
+    /** 分区提取打包出来的 ZIP（如 `<机型>-<内核>_xbl-boot.zip`），不是整包 OTA。 */
     val partition: Boolean = false,
 )
 
@@ -60,6 +60,8 @@ data class DlTask(
     val speed: Long = 0L,
     val connections: Int = 0,
     val resumed: Boolean = false,
+    val dev: String = "",
+    val kernel: String = "",
 ) {
     val percent: Float get() = if (total > 0) (done.toDouble() / total).toFloat().coerceIn(0f, 1f) else 0f
 }
@@ -78,7 +80,7 @@ class DlController(
     private val scope: CoroutineScope,
     private val onShow: () -> Unit = {},
     private val snack: (String) -> Unit,
-    private val onDownloaded: (File, String) -> Unit = { _, _ -> },
+    private val onDownloaded: (File, String, String, String) -> Unit = { _, _, _, _ -> },
 ) {
     var task by mutableStateOf<DlTask?>(null); private set
     var sheetOpen by mutableStateOf(false)
@@ -106,12 +108,12 @@ class DlController(
         runner?.target?.set(v)
     }
 
-    /** 下载目录下已完成的包（只认本应用命名的 `版本_数字.zip`，避免误伤公共目录里的其它压缩包）。 */
+    /** 下载目录下已完成的包（只认本应用生成的 ZIP，避免误伤公共目录里的其它压缩包）。 */
     var files by mutableStateOf<List<DlFile>>(emptyList()); private set
 
     /**
      * 刷新已下载文件列表：扫 `Download/HonorOtaFinder/` 下的版本子文件夹（也兼容旧版直接放在根目录的包），
-     * 只认本应用命名的 `版本_数字.zip`，避免误伤目录里的其它压缩包。
+     * 根目录只认旧版 `版本_数字.zip`，版本子目录里收整包与分区提取包。
      */
     fun refreshFiles() {
         val list = ArrayList<Pair<File, String>>()
@@ -128,9 +130,9 @@ class DlController(
         }.sortedByDescending { it.mtime }
     }
 
-    /** 版本子目录内只认以目录名（即版本号）打头的 ZIP，避免误收同一目录里的其它压缩包。 */
+    /** 版本子目录内认整包（`..._<vid>.zip`）、旧命名分区包（`<版本>_<分区>.zip`）与新命名分区包（`<机型>-<内核>_<分区>.zip`）。 */
     private fun isOwnInDir(name: String, dir: String): Boolean =
-        name.endsWith(".zip") && name.length > dir.length + 5 && name.startsWith(dir + "_")
+        name.endsWith(".zip") && (OWN_ZIP.matches(name) || name.startsWith(dir + "_") || ZipNaming.isPrefixedZip(name))
 
     /** 从 `版本_versionID.zip` 里还原版本名；不符合命名的回退到去掉扩展名的文件名。 */
     fun versionOf(name: String): String {
@@ -240,8 +242,16 @@ class DlController(
 
     private fun sanitize(s: String): String = s.replace(Regex("[^A-Za-z0-9._-]"), "_").ifEmpty { "ota" }
 
-    /** OTA 包保存路径：Download/HonorOtaFinder/<版本>/<版本>_<vid>.zip。 */
-    fun fileFor(p: Pkg): File = File(dirFor(p.verText), "${sanitize(p.verText)}_${p.vid}.zip")
+    /**
+     * OTA 包保存路径：Download/HonorOtaFinder/<版本>/<机型>-<内核简写>_<版本>_<vid>.zip；
+     * 型号/内核未知时回退旧命名 <版本>_<vid>.zip；已有旧命名文件时沿用旧文件，避免重复下载。
+     */
+    fun fileFor(p: Pkg): File {
+        val dir = dirFor(p.verText)
+        val legacy = File(dir, "${sanitize(p.verText)}_${p.vid}.zip")
+        if (legacy.isFile) return legacy
+        return File(dir, ZipNaming.packageZipName(p.dev, p.kernel, p.verText, p.vid))
+    }
 
     /** 点击「下载」：同一包继续/展示已有任务，否则新建。parseAfter=true 时完成后自动进入解析页。 */
     fun start(p: Pkg, parseAfter: Boolean = false) {
@@ -250,7 +260,7 @@ class DlController(
             sheetOpen = true
             onShow()
             when (cur.status) {
-                DlStatus.DONE -> if (parseAfter) onDownloaded(cur.file, cur.version)
+                DlStatus.DONE -> if (parseAfter) onDownloaded(cur.file, cur.version, cur.dev, cur.kernel)
                 DlStatus.PAUSED, DlStatus.FAILED -> {
                     this.parseAfter = this.parseAfter || parseAfter
                     resume()
@@ -267,15 +277,23 @@ class DlController(
         }
         val f = fileFor(p)
         if (f.isFile && f.length() > 0) {
-            task = DlTask(p.vid, p.verText, f.name, p.url, f, total = f.length(), done = f.length(), status = DlStatus.DONE)
+            task = DlTask(
+                p.vid, p.verText, f.name, p.url, f, total = f.length(), done = f.length(), status = DlStatus.DONE,
+                dev = p.dev, kernel = p.kernel,
+            )
             sheetOpen = true
             refreshFiles()
             onShow()
-            if (parseAfter) onDownloaded(f, p.verText)
+            if (parseAfter) onDownloaded(f, p.verText, p.dev, p.kernel)
             return
         }
         this.parseAfter = parseAfter
-        begin(DlTask(vid = p.vid, version = p.verText, fileName = f.name, url = p.url, file = f, status = DlStatus.PROBING))
+        begin(
+            DlTask(
+                vid = p.vid, version = p.verText, fileName = f.name, url = p.url, file = f, status = DlStatus.PROBING,
+                dev = p.dev, kernel = p.kernel,
+            )
+        )
         sheetOpen = true
         onShow()
     }
@@ -353,7 +371,8 @@ class DlController(
         val total = meta.optLong("total", -1)
         if (url.isEmpty() || total <= 0) return
         val vid = name.substringAfterLast('_').substringBefore('.').toIntOrNull() ?: return
-        val version = name.substringBefore('_')
+        // 新命名以「机型-内核」开头，版本号以所在版本子目录名为准
+        val version = d.name
         val doneSet = meta.optJSONArray("done")
         val chunk = meta.optLong("chunk", 0)
         var doneBytes = 0L
@@ -376,7 +395,7 @@ class DlController(
                 r.run()
                 if (parseAfter) {
                     parseAfter = false
-                    onDownloaded(r.finalFile, t0.version)
+                    onDownloaded(r.finalFile, t0.version, t0.dev, t0.kernel)
                 }
             } catch (ce: CancellationException) {
                 if (userCanceled) throw ce

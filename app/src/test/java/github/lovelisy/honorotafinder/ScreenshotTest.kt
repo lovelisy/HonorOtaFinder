@@ -30,6 +30,11 @@ import github.lovelisy.honorotafinder.data.ExPart
 import github.lovelisy.honorotafinder.data.ExPhase
 import github.lovelisy.honorotafinder.data.ExState
 import github.lovelisy.honorotafinder.data.MainTab
+import github.lovelisy.honorotafinder.data.MirrorProbe
+import github.lovelisy.honorotafinder.data.ProbeState
+import github.lovelisy.honorotafinder.data.UpdateInfo
+import github.lovelisy.honorotafinder.data.UpdatePhase
+import github.lovelisy.honorotafinder.data.UpdateState
 import github.lovelisy.honorotafinder.ui.App
 import github.lovelisy.honorotafinder.ui.AppTheme
 import org.junit.Before
@@ -385,5 +390,55 @@ class ScreenshotTest {
         rule.onNodeWithContentDescription("更多操作").performClick()
         rule.waitForIdle()
         shot("10-more-sheet")
+    }
+
+    private fun demoUpdateInfo() = UpdateInfo(
+        tag = "v2.9.0",
+        version = "2.9.0",
+        notes = "## 更新内容\n- 固件提取 ZIP 改名：以「机型-内核版本」开头\n- 新增强制更新：从 GitHub 检测新版本，不可取消\n- 更新包下载自动测试各下载源速度，选择最快的镜像加速\n- 新增更多菜单「检查更新」入口\n\n## 校验\n- 安装包下载完成后自动校验 SHA-256",
+        apkUrl = "https://github.com/lovelisy/HonorOtaFinder/releases/download/v2.9.0/HonorOtaFinder-2.9.0.apk",
+        apkName = "HonorOtaFinder-2.9.0.apk",
+        apkSize = 1_900_000L,
+    )
+
+    @Test
+    fun update_dialog() {
+        store.updater.setStateForTest(UpdateState(phase = UpdatePhase.AVAILABLE, info = demoUpdateInfo()))
+        show()
+        shot("28-update-dialog")
+    }
+
+    @Test
+    fun update_downloading() {
+        store.updater.setStateForTest(
+            UpdateState(
+                phase = UpdatePhase.DOWNLOADING,
+                info = demoUpdateInfo(),
+                probes = listOf(
+                    MirrorProbe("github", "GitHub 直连", "https://github.com/x.apk", speed = 512 * 1024L, state = ProbeState.OK),
+                    MirrorProbe("ghproxy", "gh-proxy 镜像", "https://gh-proxy.com/x", speed = 3_200_000L, state = ProbeState.OK),
+                    MirrorProbe("ghfast", "ghfast 镜像", "https://ghfast.top/x", speed = 1_800_000L, state = ProbeState.OK),
+                    MirrorProbe("ghproxy-net", "ghproxy.net 镜像", "https://ghproxy.net/x", state = ProbeState.FAILED, error = "超时"),
+                    MirrorProbe("moeyy", "moeyy 镜像", "https://github.moeyy.xyz/x", state = ProbeState.FAILED, error = "超时"),
+                ),
+                chosenId = "ghproxy",
+                done = 962_000L,
+                total = 1_900_000L,
+                progress = 0.5f,
+                speed = 3_200_000L,
+            )
+        )
+        show()
+        shot("29-update-downloading")
+    }
+
+    @Test
+    fun mirror_sheet() {
+        show()
+        rule.onNodeWithContentDescription("更多操作").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("GitHub 镜像").performClick()
+        rule.waitForIdle()
+        shot("30-mirror-sheet")
     }
 }

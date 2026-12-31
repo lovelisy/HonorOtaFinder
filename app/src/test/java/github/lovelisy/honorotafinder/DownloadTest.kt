@@ -173,7 +173,7 @@ class DownloadTest {
         val got = AtomicReference<Pair<File, String>?>(null)
         val dl = DlController(
             ApplicationProvider.getApplicationContext<Application>(), scope,
-            onShow = {}, snack = {}, onDownloaded = { f, v -> got.set(f to v) },
+            onShow = {}, snack = {}, onDownloaded = { f, v, _, _ -> got.set(f to v) },
         )
         dl.start(pkg(url("/ota.zip")), parseAfter = true)
         waitFor { dl.task?.status == DlStatus.DONE && got.get() != null }
@@ -260,6 +260,47 @@ class DownloadTest {
         // 删除记录同时删掉磁盘文件
         assertTrue(dl.deleteFile(p))
         assertFalse(partZip.exists())
+        partZip.delete(); full.delete(); stray.delete(); dir.delete()
+        dl.refreshFiles()
+        assertTrue(dl.files.isEmpty())
+    }
+
+
+    @Test
+    fun packageZipNameStartsWithModelAndKernel() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val dl = DlController(app, scope, snack = {})
+        val pkg = Pkg(
+            vid = 983710, version = "11.0.0.127", dev = "LGN-AN00", spath = "", url = "http://127.0.0.1/ota.zip",
+            size = 0, patch = "",
+            kernel = "Linux version 6.12.38-android16-6-gabcdef (build-user@build-host) clang version 14.0.7",
+            kernelBuilt = "", kbuilder = "", kdate = "", kandroid = "", osAndroid = "", major = "", vk = intArrayOf(), idx = "",
+        )
+        val f = dl.fileFor(pkg)
+        // 整包下载名以「机型-内核简写」开头，保留版本与 versionID 便于回溯
+        assertEquals("LGN-AN00-6.12.38-android16_11.0.0.127_983710.zip", f.name)
+        assertEquals(StoragePaths.publicRoot().absolutePath + "/11.0.0.127", f.parentFile!!.absolutePath)
+        // 已有旧命名文件时沿用旧文件，避免重复下载
+        val legacy = File(f.parentFile, "11.0.0.127_983710.zip").apply { writeText("old") }
+        assertEquals(legacy.absolutePath, dl.fileFor(pkg).absolutePath)
+        legacy.delete(); f.parentFile?.delete()
+    }
+
+    @Test
+    fun listsNewNamedPartitionZipInVersionFolder() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val dl = DlController(app, scope, snack = {})
+        val dir = File(StoragePaths.publicRoot(), "11.0.0.127").apply { mkdirs() }
+        val partZip = File(dir, "LGN-AN00-6.12.38-android16_boot-vendor.zip").apply { writeText("p") }
+        val full = File(dir, "LGN-AN00-6.12.38-android16_11.0.0.127_983710.zip").apply { writeText("f") }
+        val stray = File(dir, "someone_else.zip").apply { writeText("x") }
+        dl.refreshFiles()
+        assertEquals(setOf(partZip.name, full.name), dl.files.map { it.name }.toSet())
+        val p = dl.files.first { it.name == partZip.name }
+        assertTrue(p.partition)
+        assertEquals("11.0.0.127", p.version)
+        assertFalse(dl.files.first { it.name == full.name }.partition)
+        assertEquals("11.0.0.127", dl.files.first { it.name == full.name }.version)
         partZip.delete(); full.delete(); stray.delete(); dir.delete()
         dl.refreshFiles()
         assertTrue(dl.files.isEmpty())

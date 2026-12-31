@@ -102,6 +102,7 @@ import github.lovelisy.honorotafinder.data.groupSorted
 import github.lovelisy.honorotafinder.data.sortedByKey
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -113,6 +114,7 @@ fun App(
     onOpenUrl: (String) -> Unit,
     onShare: (String) -> Unit,
     onRequestStorage: () -> Unit = {},
+    onInstallApk: (File) -> Unit = {},
 ) {
     val palette = LocalPalette.current
     val context = LocalContext.current
@@ -126,6 +128,7 @@ fun App(
     var verOpen by remember { mutableStateOf(false) }
     var moreOpen by remember { mutableStateOf(false) }
     var accentOpen by remember { mutableStateOf(false) }
+    var mirrorOpen by remember { mutableStateOf(false) }
     var findOpen by remember { mutableStateOf(false) }
     var detailOpen by remember { mutableStateOf(false) }
 
@@ -147,7 +150,7 @@ fun App(
     LaunchedEffect(store.tab) {
         if (store.tab == MainTab.DOWNLOAD) {
             filterOpen = false; sortOpen = false; verOpen = false
-            moreOpen = false; accentOpen = false; findOpen = false; detailOpen = false
+            moreOpen = false; accentOpen = false; mirrorOpen = false; findOpen = false; detailOpen = false
         }
     }
 
@@ -200,7 +203,7 @@ fun App(
     }
 
     val parseFull = store.tab == MainTab.DOWNLOAD && store.ex.sheetOpen
-    val chromeFree = !filterOpen && !sortOpen && !verOpen && !moreOpen && !accentOpen && !findOpen && !store.annOpen
+    val chromeFree = !filterOpen && !sortOpen && !verOpen && !moreOpen && !accentOpen && !mirrorOpen && !findOpen && !store.annOpen
 
     Box(Modifier.fillMaxSize().background(palette.surface)) {
         // 首页 <-> 下载页横向淡入淡出转场（方向随目标页签翻转）
@@ -331,15 +334,18 @@ fun App(
         if (filterOpen) FilterSheet(store, onDismiss = { filterOpen = false })
         if (sortOpen) SortSheet(store, onDismiss = { sortOpen = false })
         if (verOpen) VersionSheet(store, onDismiss = { verOpen = false })
-        if (moreOpen) MoreSheet(store, dark = palette.dark, onDismiss = { moreOpen = false }, onAccent = { moreOpen = false; accentOpen = true }, onOpenUrl = onOpenUrl, onRefresh = { store.refresh() })
+        if (moreOpen) MoreSheet(store, dark = palette.dark, onDismiss = { moreOpen = false }, onAccent = { moreOpen = false; accentOpen = true }, onMirror = { moreOpen = false; mirrorOpen = true }, onOpenUrl = onOpenUrl, onRefresh = { store.refresh() })
         if (accentOpen) AccentSheet(store, onDismiss = { accentOpen = false })
+        if (mirrorOpen) MirrorSheet(store, onDismiss = { mirrorOpen = false })
         if (findOpen) FindSheet(store, onDismiss = { findOpen = false }, onOpenUrl = onOpenUrl, onCopy = { t, l -> copyText(t, l) }, onDownload = { p -> store.askDownload(p) }, onDetail = { p ->
             findOpen = false
             store.select(p)
             if (!wide) detailOpen = true
         })
-        if (store.annOpen) AnnounceDialog(store)
+        if (store.annOpen && !store.updater.state.mandatory) AnnounceDialog(store)
         if (store.dlAsk != null) DownloadAskDialog(store)
+        // 检测到新版本：不可取消的强制更新弹窗（盖在最上层）
+        if (store.updater.state.mandatory) UpdateDialog(store.updater, onInstallApk)
     }
 }
 

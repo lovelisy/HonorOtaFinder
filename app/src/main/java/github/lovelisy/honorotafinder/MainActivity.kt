@@ -12,10 +12,12 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalView
+import androidx.core.content.FileProvider
 import androidx.core.view.WindowCompat
 import github.lovelisy.honorotafinder.data.AppStore
 import github.lovelisy.honorotafinder.ui.App
 import github.lovelisy.honorotafinder.ui.AppTheme
+import java.io.File
 
 class MainActivity : ComponentActivity() {
 
@@ -44,6 +46,7 @@ class MainActivity : ComponentActivity() {
                     onOpenUrl = { openUrl(it) },
                     onShare = { shareText(it) },
                     onRequestStorage = { requestAllFilesAccess() },
+                    onInstallApk = { installApk(it) },
                 )
             }
         }
@@ -81,6 +84,35 @@ class MainActivity : ComponentActivity() {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }.onFailure {
             Toast.makeText(this, "无法打开链接", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** 调起系统安装器安装更新包；Android 8+ 先确认「允许安装未知应用」。 */
+    private fun installApk(file: File) {
+        if (!file.isFile) {
+            Toast.makeText(this, "安装包不存在，请重新下载", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
+            Toast.makeText(this, "请允许本应用安装未知应用，返回后再点「安装更新」", Toast.LENGTH_LONG).show()
+            runCatching {
+                startActivity(
+                    Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
+                )
+            }.onFailure {
+                runCatching { startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS)) }
+            }
+            return
+        }
+        runCatching {
+            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            startActivity(intent)
+        }.onFailure {
+            Toast.makeText(this, "无法打开安装器：${it.message ?: "未知错误"}", Toast.LENGTH_LONG).show()
         }
     }
 

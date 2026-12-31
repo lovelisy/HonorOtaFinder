@@ -67,6 +67,7 @@ import github.lovelisy.honorotafinder.data.KState
 import github.lovelisy.honorotafinder.data.ModelCode
 import github.lovelisy.honorotafinder.data.Pkg
 import github.lovelisy.honorotafinder.data.SortKey
+import github.lovelisy.honorotafinder.data.UpdateSources
 import github.lovelisy.honorotafinder.data.fmtCount
 import github.lovelisy.honorotafinder.data.fmtSize
 import github.lovelisy.honorotafinder.data.formatTime
@@ -430,6 +431,7 @@ fun MoreSheet(
     dark: Boolean,
     onDismiss: () -> Unit,
     onAccent: () -> Unit,
+    onMirror: () -> Unit,
     onOpenUrl: (String) -> Unit,
     onRefresh: () -> Unit,
 ) {
@@ -447,6 +449,13 @@ fun MoreSheet(
         }
         MoreItem(R.drawable.ic_palette, "配色方案", trailing = accentLabel(store.accent)) {
             onAccent()
+        }
+        MoreItem(R.drawable.ic_system_update_alt, "检查更新", trailing = "v${store.updater.currentVersion}") {
+            onDismiss()
+            store.updater.check(manual = true)
+        }
+        MoreItem(R.drawable.ic_swap_horiz, "GitHub 镜像", trailing = store.updater.mirrorLabel) {
+            onMirror()
         }
         MoreItem(R.drawable.ic_refresh, "重新拉取数据") {
             onDismiss()
@@ -1388,5 +1397,86 @@ private fun FindMatchCard(
             fontSize = 10.5.sp,
             color = pal.onSurfaceVariant,
         )
+    }
+}
+
+// =====================================================================
+// GitHub 镜像选择（默认自动测速选最快）
+// =====================================================================
+
+@Composable
+fun MirrorSheet(store: AppStore, onDismiss: () -> Unit) {
+    BottomSheet(onDismiss = onDismiss, maxHeightFraction = 0.86f) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).testTag("mirrorSheet"),
+        ) {
+            SheetHeader(
+                "GitHub 镜像",
+                "检查更新与下载安装包使用的下载源，默认自动测速选最快",
+                R.drawable.ic_swap_horiz,
+                onClose = onDismiss,
+            )
+            Spacer(Modifier.height(12.dp))
+            val cur = store.updater.mirrorMode
+            MirrorOption(
+                id = UpdateSources.MIRROR_AUTO,
+                label = "自动（测速选最快）",
+                subtitle = "并发测试各下载源速度，自动选择最快的镜像（推荐）",
+                selected = cur == UpdateSources.MIRROR_AUTO,
+            ) {
+                store.updater.chooseMirror(UpdateSources.MIRROR_AUTO)
+                onDismiss()
+            }
+            Spacer(Modifier.height(6.dp))
+            UpdateSources.MIRRORS.forEach { m ->
+                MirrorOption(
+                    id = m.id,
+                    label = m.label,
+                    subtitle = if (m.prefix.isEmpty()) "直接从 github.com 下载" else m.prefix,
+                    selected = cur == m.id,
+                ) {
+                    store.updater.chooseMirror(m.id)
+                    onDismiss()
+                }
+                Spacer(Modifier.height(6.dp))
+            }
+            Spacer(Modifier.height(4.dp))
+        }
+    }
+}
+
+@Composable
+private fun MirrorOption(id: String, label: String, subtitle: String, selected: Boolean, onClick: () -> Unit) {
+    val pal = LocalPalette.current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (selected) pal.primaryContainer else pal.panel2)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .testTag("mirrorOption_$id"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                label,
+                fontSize = 14.sp,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                color = if (selected) pal.onPrimaryContainer else pal.onSurface,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                subtitle,
+                fontSize = 11.sp,
+                color = if (selected) pal.onPrimaryContainer.copy(alpha = 0.78f) else pal.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (selected) {
+            Spacer(Modifier.width(8.dp))
+            AppIcon(R.drawable.ic_check, null, pal.onPrimaryContainer, size = 18.dp)
+        }
     }
 }

@@ -103,14 +103,16 @@ class ExController(
     private var sourceFactory: (() -> PayloadSource)? = null
     private var openedKey: String? = null
     private var versionTag = "firmware"
+    private var modelTag = ""
+    private var kernelTag = ""
 
     /** 有可展示/可继续的解析结果。 */
     val hasContent: Boolean
         get() = state.phase == ExPhase.PARSING || state.phase == ExPhase.RUNNING ||
             (state.phase != ExPhase.IDLE && state.partitions.isNotEmpty())
 
-    fun open(file: File, version: String) {
-        openWith(file.absolutePath, file.name, file.length(), version) { FileSource(file) }
+    fun open(file: File, version: String, model: String = "", kernel: String = "") {
+        openWith(file.absolutePath, file.name, file.length(), version, model = model, kernel = kernel) { FileSource(file) }
     }
 
     /** 从系统文件选择器选中的文档直接解析（不复制文件）。 */
@@ -135,7 +137,7 @@ class ExController(
      * 直接解析 OTA 全量包直链：按 HTTP Range 只读 ZIP 目录 / payload 清单，
      * 解析后可勾选分区单独提取（仅下载所选分区，不必先下载整包）。
      */
-    fun openUrl(rawUrl: String, version: String?) {
+    fun openUrl(rawUrl: String, version: String?, model: String = "", kernel: String = "") {
         val url = rawUrl.trim()
         if (url.isEmpty()) {
             snack("请先填写 OTA 直链")
@@ -149,14 +151,23 @@ class ExController(
             .getOrNull()?.takeIf { it.isNotBlank() } ?: "payload.bin"
         val ver = version?.takeIf { it.isNotBlank() }
             ?: name.substringBeforeLast('.', name).ifBlank { "firmware" }
-        openWith(url, name, 0L, ver, remote = true) { HttpSource.open(url) }
+        openWith(url, name, 0L, ver, remote = true, model = model, kernel = kernel) { HttpSource.open(url) }
     }
 
-    internal fun openWith(key: String, name: String, size: Long, version: String, remote: Boolean = false, factory: () -> PayloadSource) {
+    internal fun openWith(
+        key: String,
+        name: String,
+        size: Long,
+        version: String,
+        remote: Boolean = false,
+        model: String = "",
+        kernel: String = "",
+        factory: () -> PayloadSource,
+    ) {
         if (openedKey == key && parsed != null && state.phase != ExPhase.IDLE && state.phase != ExPhase.FAILED) {
             refreshOutDir()
         } else {
-            prepare(key, name, size, version, remote, factory)
+            prepare(key, name, size, version, remote, model, kernel, factory)
         }
         sheetOpen = true
         onShow()
@@ -177,12 +188,23 @@ class ExController(
         }
     }
 
-    private fun prepare(key: String, name: String, size: Long, version: String, remote: Boolean, factory: () -> PayloadSource) {
+    private fun prepare(
+        key: String,
+        name: String,
+        size: Long,
+        version: String,
+        remote: Boolean,
+        model: String,
+        kernel: String,
+        factory: () -> PayloadSource,
+    ) {
         job?.cancel()
         openedKey = key
         sourceFactory = factory
         parsed = null
         versionTag = sanitize(version)
+        modelTag = ZipNaming.clean(model)
+        kernelTag = ZipNaming.kernelShort(kernel)
         val (dir, pub) = resolveOutDir(versionTag)
         state = ExState(
             phase = ExPhase.PARSING,
@@ -294,7 +316,7 @@ class ExController(
         val factory = sourceFactory ?: return
         val outDir = File(state.outDir)
         val total = sel.sumOf { it.size }.coerceAtLeast(1L)
-        val zipFile = File(outDir, zipFileName(versionTag, sel.map { it.name }))
+        val zipFile = File(outDir, ZipNaming.partitionZipName(modelTag, kernelTag, versionTag, sel.map { it.name }))
         val outputs = sel.associate { it.name to "${it.name}.img" }
         state = state.copy(
             phase = ExPhase.RUNNING, error = null,
@@ -481,13 +503,9 @@ class ExController(
         /** 提取阶段在总进度里的占比，剩下的留给打包 ZIP。 */
         private const val EXTRACT_WEIGHT = 0.93f
 
-        /** 输出 ZIP 文件名：<版本>_<分区名用 - 连接>.zip，太长时退化为 <版本>_<N>_partitions.zip。 */
-        fun zipFileName(version: String, names: List<String>): String {
-            val v = StoragePaths.sanitizeVersion(version)
-            val joined = names.joinToString("-")
-            val tail = if (joined.length in 1..48) joined else "${names.size}_partitions"
-            return "${v}_${tail}.zip"
-        }
+        /** 输出 ZIP 文件名：`<机型>-<内核简写>_<分区名>.zip`，未知型号内核或过长时安全退化。 */
+        fun zipFileName(version: String, names: List<String>): String =
+            ZipNaming.partitionZipName("", "", version, names)
     }
 
     /** 测试 / 截图用：直接设置状态。 */
@@ -498,4 +516,55 @@ class ExController(
     fun close() {
         sheetOpen = false
     }
+}
+
+/**
+ * 应用生成的 ZIP 命名规则：
+ *  - 分区提取包：`<机型>-<内核简写>_<分区名连接>.zip`，例如 `LGN-AN00-6.12.38-android16_boot-vendor.zip`
+ *  - 整包下载：`<机型>-<内核简写>_<版本>_<versionID>.zip`
+ *  - 机型或内核缺任一项（如本地文件选择器、旧记录）时回退 `<版本>_<分区名>.zip`，保持旧命名兼容。
+ * 内核版本只取 `主版本-androidX`（如 `6.12.38-android16`），避免文件名过长。
+ */
+object ZipNaming {
+    private val KERNEL_RE = Regex("^(\\d+\\.\\d+(?:\\.\\d+)?)(?:-(android\\d+))?")
+    private val BAD = Regex("[^A-Za-z0-9._-]")
+
+    fun kernelShort(kernel: String): String {
+        val k = kernel.trim().removePrefix("Linux version").trim()
+        if (k.isEmpty()) return ""
+        val m = KERNEL_RE.find(k) ?: return ""
+        val main = m.groupValues[1]
+        val android = m.groupValues.getOrNull(2).orEmpty()
+        return if (android.isNotEmpty()) "$main-$android" else main
+    }
+
+    fun clean(s: String): String = s.trim().replace(BAD, "_").trim('_').take(64)
+
+    /** 机型与内核都已知时才生成「机型-内核简写」前缀；缺一个就回退旧命名，避免半截名字。 */
+    fun prefix(model: String, kernel: String): String {
+        val m = clean(model)
+        val k = clean(kernelShort(kernel))
+        if (m.isEmpty() || k.isEmpty()) return ""
+        return "$m-$k".take(80)
+    }
+
+    private val PREFIXED = Regex("^.+-\\d+\\.\\d+(?:\\.\\d+)?(?:-android\\d+)?_.+\\.zip$")
+
+    /** 是否为新命名规则的分区包（`<机型>-<内核简写>_<分区>.zip`）。 */
+    fun isPrefixedZip(name: String): Boolean = PREFIXED.matches(name)
+
+    fun partitionZipName(model: String, kernel: String, version: String, names: List<String>): String {
+        val v = StoragePaths.sanitizeVersion(version)
+        val joined = names.joinToString("-")
+        val tail = if (joined.length in 1..48) joined else "${names.size}_partitions"
+        val pfx = prefix(model, kernel).ifEmpty { v }
+        return "${pfx}_${tail}.zip"
+    }
+
+    fun packageZipName(model: String, kernel: String, version: String, vid: Int): String {
+        val v = StoragePaths.sanitizeVersion(version)
+        val pfx = prefix(model, kernel)
+        return if (pfx.isEmpty()) "${v}_${vid}.zip" else "${pfx}_${v}_${vid}.zip"
+    }
+
 }
