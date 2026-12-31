@@ -1,7 +1,8 @@
 {
-  "id": "release-2026-12-27",
-  "title": "界面统一升级",
-  "date": "2026-12-27",
-  "tag": "更新",
-  "body": "全站界面已按 Material 3 统一重写，桌面与手机端共用同一套视觉语言：\n• 轻卡片流列表；手机端底部悬浮快捷栏，一键筛选、排序、切视图与找包\n• 顶部为搜索 + 一键找包，快捷版本芯片改为筛选标签\n• 数据概览改为轻量指标卡与图表；工具栏改为筛选、排序弹层与视图分段按钮\n• 详情面板、筛选、找包、排序、命令面板、配色与公告全部重绘\n数据仍为每日自动扫描更新，点击任意条目可查看详情、复制直链或 curl 下载命令。"
+  "id": "release-2027-01-01-app",
+  "title": "Android 应用版上线",
+  "date": "2027-01-01",
+  "tag": "应用",
+  "body": "HonorOtaFinder Android 原生应用版正式发布（v2.8.6）：\n• 与网页版共用每日扫描数据，支持按 MagicOS 版本、机型与内核筛选、排序及收藏\n• 内置「一键找包」：按本机系统版本、机型与内核匹配官方全量包\n• 支持解析本地或远程固件，提取指定分区并打包为单个 ZIP 保存到设备\n• 内置下载器与已下载记录管理，支持直链复制与 CSV 导出\nAPK 下载：https://github.com/lovelisy/HonorOtaFinder/releases/latest\n应用源码：https://github.com/lovelisy/HonorOtaFinder/tree/app",
+  "html": "<b>HonorOtaFinder Android 原生应用版正式发布（v2.8.6）：</b>\n• 与网页版共用每日扫描数据，支持按 MagicOS 版本、机型与内核筛选、排序及收藏\n• 内置「一键找包」：按本机系统版本、机型与内核匹配官方全量包\n• 支持解析本地或远程固件，提取指定分区并打包为单个 ZIP 保存到设备\n• 内置下载器与已下载记录管理，支持直链复制与 CSV 导出\nAPK 下载：<a href=\"https://github.com/lovelisy/HonorOtaFinder/releases/latest\" target=\"_blank\" rel=\"noopener\">https://github.com/lovelisy/HonorOtaFinder/releases/latest</a>\n应用源码：<a href=\"https://github.com/lovelisy/HonorOtaFinder/tree/app\" target=\"_blank\" rel=\"noopener\">https://github.com/lovelisy/HonorOtaFinder/tree/app</a>"
 }
