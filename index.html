@@ -3370,7 +3370,7 @@ function restoreFromHash() {
 })();
 
 /* ===== 公告：内容来自 web/announcement.json，内容变化即重新提醒 ===== */
-const DEMO_ANN = {"id": "release-2027-01-01-app-2.9.1", "title": "v2.9.1 更新", "date": "2027-01-01", "tag": "更新", "html": "<b>HonorOtaFinder Android v2.9.1 已发布，旧版本将自动检测并强制更新：</b>\n• 更多操作：「检查更新」「GitHub 镜像」移到菜单最下面\n• 修复底栏下方两侧黑边（移除大圆角阴影，保留描边）\n• 仍包含 v2.9.0 特性：ZIP 以「机型-内核版本」命名、强制更新、镜像测速加速下载\nAPK 下载：<a href=\"https://github.com/lovelisy/HonorOtaFinder/releases/latest\" target=\"_blank\" rel=\"noopener\">GitHub Releases 下载页</a>"};
+const DEMO_ANN = {"id": "release-2027-01-01-app-2.9.2", "title": "v2.9.2 更新", "date": "2027-01-01", "tag": "更新", "html": "<b>HonorOtaFinder Android v2.9.2 已发布，旧版本将自动检测并强制更新：</b>\n• 已下载文件分段显示：文件名、机型、内核分行，长名不再省略\n• 下载设置线程预设均分一行；更多操作的「重新拉取数据」「项目仓库」移到最下面\n• 新增 xuc（Xget）镜像，修复 gh-proxy 测速误判，测速失败的源仍作下载兜底\n• 检测到新版先自动测速全部节点，测完才显示强制更新弹窗，点「立即更新」直接下载\nAPK 下载：<a href=\"https://github.com/lovelisy/HonorOtaFinder/releases/latest\" target=\"_blank\" rel=\"noopener\">GitHub Releases 下载页</a>"};
 (function annBoot() {
   /* 只记录"用户主动勾选了下次不再提醒"的公告；旧版裸 id 记录（改版时 id 未变导致新公告被吞）直接丢弃 */
   const KEY = "honor.ann.muted.v2";
