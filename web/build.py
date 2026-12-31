@@ -4,7 +4,6 @@
 数据文件（单一数据源）：
 - packages.json：7 字段 version_id/model/kernel/version/url/payload_offset/metadata_size
   （机型、内核与 Range 元信息全部内联，前端只读这一个文件）
-- models.json：机型映射（旧数据兼容回退）
 
 另外生成：
 - stats.svg：带 SMIL 动画的统计卡片，README 直接引用（数据不变则内容不变）
@@ -99,8 +98,7 @@ def main():
 
     for extra in ("announcement.json", "favicon.ico", "favicon-16.png",
                   "favicon-32.png", "favicon-48.png", "favicon-180.png",
-                  "favicon-192.png", "favicon-256.png", "favicon-512.png",
-                  "models.json"):
+                  "favicon-192.png", "favicon-256.png", "favicon-512.png"):
         fp = os.path.join(WEB, extra)
         if os.path.exists(fp):
             shutil.copy(fp, os.path.join(SITE, extra))

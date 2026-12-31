@@ -1548,7 +1548,6 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
   <div class="foot-in">
     <span>数据源：update-mobile.hihonorcdn.com · packages.json（内核与元信息已内联）</span>
     <a href="packages.json" target="_blank" rel="noopener">packages.json</a>
-    <a href="models.json" target="_blank" rel="noopener">models.json</a>
     <a href="https://github.com/lovelisy/HonorOtaFinder" target="_blank" rel="noopener">GitHub 仓库</a>
     <span id="foot-meta"></span>
   </div>
@@ -1766,7 +1765,7 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
 /* ============================================================
    HonorOtaFinder · 荣耀 OTA 全量包索引（MD3）
    数据源：packages.json（上游 honor-img export，7 字段：version_id/model/kernel/version/url/payload_offset/metadata_size）
-   机型、内核与内核 Range 元信息已内联；models.json 仅作旧数据回退，按系统版本分组。
+   机型、内核与内核 Range 元信息已内联；按系统版本分组。
    ============================================================ */
 
 const SOURCES = [
@@ -1783,7 +1782,6 @@ const S = {
   fromCache: false, favs: new Set(), favOnly: false, newSince: 0, newOnly: false, pendingSel: null
 };
 
-let MODEL_MAP = null;  // version_id -> 真实机型（来自 models.json）
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 try { (JSON.parse(localStorage.getItem("honor.favs.v1") || "[]") || []).forEach(v => S.favs.add(Number(v))); } catch (e) {}
@@ -1850,8 +1848,8 @@ function normalize(p, kmap) {
   // 用系统版本本身作为分组键（见分组/卡片处的"版本"语义）。
   o.version = p.version || "";
   o.model = o.version || "未知版本";         // 分组键 = 系统版本（保持不变）
-  // 真实机型（如 CGL-LGRP11-CHN）：优先用 packages.json 内联的 model，旧数据回退 models.json
-  o.dev = (typeof p.model === "string" && p.model.trim()) || (MODEL_MAP && MODEL_MAP.get(o.vid)) || "";
+  // 真实机型（如 CGL-LGRP11-CHN）：直接取 packages.json 内联的 model
+  o.dev = (typeof p.model === "string" && p.model.trim()) || "";
   o.branch = ""; o.region = ""; o.solution = "base";
   o.internal = o.version;
   o.base_version = "";
@@ -2045,33 +2043,6 @@ async function fetchFirst(urls, onBytes) {
   throw err || new Error("无可用的数据源");
 }
 
-/* 机型映射：models.json = { models: { "机型": [version_id...] } }，建立 vid -> 机型 */
-async function loadModels() {
-  if (MODEL_MAP) return MODEL_MAP;
-  const cacheKey = "models-v2";
-  let data = null;
-  const cached = await idb.get(cacheKey);
-  if (cached && cached.models) data = cached;
-  if (!data) {
-    const urls = [
-      "models.json",
-      "https://lovelisy.github.io/HonorOtaFinder/models.json",
-      "https://raw.githubusercontent.com/lovelisy/HonorOtaFinder/gh-pages/models.json"
-    ];
-    for (const u of urls) {
-      try { const r = await fetchJSON(u); if (r.data && r.data.models) { data = r.data; break; } } catch (e) {}
-    }
-    if (data) idb.set(cacheKey, data);
-  }
-  MODEL_MAP = new Map();
-  if (data && data.models) {
-    for (const [m, ids] of Object.entries(data.models)) {
-      for (const vid of ids) MODEL_MAP.set(Number(vid), m);
-    }
-  }
-  return MODEL_MAP;
-}
-
 /* 内核索引到达后，增量补进已渲染的列表（不重建列表，保留滚动位置） */
 function applyKernelMap(kmap) {
   if (!kmap || !kmap.size) return 0;
@@ -2124,7 +2095,6 @@ function refreshKernels() {
 
 async function load(force) {
   setProgress("indet");
-  await loadModels();
   const cacheKey = "packages-v5";
   if (!force) {
     const c = await idb.get(cacheKey);
