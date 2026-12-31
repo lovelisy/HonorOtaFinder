@@ -318,6 +318,7 @@ html[data-theme="dark"] .hero-kicker .live-tag{color:#86efac}
 /* 快捷筛选条（版本 / 收藏 / 新增）：全端统一，放于数据概览工具栏 */
 .m-quick{display:flex;align-items:center;gap:8px}
 .m-quick [hidden]{display:none!important}
+.m-quick #mSortBtn{display:none}
 .mfilt{
   flex:none;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:19px;
   background:var(--field);color:var(--on-surface-variant);font-size:13px;font-weight:650;white-space:nowrap;
@@ -1128,6 +1129,7 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
   .mfilt{height:36px;padding:0 11px;border-radius:18px;font-size:12.5px;gap:6px}
   .mfilt>svg.ms{width:16px;height:16px}
   .mfilt small{font-size:11px}
+  .m-quick #mSortBtn{display:inline-flex}
   .controls{display:none}
 
   /* 列表 */
@@ -1447,6 +1449,10 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
       <button class="mfilt" id="mFavBtn" type="button" aria-pressed="false">
         <svg class="ms" aria-hidden="true"><use href="#ic-star"/></svg><span>收藏</span><small id="mFavCount">0</small>
       </button>
+      <button class="mfilt" id="mSortBtn" type="button" aria-haspopup="listbox" aria-controls="sortOverlay">
+        <svg class="ms" aria-hidden="true"><use href="#ic-swap_vert"/></svg><b id="mSortLabel">版本 新→旧</b>
+        <svg class="ms mf-chev" aria-hidden="true"><use href="#ic-expand_more"/></svg>
+      </button>
       <button class="mfilt" id="mNewBtn" type="button" aria-pressed="false" hidden>
         <span class="vnew">NEW</span><span>新增</span><small id="mNewCount">0</small>
       </button>
@@ -1719,7 +1725,6 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
 <div class="dock" id="dock" role="toolbar" aria-label="快捷操作">
   <button class="dk-btn dim" id="dkTop" type="button" aria-label="回到顶部" title="回到顶部"><svg class="ms"><use href="#ic-arrow_upward"/></svg></button>
   <button class="dk-btn" id="dkFilter" type="button" aria-label="筛选" title="筛选"><svg class="ms"><use href="#ic-tune"/></svg><b class="dk-badge" id="dkFilterBadge">0</b></button>
-  <button class="dk-btn" id="dkSort" type="button" aria-label="排序" title="排序"><svg class="ms"><use href="#ic-swap_vert"/></svg></button>
   <button class="dk-btn" id="dkView" type="button" aria-label="切换视图" title="按版本分组 · 点击切换视图"><svg class="ms"><use href="#ic-view_agenda"/></svg></button>
   <button class="dk-btn" id="dkMore" type="button" data-tb-more aria-label="更多操作" title="更多操作"><svg class="ms"><use href="#ic-more_horiz"/></svg></button>
   <span class="dk-sep" aria-hidden="true"></span>
@@ -3897,10 +3902,12 @@ function syncDock() {
     const tip = lab + " · 点击切换视图";
     if (btn.title !== tip) { btn.title = tip; btn.setAttribute("aria-label", tip); }
   }
-  const sb = $("dkSort");
-  if (sb && cur) {
-    const st = "排序：" + cur.textContent;
-    if (sb.title !== st) { sb.title = st; sb.setAttribute("aria-label", st); }
+  const ms = $("mSortLabel");
+  if (ms && cur && ms.textContent !== cur.textContent) ms.textContent = cur.textContent;
+  const mb = $("mSortBtn");
+  if (mb && cur) {
+    const st = "排序方式：" + cur.textContent;
+    if (mb.title !== st) { mb.title = st; mb.setAttribute("aria-label", st); }
   }
 }
 
@@ -3934,7 +3941,8 @@ function syncDock() {
     clearTimeout(sortHide);
     sortHide = setTimeout(() => { ov.hidden = true; }, 180);
   }
-  $("dkSort").addEventListener("click", openSort);
+  const mSortBtn = $("mSortBtn");
+  if (mSortBtn) mSortBtn.addEventListener("click", openSort);
   const sortBtn = $("sortBtn");
   if (sortBtn) sortBtn.addEventListener("click", openSort);
   $("btnSortX").addEventListener("click", closeSort);
