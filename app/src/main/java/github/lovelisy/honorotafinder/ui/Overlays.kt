@@ -1122,7 +1122,8 @@ fun FindSheet(
             onClick = { kernel = ""; model = ""; version = "" },
             icon = R.drawable.ic_delete,
             kind = BtnKind.TONAL,
-            modifier = Modifier.fillMaxWidth().testTag("findClear"),
+            large = true,
+            modifier = Modifier.fillMaxWidth().height(56.dp).testTag("findClear"),
         )
     }
 }

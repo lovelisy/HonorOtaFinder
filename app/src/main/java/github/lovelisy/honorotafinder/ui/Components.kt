@@ -204,6 +204,7 @@ fun PButton(
     kind: BtnKind = BtnKind.PRIMARY,
     enabled: Boolean = true,
     dense: Boolean = false,
+    large: Boolean = false,
 ) {
     val pal = LocalPalette.current
     val bg: Color
@@ -236,15 +237,23 @@ fun PButton(
         },
     ) {
         Row(
-            Modifier.padding(horizontal = if (dense) 10.dp else 14.dp, vertical = if (dense) 6.dp else 9.dp),
+            Modifier.padding(
+                horizontal = if (dense) 10.dp else if (large) 20.dp else 14.dp,
+                vertical = if (dense) 6.dp else if (large) 14.dp else 9.dp,
+            ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
             if (icon != null) {
-                AppIcon(icon, null, fg, size = if (dense) 15.dp else 16.dp)
-                Spacer(Modifier.width(5.dp))
+                AppIcon(icon, null, fg, size = if (dense) 15.dp else if (large) 20.dp else 16.dp)
+                Spacer(Modifier.width(if (large) 8.dp else 5.dp))
             }
-            Text(text, fontSize = if (dense) 12.sp else 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(
+                text,
+                fontSize = if (dense) 12.sp else if (large) 15.5.sp else 13.sp,
+                fontWeight = if (large) FontWeight.Bold else FontWeight.SemiBold,
+                maxLines = 1,
+            )
         }
     }
 }

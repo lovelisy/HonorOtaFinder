@@ -49,8 +49,8 @@ android {
         applicationId = "github.lovelisy.honorotafinder"
         minSdk = 24
         targetSdk = 37
-        versionCode = (findProperty("app.versionCode") as String?)?.toInt() ?: 21
-        versionName = (findProperty("app.versionName") as String?) ?: "2.8.3"
+        versionCode = (findProperty("app.versionCode") as String?)?.toInt() ?: 22
+        versionName = (findProperty("app.versionName") as String?) ?: "2.8.4"
     }
 
     signingConfigs {
