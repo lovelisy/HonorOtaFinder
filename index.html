@@ -251,6 +251,7 @@ html[data-theme="dark"] .hero-kicker .live-tag{color:#86efac}
 .hero-kicker .data-time{color:var(--on-surface-variant);letter-spacing:.4px;font-weight:500}
 .hero-title{margin:0;font-size:36px;line-height:1.08;font-weight:800;letter-spacing:-.9px}
 .hero-sub{margin:10px 0 0;color:var(--on-surface-variant);font-size:13.5px;line-height:1.55}
+.hero-sub b{font-weight:inherit;color:inherit;font-variant-numeric:tabular-nums}
 .hero-sub .src-tag{
   font-family:var(--font-mono);font-size:11px;color:var(--primary);
   background:color-mix(in srgb,var(--primary) 10%,transparent);
@@ -1037,11 +1038,7 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
   .hb-tools{display:none}
 
   /* Hero */
-  .hero{padding:14px 16px 0}
-  .hero-kicker{gap:6px}
-  .hk-logo{width:20px;height:20px;border-radius:6px}
-  .hk-name{font-size:13px}
-  .hero-kicker .data-time{margin-left:auto}
+  .hero{padding:16px 16px 0}
 
   /* 更多菜单：底部抽屉 */
   .tb-menu{top:auto;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));width:auto;border-radius:26px;padding:6px 10px max(10px,env(safe-area-inset-bottom));transform:translateY(18px);transform-origin:bottom center;box-shadow:0 -14px 50px -14px rgba(0,0,0,.35)}
@@ -1050,21 +1047,26 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
   .tb-menu-hd{padding:4px 10px 6px}
   .tb-menu .tb-mi{min-height:48px;font-size:14px;border-radius:16px}
   .hero-head{flex-direction:column;align-items:stretch;gap:0;padding:0;border:0;border-radius:0;background:none}
-  .hero-title{font-size:26px}
   .hero-copy{min-width:0}
-  .hero-kicker{font-size:10px;letter-spacing:1.1px;margin-bottom:6px;gap:6px;flex-wrap:nowrap;overflow:hidden}
-  .hero-kicker .data-time{margin-left:auto;overflow:hidden;text-overflow:ellipsis}
-  .hero-title{font-size:26px;letter-spacing:-.4px;line-height:1.15;font-weight:780}
-  .hero-sub{margin-top:4px;font-size:12px;line-height:1.5}
+  .hero-kicker{font-size:10px;letter-spacing:0;margin-bottom:10px;gap:6px;flex-wrap:nowrap;overflow:hidden;min-height:22px}
+  .hero-kicker .hk-name{font-size:13.5px;letter-spacing:-.15px}
+  .hero-kicker .kicker-sep{height:10px;margin:0}
+  .hero-kicker .live-tag{height:19px;padding:0 7px;font-size:9.5px;letter-spacing:.45px}
+  .hero-kicker .data-time{margin-left:auto;display:inline-flex;align-items:baseline;gap:4px;min-width:0;overflow:hidden;white-space:nowrap;font-size:9.5px;letter-spacing:.1px;font-variant-numeric:tabular-nums}
+  .hero-kicker .data-time .dt-k{font-size:8.5px;letter-spacing:.5px;opacity:.72;flex:none}
+  .hero-kicker .data-time .dt-v{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .hero-title{font-size:28px;letter-spacing:-.6px;line-height:1.12;font-weight:800;text-wrap:balance}
+  .hero-sub{margin-top:7px;font-size:12.5px;line-height:1.55;letter-spacing:.05px;text-wrap:pretty}
+  .hero-sub b{font-weight:650;color:var(--on-surface);font-variant-numeric:tabular-nums}
   .hero-sub .src-tag{display:none}
   .hero-search-wrap{flex:none;min-width:0;width:100%;max-width:none}
-  .hero-find-row{margin-top:12px;display:block;position:relative}
+  .hero-find-row{margin-top:14px;display:block;position:relative}
   .search{
-    height:50px;border-radius:25px;padding:0 54px 0 15px;gap:8px;
+    height:50px;border-radius:25px;padding:0 54px 0 16px;gap:9px;
     background:var(--field);border:1px solid transparent;
   }
   .search:focus-within{background:var(--panel);border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 14%,transparent)}
-  .search input{font-size:15px}
+  .search input{font-size:15px;letter-spacing:.1px}
   .search .kbd{display:none}
   .clear{display:none}
   .find-cta{
@@ -1279,9 +1281,12 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
   .m-quick{gap:6px}
   .mfilt{height:34px;padding:0 9px;font-size:12px;gap:5px}
 }
+@media (max-width:359px){
+  .hero-kicker .data-time .dt-k{display:none}
+}
 @media (max-width:340px){
-  .hero-kicker{font-size:9px;letter-spacing:.6px;gap:5px}
-  .hero-kicker .data-time{display:none}
+  .hero-kicker{gap:5px}
+  .hk-name{font-size:13.5px}
   .dock{height:56px;padding:0 6px;gap:0}
   .dk-btn{width:38px;height:38px}
   .dk-btn .ms{width:20px;height:20px}
@@ -1312,6 +1317,26 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
 
+
+/* ===== 手机端卡片分区：Hero 与数据概览各自成卡 ===== */
+@media (max-width:700px){
+  /* Hero 整块收进卡片 */
+  .hero{padding:12px 12px 0}
+  .hero-head{padding:16px 12px;border:1px solid var(--hair);border-radius:24px;background:var(--panel);box-shadow:var(--shadow-1)}
+  .hero-kicker{margin-bottom:12px}
+  /* 数据概览整块收进卡片 */
+  .insights{padding:10px 0 0}
+  .ins-card{
+    margin:0 12px;padding:12px 14px;background:var(--panel);
+    border:1px solid var(--hair);border-radius:24px;box-shadow:var(--shadow-1);
+  }
+  .ins-head{height:32px}
+  .charts{margin:10px -14px 0;padding:0 14px 4px}
+  .ins-card>.toolbar{margin-top:10px;padding-top:10px;border-top:1px solid var(--hair)}
+  /* 列表区带一点顶部间距 */
+  .new-banner{margin-top:10px;padding:0 12px}
+  .layout{padding:12px 14px 132px}
+}
 </style>
 </head>
 <body>
@@ -2285,10 +2310,24 @@ function renderInsights(rows) {
   const ks = $("insKernelSub");
   if (ks) ks.textContent = rows.length ? (km / rows.length * 100).toFixed(1) + "% 覆盖率" : "—";
   // 更新时间只在 masthead 出现一次（避免 hero / 概览 / 工具条三处重复）
-  const hdt = $("heroDataTime");
-  const dtime = S.meta && S.meta.generated_at ? fmtTime(S.meta.generated_at) : "";
-  if (hdt) hdt.textContent = dtime ? "UPDATED " + dtime : "";
+  paintHeroTime();
 }
+function paintHeroTime() {
+  const hdt = $("heroDataTime");
+  if (!hdt) return;
+  const dtime = S.meta && S.meta.generated_at ? fmtTime(S.meta.generated_at) : "";
+  if (!dtime) { hdt.textContent = ""; return; }
+  const mini = window.matchMedia("(max-width:700px)").matches;
+  if (!mini) { hdt.textContent = "UPDATED " + dtime; return; }
+  const short = dtime.length > 10 ? dtime.slice(5) : dtime;
+  hdt.innerHTML = '<span class="dt-k">UPDATED</span><span class="dt-v">' + short.replace(/[&<>"]/g, "") + "</span>";
+}
+(function heroTimeBP() {
+  const mq = window.matchMedia("(max-width:700px)");
+  const sync = () => { if (S.meta) paintHeroTime(); };
+  if (mq.addEventListener) mq.addEventListener("change", sync);
+  else if (mq.addListener) mq.addListener(sync);
+})();
 function drawCharts() {
   const cnt = new Map();
   for (const p of S.pkgs) {
@@ -2820,7 +2859,7 @@ function renderStats(rows) {
           Math.round(withK / S.pkgs.length * 100) + "% 已解析"
         : "按系统版本、内核与构建号检索，一键直链下载";
     }
-    hs.textContent = S._heroStats;
+    hs.innerHTML = S._heroStats.replace(/(\d[\d,]*(?:\.\d+)?%?)/g, "<b>$1</b>");
   }
   $("foot-meta").textContent = S.meta
     ? "共 " + S.meta.count + " 条 · head #" + S.meta.head_id + (S.fromCache ? " · 缓存" : "")
