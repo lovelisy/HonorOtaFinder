@@ -934,7 +934,13 @@ fun FindSheet(
     }
 
     BottomSheet(onDismiss = onDismiss, maxHeightFraction = 0.93f) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+        // 内容区最多占满剩余高度，底部「清空」固定在面板底端，不随内容滚出屏幕
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(pal.secondaryContainer),
