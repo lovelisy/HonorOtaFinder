@@ -44,15 +44,6 @@ data class DlFile(
     val version: String,
 )
 
-/** 下载目录解析结果：期望目录不可写时回退到应用私有目录，并保留期望路径用于提示。 */
-data class DlDir(
-    val dir: File,
-    val path: String,
-    val wantPath: String,
-    val custom: Boolean,
-    val fallback: Boolean,
-)
-
 /** 应用内下载任务（单任务模型：同一时间只保留一个下载）。 */
 data class DlTask(
     val vid: Int,
@@ -95,11 +86,11 @@ class DlController(
 
     private val prefs = app.getSharedPreferences("honor", Context.MODE_PRIVATE)
 
-    /** 用户自定义的下载目录；空串表示默认公共 Download 目录。 */
-    var customDir by mutableStateOf(prefs.getString("dl.dir", "") ?: ""); private set
+    /** 下载/升级包保存的统一根目录：公共 Download/HonorOtaFinder；不可写时回退应用私有目录。 */
+    var outRoot by mutableStateOf(StoragePaths.rootDir(app)); private set
 
-    /** 当前解析出的下载目录（实际目录 + 是否回退）。 */
-    var dirInfo by mutableStateOf(computeDir(prefs.getString("dl.dir", "") ?: "")); private set
+    /** 当前根目录是否落在公共 Download/HonorOtaFinder。 */
+    val outPublic: Boolean get() = outRoot.absolutePath == StoragePaths.publicRoot().absolutePath
 
     /** 下载线程数（并发连接数），1–256 可调，持久化到 SharedPreferences。 */
     var conns by mutableStateOf(prefs.getInt("dl.conns", DEFAULT_CONNECTIONS).coerceIn(1, MAX_CONNECTIONS)); private set
@@ -116,10 +107,20 @@ class DlController(
     /** 下载目录下已完成的包（只认本应用命名的 `版本_数字.zip`，避免误伤公共目录里的其它压缩包）。 */
     var files by mutableStateOf<List<DlFile>>(emptyList()); private set
 
-    /** 刷新已下载文件列表。 */
+    /**
+     * 刷新已下载文件列表：扫 `Download/HonorOtaFinder/` 下的版本子文件夹（也兼容旧版直接放在根目录的包），
+     * 只认本应用命名的 `版本_数字.zip`，避免误伤目录里的其它压缩包。
+     */
     fun refreshFiles() {
-        val d = dir()
-        files = (d.listFiles { f -> f.isFile && OWN_ZIP.matches(f.name) } ?: emptyArray()).map { f ->
+        val list = ArrayList<File>()
+        outRoot.listFiles()?.forEach { f ->
+            if (f.isFile && OWN_ZIP.matches(f.name)) {
+                list.add(f)
+            } else if (f.isDirectory) {
+                f.listFiles { x -> x.isFile && OWN_ZIP.matches(x.name) }?.let { list.addAll(it) }
+            }
+        }
+        files = list.map { f ->
             DlFile(f, f.name, f.length(), f.lastModified(), versionOf(f.name))
         }.sortedByDescending { it.mtime }
     }
@@ -217,53 +218,23 @@ class DlController(
         }
     }
 
-    private fun dir(): File = dirInfo.dir
+    /** 某个版本对应的下载目录：<root>/<版本>/，自动创建文件夹。 */
+    private fun dirFor(version: String): File =
+        File(outRoot, StoragePaths.sanitizeVersion(version)).apply { if (!isDirectory) mkdirs() }
 
-    /** 解析目录：默认公共 Download → 自定义目录；不可写时回退到应用私有 Download/ota。 */
-    private fun computeDir(custom: String): DlDir {
-        val want = custom.ifEmpty { StoragePaths.defaultDownloadDir() }
-        if (StoragePaths.isWritable(want)) {
-            return DlDir(File(want), StoragePaths.display(want), StoragePaths.display(want), custom.isNotEmpty(), false)
-        }
-        val fb = File(app.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: app.filesDir, "ota").apply { mkdirs() }
-        return DlDir(fb, StoragePaths.display(fb.absolutePath), StoragePaths.display(want), custom.isNotEmpty(), true)
-    }
-
-    /** 设置自定义下载目录；成功返回 null，失败返回错误文案（不改变当前目录）。 */
-    fun setDir(raw: String): String? {
-        val p = StoragePaths.normalize(raw) ?: return "路径格式不正确：需以 / 开头，且不能包含 .."
-        if (!StoragePaths.isWritable(p)) return "无法写入该目录，请检查路径是否存在，或先授予「所有文件访问」权限"
-        customDir = p
-        prefs.edit().putString("dl.dir", p).apply()
-        dirInfo = computeDir(p)
-        refreshFiles()
-        return null
-    }
-
-    /** 恢复默认下载目录（/storage/emulated/0/Download/）。 */
-    fun resetDir() {
-        customDir = ""
-        prefs.edit().remove("dl.dir").apply()
-        dirInfo = computeDir("")
-        refreshFiles()
-    }
-
-    /** 授权或存储挂载变化后重新解析目录；返回实际目录或回退状态是否改变。 */
+    /** 授权或存储挂载变化后重新探测根目录并刷新文件列表；返回根目录是否发生变化。 */
     fun refreshDir(): Boolean {
-        val next = computeDir(customDir)
-        val changed = next.dir.absolutePath != dirInfo.dir.absolutePath || next.fallback != dirInfo.fallback
-        dirInfo = next
-        if (changed) refreshFiles()
+        val next = StoragePaths.rootDir(app)
+        val changed = next.absolutePath != outRoot.absolutePath
+        outRoot = next
+        refreshFiles()
         return changed
     }
 
     private fun sanitize(s: String): String = s.replace(Regex("[^A-Za-z0-9._-]"), "_").ifEmpty { "ota" }
 
-    fun fileFor(p: Pkg): File {
-        val d = dir()
-        if (!d.isDirectory) d.mkdirs()
-        return File(d, "${sanitize(p.verText)}_${p.vid}.zip")
-    }
+    /** OTA 包保存路径：Download/HonorOtaFinder/<版本>/<版本>_<vid>.zip。 */
+    fun fileFor(p: Pkg): File = File(dirFor(p.verText), "${sanitize(p.verText)}_${p.vid}.zip")
 
     /** 点击「下载」：同一包继续/展示已有任务，否则新建。parseAfter=true 时完成后自动进入解析页。 */
     fun start(p: Pkg, parseAfter: Boolean = false) {
@@ -360,9 +331,15 @@ class DlController(
     /** 启动时恢复上次未完成的下载（暂停态，可继续）。 */
     fun restore() {
         refreshFiles()
-        val d = dir()
-        val parts = d.listFiles { f -> f.isFile && f.name.endsWith(".part") && OWN_ZIP.matches(f.name.removeSuffix(".part")) } ?: return
+        val parts = ArrayList<File>()
+        outRoot.listFiles()?.forEach { f ->
+            if (f.isDirectory) {
+                f.listFiles { x -> x.isFile && x.name.endsWith(".part") && OWN_ZIP.matches(x.name.removeSuffix(".part")) }
+                    ?.let { parts.addAll(it) }
+            }
+        }
         val part = parts.maxByOrNull { it.lastModified() } ?: return
+        val d = part.parentFile ?: return
         val name = part.name.removeSuffix(".part")
         val meta = runCatching { JSONObject(File(d, "$name.json").readText()) }.getOrNull() ?: return
         val url = meta.optString("url")

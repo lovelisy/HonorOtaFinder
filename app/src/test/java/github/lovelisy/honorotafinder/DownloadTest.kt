@@ -15,7 +15,6 @@ import kotlinx.coroutines.cancel
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import java.util.concurrent.atomic.AtomicReference
 import org.junit.Before
@@ -211,37 +210,35 @@ class DownloadTest {
 
 
     @Test
-    fun defaultDirIsPublicDownloadAndCustomDirPersists() {
+    fun savesIntoVersionFolderUnderUnifiedDownloadRoot() {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val dl = DlController(app, scope, snack = {})
-        dl.resetDir()
-        // 默认落在公共 Download 目录（Robolectric 下可写，不会回退）
-        assertEquals(StoragePaths.defaultDownloadDir(), dl.dirInfo.dir.absolutePath)
-        assertTrue(!dl.dirInfo.custom)
-        assertTrue(!dl.dirInfo.fallback)
-        assertTrue(dl.dirInfo.path.endsWith("/"))
-        // 非法路径被拒绝，当前目录不变
-        assertTrue(dl.setDir("relative/path") != null)
-        assertTrue(dl.setDir("/storage/emulated/0/../etc") != null)
-        assertTrue(!dl.dirInfo.custom)
-        // 自定义目录：保存后持久化，下载直接写入该目录
-        val custom = java.io.File(app.filesDir, "custom_dl").apply { mkdirs() }
-        assertNull(dl.setDir(custom.absolutePath + "/"))
-        assertEquals(custom.absolutePath, dl.dirInfo.dir.absolutePath)
-        assertEquals(custom.absolutePath + "/", dl.dirInfo.path)
-        assertTrue(dl.dirInfo.custom)
-        val dl2 = DlController(app, scope, snack = {})
-        assertEquals(custom.absolutePath, dl2.dirInfo.dir.absolutePath)
-        assertEquals(custom.absolutePath, dl2.customDir)
-        // 公共目录里的无关 zip 不应出现在已下载列表里
-        val stray = java.io.File(custom, "someone_else.zip").apply { writeText("x") }
-        val own = java.io.File(custom, "11.0.0.127_983710.zip").apply { writeText("x") }
-        dl2.refreshFiles()
-        assertEquals(listOf(own.absolutePath), dl2.files.map { it.file.absolutePath })
-        stray.delete(); own.delete()
-        dl2.resetDir()
-        assertEquals(StoragePaths.defaultDownloadDir(), dl2.dirInfo.dir.absolutePath)
-        assertTrue(!dl2.dirInfo.custom)
+        // 根目录固定为公共 Download/HonorOtaFinder（Robolectric 下可写，不回退）
+        assertEquals(StoragePaths.publicRoot().absolutePath, dl.outRoot.absolutePath)
+        assertTrue(dl.outPublic)
+        assertEquals("HonorOtaFinder", dl.outRoot.name)
+
+        val pkg = Pkg(
+            vid = 983710, version = "11.0.0.127", dev = "", spath = "", url = "http://127.0.0.1/ota.zip",
+            size = 0, patch = "", kernel = "", kernelBuilt = "", kbuilder = "", kdate = "",
+            kandroid = "", osAndroid = "", major = "", vk = intArrayOf(), idx = "",
+        )
+        // 下载文件按系统版本自动建子文件夹：Download/HonorOtaFinder/11.0.0.127/11.0.0.127_983710.zip
+        val f = dl.fileFor(pkg)
+        assertTrue(f.parentFile!!.isDirectory)
+        assertEquals(StoragePaths.publicRoot().absolutePath + "/11.0.0.127", f.parentFile!!.absolutePath)
+        assertEquals("11.0.0.127_983710.zip", f.name)
+
+        // 文件列表扫描版本子目录，也兼容旧版直接放在根目录的包；无关 zip 不列出
+        val stray = File(f.parentFile, "someone_else.zip").apply { writeText("x") }
+        f.writeText("x")
+        val legacy = File(dl.outRoot, "10.0.0.150_940120.zip").apply { writeText("x") }
+        dl.refreshFiles()
+        assertEquals(setOf(f.name, legacy.name), dl.files.map { it.name }.toSet())
+        assertEquals("11.0.0.127", dl.versionOf(f.name))
+        stray.delete(); f.delete(); legacy.delete(); f.parentFile.delete()
+        dl.refreshFiles()
+        assertTrue(dl.files.isEmpty())
     }
 
     @Test

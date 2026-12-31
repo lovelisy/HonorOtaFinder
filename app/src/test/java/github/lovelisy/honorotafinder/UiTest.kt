@@ -389,7 +389,10 @@ class UiTest {
         rule.onNodeWithTag("connPreset_8").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         assertEquals(8, store.dl.conns)
-        rule.onNodeWithTag("pathCard").assertExists()
+        // 不再有自定义下载路径入口：只有固定的保存位置说明
+        rule.onNodeWithTag("pathCard").assertDoesNotExist()
+        rule.onNodeWithTag("saveLocation").assertExists()
+        rule.onNodeWithTag("saveLocationPath", useUnmergedTree = true).assertExists()
         rule.onNodeWithTag("dlSettingsDone").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         rule.onNodeWithTag("dlSettingsSheet").assertDoesNotExist()
@@ -401,54 +404,27 @@ class UiTest {
     }
 
     @Test
-    fun pathCard_opensDialogValidatesAndSavesCustomDir() {
+    fun settingsSheet_showsFixedSaveLocationWithoutCustomPath() {
         store.tab = MainTab.DOWNLOAD
         show()
-        // 默认下载目录是公共 Download
-        val def = github.lovelisy.honorotafinder.data.StoragePaths.defaultDownloadDir()
-        assertEquals(def, store.dl.dirInfo.dir.absolutePath)
-        assertTrue(!store.dl.dirInfo.custom)
-        assertTrue(store.dl.dirInfo.path.endsWith("/"))
-        // 先开设置面板，保存位置卡片在面板里
+        // 默认保存位置固定为公共 Download/HonorOtaFinder（按版本建文件夹在下发时创建）
+        assertEquals(
+            github.lovelisy.honorotafinder.data.StoragePaths.publicRoot().absolutePath,
+            store.dl.outRoot.absolutePath,
+        )
+        assertTrue(store.dl.outPublic)
         rule.onNodeWithTag("dlSettings").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
-        rule.onNodeWithTag("pathValue", useUnmergedTree = true).assertExists()
-        rule.onNodeWithTag("pathCard").performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
-        rule.onNodeWithText("自定义下载路径").assertExists()
-        rule.onNodeWithText("文件管理器选择").assertExists()
-        // 非法输入：相对路径
-        rule.onNodeWithTag("pathInput").performTextClearance()
-        rule.onNodeWithTag("pathInput").performTextInput("Download/ota")
-        rule.onNodeWithTag("pathSave").performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
-        rule.onNodeWithTag("pathError").assertExists()
-        assertTrue(!store.dl.dirInfo.custom)
-        // 不可写目录
-        rule.onNodeWithTag("pathInput").performTextClearance()
-        rule.onNodeWithTag("pathInput").performTextInput("/proc/ota_nowhere")
-        rule.onNodeWithTag("pathSave").performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
-        rule.onNodeWithTag("pathError").assertExists()
-        assertTrue(!store.dl.dirInfo.custom)
-        // 可写目录：保存后关闭弹窗并生效
-        val app = ApplicationProvider.getApplicationContext<Application>()
-        val custom = java.io.File(app.filesDir, "my_ota_dir").apply { mkdirs() }
-        rule.onNodeWithTag("pathInput").performTextClearance()
-        rule.onNodeWithTag("pathInput").performTextInput(custom.absolutePath + "/")
-        rule.onNodeWithTag("pathSave").performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
+        rule.onNodeWithTag("saveLocation").assertExists()
+        rule.onNodeWithText("按版本建文件夹").assertExists()
+        rule.onNodeWithText("Download/HonorOtaFinder/<版本>/").assertExists()
+        // 旧的「保存位置 / 自定义下载路径」入口与路径输入框都已移除
+        rule.onNodeWithTag("pathCard").assertDoesNotExist()
         rule.onNodeWithText("自定义下载路径").assertDoesNotExist()
-        assertTrue(store.dl.dirInfo.custom)
-        assertEquals(custom.absolutePath, store.dl.dirInfo.dir.absolutePath)
-        assertEquals(custom.absolutePath + "/", store.dl.dirInfo.path)
-        // 设置面板仍开着，再次点保存位置卡片并恢复默认
-        rule.onNodeWithTag("pathCard").performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNodeWithTag("pathInput").assertDoesNotExist()
+        rule.onNodeWithText("文件管理器选择").assertDoesNotExist()
+        rule.onNodeWithTag("dlSettingsDone").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
-        rule.onNodeWithTag("pathReset").performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
-        assertTrue(!store.dl.dirInfo.custom)
-        assertEquals(def, store.dl.dirInfo.dir.absolutePath)
     }
 
     @Test
@@ -469,9 +445,9 @@ class UiTest {
                     ExPart("init_boot", 8_388_608, 2, "REPLACE×2", true, null, true),
                     ExPart("system", 3_330_277_376, 1588, "SOURCE_BSDIFF×1", false, "增量（差分）操作，需要旧分区数据", true),
                 ),
-                selected = setOf("boot"),
-                outDir = "/tmp/out/11.0.0.127",
-                publicOut = false,
+                selected = emptySet(),
+                outDir = "/storage/emulated/0/Download/HonorOtaFinder/11.0.0.127",
+                publicOut = true,
             )
         )
         store.ex.sheetOpen = true
@@ -486,8 +462,22 @@ class UiTest {
         rule.onNodeWithText("boot").assertExists()
         rule.onNodeWithText("不可提取").assertExists()
         rule.onNodeWithText("增量（差分）操作，需要旧分区数据").assertExists()
-        rule.onNodeWithTag("extract_boot").assertExists()
-        rule.onNodeWithText("提取 1 个分区", substring = true).assertExists()
+        // 解析界面不再有行内「提取」按钮，也不默认勾选分区
+        rule.onNodeWithTag("extract_boot").assertDoesNotExist()
+        rule.onNodeWithText("提取").assertDoesNotExist()
+        rule.onNodeWithText("已选 0 个", substring = true).assertExists()
+        rule.onNodeWithText("请先勾选要下载的分区").assertExists()
+        // 勾选 boot 后底部按钮变成「打包下载 1 个分区」
+        rule.onNodeWithTag("part_boot").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onNodeWithText("已选 1 个", substring = true).assertExists()
+        rule.onNodeWithText("打包下载 1 个分区", substring = true).assertExists()
+        rule.onNodeWithTag("partSelectNone").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onNodeWithText("请先勾选要下载的分区").assertExists()
+        // 点击行勾选
+        rule.onNodeWithTag("part_boot").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
 
         // 搜索过滤分区
         rule.onNodeWithTag("partSearch").performTextInput("init")

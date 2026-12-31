@@ -206,6 +206,8 @@ class ScreenshotTest {
         shot("13-accent-sheet")
     }
 
+    private val ZIP = "/storage/emulated/0/Download/HonorOtaFinder/11.0.0.127/11.0.0.127_boot-init_boot.zip"
+
     private fun demoParts() = listOf(
         ExPart("boot", 100_663_296, 24, "REPLACE_XZ×24", true, null, true),
         ExPart("init_boot", 8_388_608, 2, "REPLACE×2", true, null, true),
@@ -253,8 +255,8 @@ class ScreenshotTest {
                 payloadVersion = 2,
                 manifestSize = 292_636,
                 partitions = demoParts(),
-                selected = setOf("boot", "init_boot", "vendor_boot", "dtbo"),
-                outDir = "/storage/emulated/0/Android/data/github.lovelisy.honorotafinder/files/HonorOtaFinder/11.0.0.127",
+                selected = emptySet(),
+                outDir = "/storage/emulated/0/Download/HonorOtaFinder/11.0.0.127",
                 publicOut = false,
             )
         )
@@ -285,9 +287,10 @@ class ScreenshotTest {
                 bytesDone = 109_051_904,
                 bytesTotal = 109_051_904,
                 results = listOf(
-                    ExDone("boot", 100_663_296, true, "/storage/emulated/0/Download/HonorOtaFinder/11.0.0.127/boot.img"),
-                    ExDone("init_boot", 8_388_608, true, "/storage/emulated/0/Download/HonorOtaFinder/11.0.0.127/init_boot.img"),
+                    ExDone("boot", 100_663_296, true, ZIP),
+                    ExDone("init_boot", 8_388_608, true, ZIP),
                 ),
+                zipPath = ZIP,
             )
         )
         store.ex.sheetOpen = true
@@ -355,9 +358,6 @@ class ScreenshotTest {
         rule.onNodeWithTag("dlSettings").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         shot("26-download-settings")
-        rule.onNodeWithTag("pathCard").performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
-        shot("27-download-path-dialog")
     }
 
     @Test

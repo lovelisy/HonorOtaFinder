@@ -2,8 +2,6 @@ package github.lovelisy.honorotafinder.data
 
 import android.app.Application
 import android.net.Uri
-import android.os.Build
-import android.os.Environment
 import android.provider.OpenableColumns
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,8 +24,15 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.BufferedOutputStream
 import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
+import java.util.zip.Deflater
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 enum class ExPhase { IDLE, PARSING, READY, RUNNING, DONE, FAILED }
 
@@ -67,6 +72,8 @@ data class ExState(
     val bytesDone: Long = 0L,
     val bytesTotal: Long = 0L,
     val results: List<ExDone> = emptyList(),
+    /** 所选分区打包成的单个 ZIP 路径（DONE 后有效）。 */
+    val zipPath: String = "",
 ) {
     val selectedParts: List<ExPart> get() = partitions.filter { it.supported && it.name in selected }
     val selectedBytes: Long get() = selectedParts.sumOf { it.size }
@@ -194,7 +201,6 @@ class ExController(
                 }
                 parsed = p
                 val parts = p.partitions.map { toExPart(it, p.blockSize) }
-                val def = pickDefault(parts)
                 state = state.copy(
                     phase = ExPhase.READY,
                     fileSize = maxOf(state.fileSize, p.archiveSize),
@@ -205,7 +211,9 @@ class ExController(
                     payloadVersion = p.formatVersion,
                     manifestSize = p.manifestSize,
                     partitions = parts,
-                    selected = def,
+                    selected = emptySet(),
+                    results = emptyList(),
+                    zipPath = "",
                 )
             } catch (e: CancellationException) {
                 throw e
@@ -238,14 +246,6 @@ class ExController(
         )
     }
 
-    private fun pickDefault(parts: List<ExPart>): Set<String> {
-        val preferred = listOf("boot", "init_boot", "vendor_boot", "dtbo")
-        val sel = parts.filter { it.supported && it.name in preferred }.map { it.name }.toSet()
-        if (sel.isNotEmpty()) return sel
-        val first = parts.firstOrNull { it.supported } ?: return emptySet()
-        return setOf(first.name)
-    }
-
     fun toggle(name: String) {
         if (state.phase != ExPhase.READY) return
         val p = state.partitions.firstOrNull { it.name == name } ?: return
@@ -263,11 +263,6 @@ class ExController(
         state = state.copy(selected = emptySet())
     }
 
-    fun selectBoot() {
-        if (state.phase != ExPhase.READY) return
-        state = state.copy(selected = pickDefault(state.partitions))
-    }
-
     /** 免 root 保存到公共 Download 需要「所有文件访问」权限（Android 11+），授权后刷新输出目录。 */
     fun refreshOutDir() {
         if (state.phase == ExPhase.RUNNING || state.phase == ExPhase.IDLE || state.phase == ExPhase.PARSING) return
@@ -277,37 +272,38 @@ class ExController(
         }
     }
 
-    /** 批量提取当前勾选的分区。 */
+    /**
+     * 下载并提取当前勾选的分区：所有分区统一打包进一个 ZIP 保存到
+     * `Download/HonorOtaFinder/<版本>/<版本>_<分区名>.zip`，不再分散生成多个文件。
+     */
     fun start() {
         if (state.phase != ExPhase.READY) return
         val sel = state.selectedParts
         if (sel.isEmpty()) {
-            snack("先选择要提取的分区")
+            snack("先勾选要下载的分区")
             return
         }
         launchExtract(sel)
     }
 
-    /** 单分区提取（PayloadDumper-Flux 式的行内「提取」按钮），不改动当前勾选。 */
-    fun startSingle(name: String) {
-        if (state.phase != ExPhase.READY) return
-        val part = state.partitions.firstOrNull { it.name == name && it.supported } ?: return
-        launchExtract(listOf(part))
-    }
-
     private fun launchExtract(sel: List<ExPart>) {
         val p = parsed ?: return
         val factory = sourceFactory ?: return
-        val dir = File(state.outDir)
+        val outDir = File(state.outDir)
         val total = sel.sumOf { it.size }.coerceAtLeast(1L)
+        val zipFile = File(outDir, zipFileName(versionTag, sel.map { it.name }))
+        val outputs = sel.associate { it.name to "${it.name}.img" }
         state = state.copy(
             phase = ExPhase.RUNNING, error = null,
             current = null, partProgress = 0f, overall = 0f, bytesDone = 0, bytesTotal = total,
+            results = emptyList(), zipPath = "",
         )
         job = scope.launch {
-            val done = ArrayList<ExDone>()
+            val tmpDir = File(outDir, ".pack_${System.nanoTime()}")
             try {
-                if (!dir.isDirectory && !dir.mkdirs()) throw java.io.IOException("无法创建输出目录：${dir.absolutePath}")
+                if (!outDir.isDirectory && !outDir.mkdirs()) throw IOException("无法创建输出目录：${outDir.absolutePath}")
+                if (!tmpDir.isDirectory && !tmpDir.mkdirs()) throw IOException("无法创建临时目录：${tmpDir.absolutePath}")
+                // 1) 提取到临时目录（校验 SHA-256），进度占 0–93%
                 factory().use { src ->
                     val extractor = PayloadExtractor()
                     var base = 0L
@@ -317,41 +313,125 @@ class ExController(
                         state = state.copy(current = part.name, partProgress = 0f)
                         val ticker = launch {
                             while (isActive) {
-                                delay(180)
+                                delay(160)
                                 val pf = prog.get()
+                                val frac = ((base + pf * part.size) / total).coerceIn(0f, 1f)
                                 state = state.copy(
                                     partProgress = pf,
-                                    overall = ((base + pf * part.size) / total).coerceIn(0f, 1f),
+                                    overall = frac * EXTRACT_WEIGHT,
                                     bytesDone = (base + (pf * part.size).toLong()).coerceAtMost(total),
                                 )
                             }
                         }
-                        val res = try {
-                            extractor.extractPartition(p, src, pu, dir, verify = true) { prog.set(it) }
+                        try {
+                            extractor.extractPartition(p, src, pu, tmpDir, verify = true) { prog.set(it) }
                         } finally {
                             ticker.cancel()
                         }
-                        done.removeAll { it.name == part.name }
-                        done.add(ExDone(part.name, part.size, res.verified, res.outputFile.absolutePath))
+                        base += part.size
                         state = state.copy(
-                            results = done.toList(),
-                            overall = ((base + part.size).toFloat() / total).coerceIn(0f, 1f),
-                            bytesDone = (base + part.size).coerceAtMost(total),
+                            overall = (base.toFloat() / total).coerceIn(0f, 1f) * EXTRACT_WEIGHT,
+                            bytesDone = base.coerceAtMost(total),
                             partProgress = 1f,
                         )
-                        base += part.size
                     }
                 }
-                state = state.copy(phase = ExPhase.DONE, current = null, overall = 1f, bytesDone = total)
+                // 2) 把临时镜像统一打进一个 ZIP（ZIP64 自动启用），进度占 93–100%
+                state = state.copy(current = "打包 ZIP", partProgress = 0f)
+                val zipDone = AtomicLong(0)
+                val zipTicker = launch {
+                    while (isActive) {
+                        delay(160)
+                        val frac = (zipDone.get().toDouble() / total.coerceAtLeast(1L)).coerceIn(0.0, 1.0).toFloat()
+                        state = state.copy(
+                            partProgress = frac,
+                            overall = EXTRACT_WEIGHT + (1f - EXTRACT_WEIGHT) * frac,
+                            bytesDone = (frac * total).toLong().coerceAtMost(total),
+                        )
+                    }
+                }
+                try {
+                    withContext(Dispatchers.IO) {
+                        packZip(tmpDir, zipFile, sel.map { it.name }, outputs, total) { delta ->
+                            zipDone.addAndGet(delta)
+                        }
+                    }
+                } finally {
+                    zipTicker.cancel()
+                }
+                deleteRecursively(tmpDir)
+                val results = sel.map { part ->
+                    ExDone(part.name, part.size, true, zipFile.absolutePath)
+                }
+                state = state.copy(
+                    phase = ExPhase.DONE, current = null, overall = 1f, partProgress = 1f,
+                    bytesDone = total, results = results, zipPath = zipFile.absolutePath,
+                )
             } catch (e: CancellationException) {
-                state = state.copy(phase = ExPhase.READY, current = null, partProgress = 0f, overall = 0f, results = done.toList())
+                deleteRecursively(tmpDir)
+                runCatching { if (zipFile.exists()) zipFile.delete() }
+                state = state.copy(
+                    phase = ExPhase.READY, current = null, partProgress = 0f, overall = 0f,
+                    results = emptyList(), zipPath = "",
+                )
                 throw e
             } catch (e: Exception) {
+                deleteRecursively(tmpDir)
+                runCatching { if (zipFile.exists()) zipFile.delete() }
                 state = state.copy(
                     phase = ExPhase.FAILED, current = null,
-                    error = e.message ?: e.javaClass.simpleName, results = done.toList(),
+                    error = e.message ?: e.javaClass.simpleName,
+                    results = emptyList(), zipPath = "",
                 )
             }
+        }
+    }
+
+    /** 把临时目录里的分区镜像写入同一个 ZIP（单文件输出，不保留散落的 .img）。 */
+    private fun packZip(
+        tmpDir: File,
+        zipFile: File,
+        names: List<String>,
+        outputs: Map<String, String>,
+        total: Long,
+        onBytes: (Long) -> Unit,
+    ) {
+        val parent = zipFile.parentFile
+        if (parent != null && !parent.isDirectory && !parent.mkdirs()) throw IOException("无法创建输出目录：${parent.absolutePath}")
+        val tmpZip = File(zipFile.parentFile, zipFile.name + ".part")
+        runCatching { if (tmpZip.exists()) tmpZip.delete() }
+        val buffer = ByteArray(256 * 1024)
+        try {
+            ZipOutputStream(BufferedOutputStream(FileOutputStream(tmpZip))).use { zos ->
+                zos.setLevel(Deflater.BEST_SPEED)
+                for (name in names) {
+                    val file = File(tmpDir, outputs[name] ?: "$name.img")
+                    if (!file.isFile) throw IOException("找不到提取出的镜像：$name")
+                    zos.putNextEntry(ZipEntry("$name.img"))
+                    file.inputStream().use { input ->
+                        while (true) {
+                            if (Thread.currentThread().isInterrupted) throw CancellationException("打包被中断")
+                            val n = input.read(buffer)
+                            if (n <= 0) break
+                            zos.write(buffer, 0, n)
+                            onBytes(n.toLong())
+                        }
+                    }
+                    zos.closeEntry()
+                }
+            }
+            if (zipFile.exists()) zipFile.delete()
+            if (!tmpZip.renameTo(zipFile)) throw IOException("保存 ZIP 失败：${zipFile.absolutePath}")
+        } catch (e: Throwable) {
+            runCatching { tmpZip.delete() }
+            throw e
+        }
+    }
+
+    private fun deleteRecursively(f: File) {
+        runCatching {
+            if (f.isDirectory) f.listFiles()?.forEach { deleteRecursively(it) }
+            f.delete()
         }
     }
 
@@ -364,12 +444,15 @@ class ExController(
                 state = state.copy(phase = ExPhase.READY, current = null, partProgress = 0f, overall = 0f)
             }
         }
-        snack("已取消提取（已完成的操作会保留，可继续）")
+        snack("已取消下载，未完成的临时文件已清理")
     }
 
     fun backToReady() {
         if (state.phase == ExPhase.DONE || state.phase == ExPhase.FAILED) {
-            state = state.copy(phase = ExPhase.READY, error = null, current = null, partProgress = 0f, overall = 0f)
+            state = state.copy(
+                phase = ExPhase.READY, error = null, current = null, partProgress = 0f, overall = 0f,
+                results = emptyList(), zipPath = "",
+            )
         }
     }
 
@@ -377,16 +460,20 @@ class ExController(
 
     private fun sanitize(s: String): String = s.replace(Regex("[^A-Za-z0-9._-]"), "_").ifEmpty { "firmware" }
 
-    private fun isPublicWritable(): Boolean =
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
-            runCatching { Environment.isExternalStorageManager() }.getOrDefault(false)
+    private fun resolveOutDir(version: String): Pair<File, Boolean> = StoragePaths.versionDir(app, version)
 
-    private fun resolveOutDir(version: String): Pair<File, Boolean> =
-        if (isPublicWritable()) {
-            File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "HonorOtaFinder/$version") to true
-        } else {
-            File(app.getExternalFilesDir(null) ?: app.filesDir, "HonorOtaFinder/$version") to false
+    companion object {
+        /** 提取阶段在总进度里的占比，剩下的留给打包 ZIP。 */
+        private const val EXTRACT_WEIGHT = 0.93f
+
+        /** 输出 ZIP 文件名：<版本>_<分区名用 - 连接>.zip，太长时退化为 <版本>_<N>_partitions.zip。 */
+        fun zipFileName(version: String, names: List<String>): String {
+            val v = StoragePaths.sanitizeVersion(version)
+            val joined = names.joinToString("-")
+            val tail = if (joined.length in 1..48) joined else "${names.size}_partitions"
+            return "${v}_${tail}.zip"
         }
+    }
 
     /** 测试 / 截图用：直接设置状态。 */
     fun setStateForTest(s: ExState) {

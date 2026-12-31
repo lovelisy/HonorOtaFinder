@@ -1,37 +1,44 @@
 package github.lovelisy.honorotafinder.data
 
-import android.net.Uri
+import android.app.Application
 import android.os.Environment
-import android.provider.DocumentsContract
 import java.io.File
 
-/** 下载目录 / 提取输出目录的路径工具（纯函数，便于单元测试）。 */
+/**
+ * 下载 / 提取输出目录的统一路径规则：
+ * 全部存到公共 `Download/HonorOtaFinder/<版本>/`，版本文件夹按系统版本（OTA 版本号）自动创建；
+ * 没有「所有文件访问」权限导致公共目录不可写时，自动回退到应用私有目录
+ * `Android/data/github.lovelisy.honorotafinder/files/HonorOtaFinder/<版本>/`。
+ * 不再提供自定义下载路径。
+ */
 object StoragePaths {
 
-    /** 默认下载目录：公共 Download（/storage/emulated/0/Download）。 */
-    fun defaultDownloadDir(): String =
-        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).absolutePath
+    /** 应用在 Download 下的固定文件夹名。 */
+    const val ROOT_NAME = "HonorOtaFinder"
 
-    /**
-     * 规范化用户输入的绝对路径：
-     *  - 去掉首尾空白与多余斜杠；
-     *  - 必须用 `/` 开头，不接受空段与 `..`（避免误写到上级目录）；
-     *  - 结果不带结尾斜杠（根目录除外）。
-     * 非法输入返回 null。
-     */
-    fun normalize(raw: String): String? {
-        val t = raw.trim()
-        if (!t.startsWith("/")) return null
-        val segs = ArrayList<String>()
-        for (s in t.split('/')) {
-            when {
-                s.isEmpty() || s == "." -> continue
-                s == ".." -> return null
-                else -> segs.add(s)
-            }
-        }
-        return if (segs.isEmpty()) "/" else "/" + segs.joinToString("/")
+    /** 公共根目录：/storage/emulated/0/Download/HonorOtaFinder。 */
+    fun publicRoot(): File =
+        File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), ROOT_NAME)
+
+    /** 回退根目录：应用私有外部存储下的 HonorOtaFinder。 */
+    fun privateRoot(app: Application): File =
+        File(app.getExternalFilesDir(null) ?: app.filesDir, ROOT_NAME)
+
+    /** 当前可写的根目录（公共优先，不可写回退应用私有）。 */
+    fun rootDir(app: Application): File =
+        if (isWritable(publicRoot().absolutePath)) publicRoot() else privateRoot(app)
+
+    /** 版本子目录（自动创建），同时返回是否落在公共目录。 */
+    fun versionDir(app: Application, version: String): Pair<File, Boolean> {
+        val pub = isWritable(publicRoot().absolutePath)
+        val root = if (pub) publicRoot() else privateRoot(app)
+        val dir = File(root, sanitizeVersion(version)).apply { mkdirs() }
+        return dir to pub
     }
+
+    /** 把版本号 / 文件名片段清理成安全的文件夹与文件名片段。 */
+    fun sanitizeVersion(raw: String): String =
+        raw.trim().replace(Regex("[^A-Za-z0-9._-]"), "_").ifEmpty { "firmware" }
 
     /** 展示用：目录末尾补一个斜杠，看起来更像文件夹。 */
     fun display(path: String): String {
@@ -52,32 +59,4 @@ object StoragePaths {
         probe.writeText("ok")
         probe.delete()
     }.getOrDefault(false)
-
-    /**
-     * 把 SAF 返回的 tree documentId（如 `primary:Download/OTA`）映射为真实路径。
-     * `primary` → 主存储根目录；其它卷（如 SD 卡 `1A2B-3C4D`）→ `/storage/<卷 ID>`。
-     * 非 externalstorage 提供方无法映射，返回 null。
-     */
-    fun docIdToPath(docId: String): String? {
-        val idx = docId.indexOf(':')
-        if (idx < 0) return null
-        val vol = docId.substring(0, idx)
-        if (vol.isEmpty()) return null
-        val rel = docId.substring(idx + 1).trim('/')
-        val root = if (vol.equals("primary", ignoreCase = true)) {
-            Environment.getExternalStorageDirectory().absolutePath
-        } else {
-            "/storage/$vol"
-        }
-        val p = if (rel.isEmpty()) root else "$root/$rel"
-        return normalize(p)
-    }
-
-    /** 文件管理器（ACTION_OPEN_DOCUMENT_TREE）返回的 URI → 真实路径；不支持则 null。 */
-    fun treeUriToPath(uri: Uri?): String? {
-        if (uri == null) return null
-        if (uri.authority != "com.android.externalstorage.documents") return null
-        val id = runCatching { DocumentsContract.getTreeDocumentId(uri) }.getOrNull() ?: return null
-        return docIdToPath(id)
-    }
 }

@@ -23,10 +23,11 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
 import java.net.InetSocketAddress
+import java.util.zip.ZipFile
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 
-/** ExController 状态机联调：open → 解析 READY（默认勾选、不可提取标记）→ start → DONE（文件与校验）。 */
+/** ExController 状态机联调：open → 解析 READY（不默认勾选、不可提取标记）→ 勾选 → start → 单个 ZIP（内容与校验）。 */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class ExtractFlowTest {
@@ -45,6 +46,11 @@ class ExtractFlowTest {
         throw AssertionError("等待超时")
     }
 
+    private fun zipEntries(zip: File): Map<String, ByteArray> =
+        ZipFile(zip).use { zf ->
+            zf.entries().asSequence().associate { e -> e.name to zf.getInputStream(e).use { it.readBytes() } }
+        }
+
     @Test
     fun prepareThenExtractAndVerify() {
         val built = PayloadFixtures.build()
@@ -58,7 +64,14 @@ class ExtractFlowTest {
         val ready = ex.state
         assertEquals("解析失败：${ready.error}", ExPhase.READY, ready.phase)
         assertEquals(listOf("boot", "vendor", "system"), ready.partitions.map { it.name })
-        assertEquals(setOf("boot"), ready.selected)
+        // 不再默认勾选任何分区
+        assertTrue(ready.selected.isEmpty())
+        assertTrue(ready.selectedParts.isEmpty())
+        assertTrue(ready.outDir.contains("HonorOtaFinder/11.0.0.127"))
+        // 未勾选直接开始：给出提示且不进入 RUNNING
+        ex.start()
+        Thread.sleep(120)
+        assertEquals(ExPhase.READY, ex.state.phase)
         assertTrue(ready.partitions[0].opSummary.contains("REPLACE_BZ×1"))
         assertFalse(ready.partitions[2].supported)
         assertTrue(ready.partitions[2].reason!!.contains("增量"))
@@ -78,12 +91,20 @@ class ExtractFlowTest {
         val done = ex.state
         assertEquals("提取失败：${done.error}", ExPhase.DONE, done.phase)
         assertEquals(2, done.results.size)
-        val bootRes = done.results.first { it.name == "boot" }
-        assertEquals(true, bootRes.verified)
-        assertArrayEquals(built.image, File(bootRes.path).readBytes())
-        val vendorRes = done.results.first { it.name == "vendor" }
-        assertEquals(true, vendorRes.verified)
-        assertArrayEquals(built.partitions["vendor"], File(vendorRes.path).readBytes())
+        // 多个分区统一进一个 ZIP，不再散落多个 .img
+        val outZip = File(done.zipPath)
+        assertTrue("应生成 ZIP：${done.zipPath}", outZip.isFile)
+        assertEquals("11.0.0.127_boot-vendor.zip", outZip.name)
+        assertTrue(outZip.parentFile.absolutePath.endsWith("/HonorOtaFinder/11.0.0.127"))
+        assertTrue(done.results.all { it.path == outZip.absolutePath })
+        val entries = zipEntries(outZip)
+        assertEquals(setOf("boot.img", "vendor.img"), entries.keys)
+        assertArrayEquals(built.image, entries["boot.img"])
+        assertArrayEquals(built.partitions["vendor"], entries["vendor.img"])
+        assertTrue(done.results.all { it.verified == true })
+        // 输出目录只有这一个 ZIP（临时镜像已清理）
+        val left = File(done.outDir).listFiles()!!.map { it.name }
+        assertEquals(listOf(outZip.name), left)
         assertEquals(1f, done.overall)
         scope.cancel()
     }
@@ -101,7 +122,7 @@ class ExtractFlowTest {
     }
 
     @Test
-    fun extractsSinglePartitionFromRowAction() {
+    fun onlyCheckedPartitionPackedIntoZip() {
         val built = PayloadFixtures.build()
         val zip = File(tmp.root, "ota-single.zip")
         PayloadFixtures.writeZip(zip, built.bytes)
@@ -111,18 +132,20 @@ class ExtractFlowTest {
         waitFor { ex.state.phase == ExPhase.READY || ex.state.phase == ExPhase.FAILED }
         assertEquals(ExPhase.READY, ex.state.phase)
 
-        // 行内「提取」只提取单个分区，不改动勾选
-        val before = ex.state.selected
-        ex.startSingle("vendor")
+        // 只勾选 vendor
+        ex.toggle("vendor")
+        assertEquals(setOf("vendor"), ex.state.selected)
+        ex.start()
         waitFor(30_000) { ex.state.phase == ExPhase.DONE || ex.state.phase == ExPhase.FAILED }
         val st = ex.state
         assertEquals("提取失败：${st.error}", ExPhase.DONE, st.phase)
-        assertEquals(before, st.selected)
         assertEquals(listOf("vendor"), st.results.map { it.name })
         assertEquals(true, st.results[0].verified)
-        assertTrue(File(st.outDir, "vendor.img").isFile)
-        assertFalse(File(st.outDir, "boot.img").exists())
-        assertArrayEquals(built.partitions["vendor"], File(st.outDir, "vendor.img").readBytes())
+        val outZip = File(st.zipPath)
+        assertEquals("11.0.0.127_vendor.zip", outZip.name)
+        val entries = zipEntries(outZip)
+        assertEquals(setOf("vendor.img"), entries.keys)
+        assertArrayEquals(built.partitions["vendor"], entries["vendor.img"])
     }
 
     @Test
@@ -194,32 +217,41 @@ class ExtractFlowTest {
             assertEquals("update_full_base.zip", ready.fileName)
             assertEquals(data.size.toLong(), ready.fileSize)
             assertEquals(listOf("boot", "vendor", "system"), ready.partitions.map { it.name })
-            assertEquals(setOf("boot"), ready.selected)
+            assertTrue(ready.selected.isEmpty())
             assertEquals("16", ready.androidVersion)
             // 解析阶段只发了少量 Range 请求（读 ZIP 目录 / 清单），远小于文件大小
             val parseHits = hits.get()
             assertTrue("解析应只做少量范围读取，实际 $parseHits 次", parseHits in 1..14)
 
-            // 默认只勾选 boot：只下载并提取 boot，不去下载 vendor / system
+            // 只勾选 boot：只下载并提取 boot，不去下载 vendor / system
+            ex.toggle("boot")
             ex.start()
             waitFor(30_000) { ex.state.phase == ExPhase.DONE || ex.state.phase == ExPhase.FAILED }
             val done = ex.state
             assertEquals("远程提取失败：${done.error}", ExPhase.DONE, done.phase)
             assertEquals(listOf("boot"), done.results.map { it.name })
             assertEquals(true, done.results[0].verified)
-            assertArrayEquals(built.image, File(done.results[0].path).readBytes())
+            val zip1 = File(done.zipPath)
+            assertEquals("11.0.0.127_boot.zip", zip1.name)
+            val e1 = zipEntries(zip1)
+            assertEquals(setOf("boot.img"), e1.keys)
+            assertArrayEquals(built.image, e1["boot.img"])
             assertFalse(File(done.outDir, "vendor.img").exists())
             assertTrue(hits.get() > parseHits)
 
-            // 再单独提取 vendor
+            // 再选 vendor（取消 boot）：只下载 vendor，生成只含 vendor 的 ZIP
             ex.backToReady()
-            ex.startSingle("vendor")
+            ex.toggle("boot")
+            ex.toggle("vendor")
+            assertEquals(setOf("vendor"), ex.state.selected)
+            ex.start()
             waitFor(30_000) { ex.state.phase == ExPhase.DONE || ex.state.phase == ExPhase.FAILED }
             val done2 = ex.state
             assertEquals("远程提取失败：${done2.error}", ExPhase.DONE, done2.phase)
-            val vendor = done2.results.first { it.name == "vendor" }
-            assertEquals(true, vendor.verified)
-            assertArrayEquals(built.partitions["vendor"], File(vendor.path).readBytes())
+            assertEquals(listOf("vendor"), done2.results.map { it.name })
+            val e2 = zipEntries(File(done2.zipPath))
+            assertEquals(setOf("vendor.img"), e2.keys)
+            assertArrayEquals(built.partitions["vendor"], e2["vendor.img"])
         } finally {
             server.stop(0)
             scope.cancel()

@@ -12,7 +12,7 @@ SDK 路径用环境变量 `ANDROID_HOME` 指定，或写进 `local.properties`�
 
 ```bash
 ./gradlew :app:assembleRelease      # 打包 release APK → app/build/outputs/apk/release/app-release.apk
-./gradlew :app:testDebugUnitTest    # 跑 80 项单元测试（数据层 + Robolectric + 截图）
+./gradlew :app:testDebugUnitTest    # 跑 79 项单元测试（数据层 + Robolectric + 截图）
 ./gradlew :app:assembleDebug        # 调试包
 ```
 
@@ -65,9 +65,9 @@ keytool -genkeypair -v -keystore keystore/my-release.jks -storetype PKCS12 \
 
 ### 版本号
 
-- `versionCode` / `versionName` 写在根目录 `gradle.properties`：`app.versionCode=17`、`app.versionName=2.7.0`
+- `versionCode` / `versionName` 写在根目录 `gradle.properties`：`app.versionCode=18`、`app.versionName=2.8.0`
 - 升级时改这两行，或临时用命令行覆盖：
-  `./gradlew :app:assembleRelease -Papp.versionCode=18 -Papp.versionName=2.7.1`
+  `./gradlew :app:assembleRelease -Papp.versionCode=19 -Papp.versionName=2.8.1`
 
 ### 换签名时的注意点
 
@@ -85,7 +85,7 @@ keytool -genkeypair -v -keystore keystore/my-release.jks -storetype PKCS12 \
 底部只有一条**悬浮底栏**（贴在导航栏上方的胶囊 Dock，不再有贴底的整条导航栏）：
 首页时它是原来的悬浮工具条——回到顶部 / 筛选 / 切换视图 / 下载入口 / 更多操作，最右是「找包」主按钮
 （下载中下载图标变主色并在右上角显示百分比）；切到下载页后同一位置变成「列表 / 下载」两枚页签。
-下载页顶部是标题栏，右上角齿轮打开「下载设置」面板（并发线程数 1–256 滑杆 + 预设、保存位置 / 自定义下载目录都在里面）；
+下载页顶部是标题栏，右上角齿轮打开「下载设置」面板（并发线程数 1–256 滑杆 + 预设、固定的保存位置说明都在里面，不再提供自定义下载路径）；
 标题栏下方是两枚并排入口：「本地包解析」（SAF 选 OTA ZIP 或裸 payload.bin，按 URI 随机读取、不复制文件、不需存储权限）
 和「直链解析」（粘贴 OTA 直链，远程读清单后按需提取分区）。再往下是「下载任务」卡片（百分比 / 速度 / 剩余时间 /
 暂停（双竖线图标）/ 继续（三角播放图标）/ 取消 / 重试）与「已下载文件」列表（单行紧凑卡片，解析 + 删除）。
@@ -98,11 +98,11 @@ keytool -genkeypair -v -keystore keystore/my-release.jks -storetype PKCS12 \
 任意入口点「下载」（详情页「下载全量包」、卡片下载图标、找包结果）都会先弹确认框：
 
 - **解析**：不下载整包。用 HTTP Range 直接读取 OTA 直链里的 ZIP 目录、payload 清单与 metadata，
-  打开解析页后勾选分区（如 boot / init_boot / system），只下载并提取所选分区。
+  打开解析页后勾选分区（如 boot / init_boot / system），只下载所选分区并统一打包成一个 ZIP。
   实现见 `Store.parseLink()` → `ExController.openUrl()` → `payload/HttpSource.kt`；
   服务器不支持 Range 时会明确报错并提示先下载整包。
 - **仅下载**：只把完整 OTA ZIP 下载到本地，稍后可在下载页手动点「解析」。
-- 下载页顶部的「输入链接解析」可粘贴任意 OTA 直链（OTA ZIP 或裸 payload.bin）走同样的远程解析流程。
+- 下载页的「直链解析」可粘贴任意 OTA 直链（OTA ZIP 或裸 payload.bin）走同样的远程解析流程。
 
 ## 内置下载
 
@@ -112,40 +112,48 @@ keytool -genkeypair -v -keystore keystore/my-release.jks -storetype PKCS12 \
   不支持时自动退回单连接整包下载。Honor CDN 实测返回 `206` + `accept-ranges: bytes`。
 - **多连接分块**：分块大小 `max(1 MiB, min(4 MiB, total / 32))`，并发连接数 = 下载线程数设置
   （默认 8，1–256 可调，见下）且不超过块数；共享原子计数器领块（工作窃取，慢连接不会拖死整体）。
-- **线程数可调**：下载页「下载线程数」卡片提供 1–256 滑杆与 8/16/32/64/128/256 预设，保存在
+- **线程数可调**：下载页右上角齿轮 →「下载设置」面板里的「下载线程数」提供 1–256 滑杆与 8/16/32/64/128/256 预设，保存在
   SharedPreferences（键 `dl.conns`）；运行中调整立即生效——调高时补开新连接，调低时多余连接在完成
   当前分块后退出，已完成分块不会重下。
 - **稳健性**：连接逐个错峰建立；单块失败按 500ms×2^n 指数退避重试 5 次并回滚已计字节；
   后台存 `.part` 预分配数据文件 + `.part.json` 进度日志（已完成块列表）。
 - **可控**：面板显示百分比、已下载/总大小、实时速度、连接数和 ETA；支持暂停、继续（断点续传并标记「已续传」）、
   取消（删临时文件）、失败重试；App 被杀后下次启动 `DlController.restore()` 会恢复未完成的下载。
-- **保存位置**：默认写到公共目录 `/storage/emulated/0/Download/`（只识别本应用命名的 `版本_数字.zip`，
-  不会动目录里的其它压缩包）。下载页「保存位置」卡片点开可修改：直接输入绝对路径，或用「文件管理器选择」
-  呼出系统目录选择器（SAF 树 URI 会映射为主存储 / SD 卡的真实路径），也能一键「恢复默认」。
-  路径会先校验可写再保存（SharedPreferences 键 `dl.dir`）；Android 11+ 没有「所有文件访问」权限时公共目录
-  不可写，会回退到应用私有目录 `Android/data/github.lovelisy.honorotafinder/files/Download/ota/` 并在卡片上标
-  「待授权」，弹窗内可点「去授权」，授权返回后自动切回公共目录。修改只影响之后新建的下载任务。
+- **保存位置（统一、不可改）**：固定保存到公共目录 `Download/HonorOtaFinder/<系统版本>/`，按包的系统版本
+  自动创建版本文件夹，例如 `Download/HonorOtaFinder/11.0.0.127/11.0.0.127_983710.zip`。
+  已下载列表会扫描 `Download/HonorOtaFinder/` 下的版本子文件夹（也兼容旧版直接放在该根目录里的包），
+  只识别本应用命名的 `版本_数字.zip`，不会动目录里的其它压缩包。
+  Android 11+ 没有「所有文件访问」权限时公共目录不可写，自动回退到应用私有目录
+  `Android/data/github.lovelisy.honorotafinder/files/HonorOtaFinder/<版本>/`，下载设置面板里会标「待授权」
+  并提供「去授权」，授权返回后自动切回公共 Download。自定义下载路径 / 文件管理器选目录已在 2.8.0 移除。
 
 ## 内置解析与提取
 
-在「下载」页点「解析分区（提取镜像）」、已下载文件行的「解析」、或顶部「选择本地包解析」，
+在「下载」页点「解析分区」、已下载文件行的「解析」、或顶部「本地包解析」/「直链解析」，
 进入解析页（`ui/TransferUi.kt` 的 `ParseScreen` + `data/Extractor.kt` + `payload/` 目录，
 解析/提取核心移植自 [PayloadDumper-Flux](https://github.com/kexi1412/PayloadDumper-Flux)，Apache-2.0）：
 
 - 直接按 ZIP 结构定位 STORED 的 `payload.bin`（支持 ZIP64 与带注释的包），解析 CrAU 头与
   `DeltaArchiveManifest`（手写 protobuf wire 解码，不依赖 protoc）；本地文件走 SAF `UriSource` 随机读取，
   远程直链走 `HttpSource`（每次带 `Range: bytes=start-end` 的 206 随机读取，校验 Content-Range 起点，瞬时失败退避重试 3 次），
-  因此解析阶段只发少量请求读取目录与清单，提取单个分区时也只下载该分区对应的数据块。
+  因此解析阶段只发少量请求读取目录与清单，下载所选分区时也只读取这些分区对应的数据块。
 - **固件信息卡**：从包内 `META-INF/com/android/metadata.pb` / `metadata` 与清单补丁级别读取目标系统版本、
   安全补丁、构建指纹（`FirmwareMetadata`，缺失显示未知，不读取本机系统）。
 - 支持 `REPLACE` / `REPLACE_BZ` / `REPLACE_XZ`，以及未知类型按魔数嗅探 zstd / xz / bz2 解压；
   `ZERO` / `DISCARD` 写零。差分类操作（SOURCE_COPY / BSDIFF / PUFFDIFF 等）需要源镜像，会在列表里标为「不可提取」。
-- 分区列表带搜索框，显示大小、操作数量与类型摘要；默认勾选 `boot / init_boot / vendor_boot / dtbo`，
-  可全选/清空/只选 boot；每个分区行右侧有「提取」按钮可单独提取，底部按钮批量提取勾选的分区。
-- 提取中行内显示进度条与百分比，完成后显示「校验通过」及输出路径；多工作线程并发提取 +
-  断点续提（`.resume` 日志绑定 manifest 身份与每条操作的 CRC32），每条操作数据块与最终镜像都做 SHA-256 校验。
-- 输出目录：默认应用私有目录 `Android/data/github.lovelisy.honorotafinder/files/HonorOtaFinder/<版本>/`；
-  在解析页点「存到 Download」（授予「所有文件访问」权限）后改存公共目录 `Download/HonorOtaFinder/<版本>/`。
+- 分区列表带搜索框，显示大小、操作数量与类型摘要；**默认不勾选任何分区**（2.8.0 起），
+  可用「全选 / 清空」或逐行点击勾选；行内不再有单独的「提取」按钮，底部只有一个
+  「打包下载 N 个分区（大小）」主按钮，未勾选时禁用并提示先勾选。
+- **统一打成一个 ZIP**：勾选的多个分区会全部合并打包为单个 ZIP（ZIP64 自动启用，Deflate 最快档），
+  文件名为 `<版本>_<分区名用 - 连接>.zip`（名字过长时退化为 `<版本>_<N>_partitions.zip`），
+  不再在目录里散落多个 `.img`；临时镜像在打包完成后立即清理。
+- 下载中行内显示进度条与百分比，底部显示阶段（分区名或「打包 ZIP」）与总进度；完成后每行标「校验通过」，
+  底部显示 ZIP 路径与「复制路径 / 完成」。多工作线程并发提取 + 断点续提（`.resume` 日志绑定 manifest 身份与
+  每条操作的 CRC32），每条操作数据块与最终镜像都做 SHA-256 校验。
+- **输出目录（统一、不可改）**：与下载包同一个版本文件夹 `Download/HonorOtaFinder/<版本>/`，
+  例如 `Download/HonorOtaFinder/11.0.0.127/11.0.0.127_boot-init_boot.zip`；没有「所有文件访问」权限时
+  先落在应用私有目录 `Android/data/github.lovelisy.honorotafinder/files/HonorOtaFinder/<版本>/`，
+  解析页顶部输出目录条可点「存到 Download」授权后改存公共目录。
 
 依赖：`commons-compress`（bz2）、`xz`（1.10）、`aircompressor`（zstd），均已打进 APK。
 
@@ -160,9 +168,10 @@ keytool -genkeypair -v -keystore keystore/my-release.jks -storetype PKCS12 \
 ./gradlew :app:testDebugUnitTest         # 数据层 + Compose 交互（Robolectric）+ 截图
 ```
 
-- `DownloadTest`：本地 HTTP 服务验证多连接下载、暂停/续传、无 Range 回退、线程数持久化、默认/自定义下载目录。
-- `StorageTest`：路径规范化、SAF 树 URI → 真实路径映射、默认公共 Download 目录。
+- `DownloadTest`：本地 HTTP 服务验证多连接下载、暂停/续传、无 Range 回退、线程数持久化、按版本建文件夹与统一根目录。
+- `StorageTest`：固定根目录 `Download/HonorOtaFinder`、按版本创建子目录、版本片段清理、路径展示。
 - `PayloadTest`：合成 payload 验证解析/提取/校验/断点/增量拒绝，另含真实 MagicOS 11 清单（versionID 983710）解析测试。
-- `ExtractFlowTest`：从 zip 解析到提取完成的整条链路，并含本地 Range 服务器模拟的「远程链接解析 → 只提取所选分区」测试。
+- `ExtractFlowTest`：从 zip 解析（不默认勾选）到所选分区打包成单个 ZIP 的整条链路，并含本地 Range 服务器模拟的
+  「远程链接解析 → 只下载所选分区并打包」测试。
 
 截图输出到 `app/build/screenshots/*.png`。

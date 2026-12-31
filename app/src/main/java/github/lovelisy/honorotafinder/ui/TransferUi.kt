@@ -2,8 +2,6 @@ package github.lovelisy.honorotafinder.ui
 
 import android.os.Build
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -137,14 +135,10 @@ fun DownloadScreen(
     val files = if (task?.status == DlStatus.DONE) allFiles.filter { it.file.absolutePath != task.file.absolutePath } else allFiles
     val ex = store.ex.state
     var linkOpen by remember { mutableStateOf(false) }
-    var pathOpen by remember { mutableStateOf(false) }
     var settingsOpen by remember { mutableStateOf(false) }
 
     if (settingsOpen) {
-        DlSettingsSheet(store, onDismiss = { settingsOpen = false }, onEditPath = { pathOpen = true })
-    }
-    if (pathOpen) {
-        PathDialog(store, onDismiss = { pathOpen = false }, onRequestStorage = onRequestStorage)
+        DlSettingsSheet(store, onDismiss = { settingsOpen = false }, onRequestStorage = onRequestStorage)
     }
     if (linkOpen) {
         LinkParseDialog(
@@ -236,7 +230,7 @@ private fun SourceTiles(onPickFile: () -> Unit, onLink: () -> Unit) {
         SourceTile(
             icon = R.drawable.ic_link,
             title = "直链解析",
-            sub = "只读清单再提取",
+            sub = "只读清单按需下载",
             tag = "pickLink",
             emphasized = true,
             onClick = onLink,
@@ -552,7 +546,7 @@ private fun ActiveTaskCard(store: AppStore, t: DlTask, onRequestStorage: () -> U
 
 /** 下载设置面板：线程数与保存位置，从下载页右上角齿轮进入。 */
 @Composable
-private fun DlSettingsSheet(store: AppStore, onDismiss: () -> Unit, onEditPath: () -> Unit) {
+private fun DlSettingsSheet(store: AppStore, onDismiss: () -> Unit, onRequestStorage: () -> Unit) {
     val pal = LocalPalette.current
     BottomSheet(onDismiss = onDismiss, maxHeightFraction = 0.88f) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).testTag("dlSettingsSheet")) {
@@ -566,14 +560,14 @@ private fun DlSettingsSheet(store: AppStore, onDismiss: () -> Unit, onEditPath: 
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text("下载设置", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = pal.onSurface)
-                    Text("线程数与保存位置，改动立即生效", fontSize = 11.5.sp, color = pal.onSurfaceVariant)
+                    Text("并发线程数与保存位置", fontSize = 11.5.sp, color = pal.onSurfaceVariant)
                 }
                 IconAction(R.drawable.ic_close, "关闭下载设置", onDismiss, tint = pal.onSurfaceVariant, size = 34.dp, iconSize = 18.dp)
             }
             Spacer(Modifier.height(12.dp))
             ThreadCard(store)
             Spacer(Modifier.height(10.dp))
-            PathCard(store, onClick = onEditPath)
+            SaveLocationCard(store, onRequestStorage)
             Spacer(Modifier.height(12.dp))
             PButton("完成", onClick = onDismiss, icon = R.drawable.ic_check, modifier = Modifier.fillMaxWidth().testTag("dlSettingsDone"))
             Spacer(Modifier.height(4.dp))
@@ -631,44 +625,36 @@ private fun ThreadCard(store: AppStore) {
     }
 }
 
+/** 固定的保存位置说明：统一存到 Download/HonorOtaFinder/<版本>/，不再支持自定义路径。 */
 @Composable
-private fun PathCard(store: AppStore, onClick: () -> Unit) {
+private fun SaveLocationCard(store: AppStore, onRequestStorage: () -> Unit) {
     val pal = LocalPalette.current
-    val info = store.dl.dirInfo
-    PanelCard(
-        modifier = Modifier.fillMaxWidth().clip(PanelShape).clickable(onClick = onClick).testTag("pathCard"),
-        padding = PaddingValues(14.dp),
-    ) {
+    val pub = store.dl.outPublic
+    PanelCard(Modifier.fillMaxWidth().testTag("saveLocation"), padding = PaddingValues(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(if (info.fallback) pal.errorContainer else pal.primaryContainer),
+                Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(if (pub) pal.primaryContainer else pal.errorContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                AppIcon(R.drawable.ic_folder_open, null, if (info.fallback) pal.error else pal.onPrimaryContainer, size = 18.dp)
+                AppIcon(R.drawable.ic_folder_open, null, if (pub) pal.onPrimaryContainer else pal.error, size = 18.dp)
             }
             Spacer(Modifier.width(9.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("保存位置", fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = pal.onSurface)
                     Spacer(Modifier.width(6.dp))
-                    Tag(
-                        if (info.custom) "自定义" else "默认",
-                        bg = if (info.custom) pal.primaryContainer.copy(alpha = if (pal.dark) 0.55f else 0.8f) else pal.panel2,
-                        fg = if (info.custom) pal.onPrimaryContainer else pal.onSurfaceVariant,
-                    )
-                    if (info.fallback) {
+                    Tag("按版本建文件夹", bg = pal.panel2, fg = pal.onSurfaceVariant)
+                    if (!pub) {
                         Spacer(Modifier.width(4.dp))
                         Tag("待授权", bg = pal.errorContainer, fg = pal.error)
                     }
                 }
                 Text(
-                    if (info.fallback) "公共目录暂不可写，先存到应用私有目录" else "下载的 OTA 包保存到此目录",
+                    if (pub) "OTA 包与分区 ZIP 都存到公共 Download 目录" else "公共目录暂不可写，先存到应用私有目录",
                     fontSize = 10.5.sp,
-                    color = if (info.fallback) pal.error else pal.onSurfaceVariant,
+                    color = if (pub) pal.onSurfaceVariant else pal.error,
                 )
             }
-            Spacer(Modifier.width(8.dp))
-            Tag("修改", bg = pal.panel2, fg = pal.primary)
         }
         Spacer(Modifier.height(9.dp))
         Box(
@@ -679,146 +665,25 @@ private fun PathCard(store: AppStore, onClick: () -> Unit) {
                 .padding(horizontal = 10.dp, vertical = 8.dp),
         ) {
             Text(
-                info.path,
+                if (pub) "Download/HonorOtaFinder/<版本>/" else StoragePaths.display(store.dl.outRoot.absolutePath) + "<版本>/",
                 fontSize = 11.5.sp,
                 fontFamily = FontFamily.Monospace,
-                color = if (info.fallback) pal.onSurfaceVariant else pal.onSurface,
+                color = if (pub) pal.onSurface else pal.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.MiddleEllipsis,
-                modifier = Modifier.testTag("pathValue"),
+                modifier = Modifier.testTag("saveLocationPath"),
             )
         }
-    }
-}
-
-/** 自定义下载路径：直接输入绝对路径，或呼出系统文件管理器选文件夹。 */
-@Composable
-private fun PathDialog(store: AppStore, onDismiss: () -> Unit, onRequestStorage: () -> Unit) {
-    val pal = LocalPalette.current
-    val info = store.dl.dirInfo
-    var path by remember { mutableStateOf(info.wantPath.trimEnd('/').ifEmpty { "/" }) }
-    var error by remember { mutableStateOf<String?>(null) }
-    val defaultPath = remember { StoragePaths.defaultDownloadDir() }
-
-    fun fail(err: String) {
-        path = path.trim()
-        error = err
-    }
-
-    val treePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri != null) {
-            val p = StoragePaths.treeUriToPath(uri)
-            if (p == null) {
-                error = "仅支持本机存储目录（内部存储 / SD 卡）"
-            } else {
-                path = p
-                val err = store.dl.setDir(p)
-                if (err == null) {
-                    onDismiss()
-                    store.snack("下载路径已设为 ${store.dl.dirInfo.path}")
-                } else {
-                    fail(err)
-                }
-            }
-        }
-    }
-
-    fun save() {
-        val t = path.trim()
-        if (t.isEmpty()) {
-            store.dl.resetDir()
-            onDismiss()
-            store.snack("已恢复默认下载路径 ${store.dl.dirInfo.path}")
-            return
-        }
-        val err = store.dl.setDir(t)
-        if (err == null) {
-            onDismiss()
-            store.snack("下载路径已设为 ${store.dl.dirInfo.path}")
-        } else {
-            fail(err)
-        }
-    }
-
-    CenterDialog(onDismiss = onDismiss) {
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Surface(shape = RoundedCornerShape(999.dp), color = pal.secondaryContainer) {
-                    Row(
-                        Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                    ) {
-                        AppIcon(R.drawable.ic_folder_open, null, pal.onSecondaryContainer, size = 14.dp)
-                        Text("保存位置", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = pal.onSecondaryContainer)
-                    }
-                }
-                Spacer(Modifier.weight(1f))
-                IconAction(R.drawable.ic_close, "关闭路径设置", onDismiss, tint = pal.onSurfaceVariant, size = 34.dp, iconSize = 18.dp)
-            }
-            Spacer(Modifier.height(12.dp))
-            Text("自定义下载路径", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = pal.onSurface)
-            Spacer(Modifier.height(4.dp))
+        if (!pub) {
+            Spacer(Modifier.height(8.dp))
             Text(
-                "默认保存到公共 Download 目录（$defaultPath/）。可直接输入绝对路径，或用文件管理器选文件夹；修改只影响之后新建的任务。",
-                fontSize = 12.5.sp, lineHeight = 19.sp, color = pal.onSurfaceVariant,
+                "没有「所有文件访问」权限时公共 Download 不可写，下载与分区 ZIP 会先落在应用私有目录；授权返回后自动切回公共 Download。",
+                fontSize = 11.sp,
+                lineHeight = 16.sp,
+                color = pal.error,
             )
-            Spacer(Modifier.height(12.dp))
-            SearchField(
-                value = path,
-                onValueChange = { path = it; error = null },
-                placeholder = "${defaultPath}/",
-                modifier = Modifier.fillMaxWidth().testTag("pathInput"),
-                onClear = { path = ""; error = null },
-                leadingIcon = R.drawable.ic_folder_open,
-                fontSize = 12.5f,
-                imeAction = ImeAction.Done,
-                onImeAction = { save() },
-            )
-            if (info.fallback) {
-                Spacer(Modifier.height(9.dp))
-                Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(pal.errorContainer.copy(alpha = 0.55f)).padding(horizontal = 10.dp, vertical = 9.dp),
-                ) {
-                    Text(
-                        "没有「所有文件访问」权限时无法写入公共目录，当前暂时保存到应用私有目录：${info.path}",
-                        fontSize = 11.sp, lineHeight = 16.sp, color = pal.error,
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    PButton("去授权", onClick = onRequestStorage, icon = R.drawable.ic_verified, dense = true, modifier = Modifier.testTag("pathGrant"))
-                }
-            }
-            if (error != null) {
-                Spacer(Modifier.height(8.dp))
-                Text(error!!, fontSize = 11.5.sp, lineHeight = 16.sp, color = pal.error, modifier = Modifier.testTag("pathError"))
-            }
-            Spacer(Modifier.height(10.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PButton(
-                    "文件管理器选择",
-                    onClick = { runCatching { treePicker.launch(null) }.onFailure { error = "无法打开文件管理器" } },
-                    icon = R.drawable.ic_folder_open,
-                    kind = BtnKind.TONAL,
-                    dense = true,
-                    modifier = Modifier.weight(1f).testTag("pathPickTree"),
-                )
-                PButton(
-                    "恢复默认",
-                    onClick = {
-                        store.dl.resetDir()
-                        onDismiss()
-                        store.snack("已恢复默认下载路径 ${store.dl.dirInfo.path}")
-                    },
-                    kind = BtnKind.OUTLINED,
-                    dense = true,
-                    modifier = Modifier.weight(1f).testTag("pathReset"),
-                )
-            }
-            Spacer(Modifier.height(10.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PButton("取消", onClick = onDismiss, kind = BtnKind.TONAL, modifier = Modifier.weight(1f))
-                PButton("保存", onClick = { save() }, icon = R.drawable.ic_check, modifier = Modifier.weight(1f).testTag("pathSave"))
-            }
+            Spacer(Modifier.height(6.dp))
+            PButton("去授权", onClick = onRequestStorage, icon = R.drawable.ic_verified, dense = true, modifier = Modifier.testTag("saveLocationGrant"))
         }
     }
 }
@@ -1102,7 +967,7 @@ private fun OutDirBar(st: ExState, onRequestStorage: () -> Unit) {
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                if (st.publicOut) "输出目录 · Download/HonorOtaFinder/${folderTag(st.outDir)}" else "输出目录（应用目录）",
+                if (st.publicOut) "输出目录 · Download/HonorOtaFinder/${folderTag(st.outDir)}" else "输出目录（应用私有目录）",
                 fontSize = 10.5.sp,
                 color = pal.onSurfaceVariant,
             )
@@ -1127,9 +992,8 @@ private fun SelectionHeader(store: AppStore, st: ExState) {
             modifier = Modifier.weight(1f),
         )
         if (st.phase == ExPhase.READY) {
-            PButton("仅 boot", onClick = { store.ex.selectBoot() }, kind = BtnKind.TEXT, dense = true)
-            PButton("全选", onClick = { store.ex.selectAll() }, kind = BtnKind.TEXT, dense = true)
-            PButton("清空", onClick = { store.ex.selectNone() }, kind = BtnKind.TEXT, dense = true)
+            PButton("全选", onClick = { store.ex.selectAll() }, kind = BtnKind.TEXT, dense = true, modifier = Modifier.testTag("partSelectAll"))
+            PButton("清空", onClick = { store.ex.selectNone() }, kind = BtnKind.TEXT, dense = true, modifier = Modifier.testTag("partSelectNone"))
         }
     }
 }
@@ -1212,9 +1076,9 @@ private fun PartRow(store: AppStore, p: ExPart, st: ExState) {
                     Text(
                         when {
                             res.error != null -> "失败：${res.error}"
-                            res.verified == true -> "已提取并校验通过 · ${res.path}"
-                            res.verified == false -> "已提取但校验失败 · ${res.path}"
-                            else -> "已提取 · ${res.path}"
+                            res.verified == true -> "已校验 · 写入 ${res.path.substringAfterLast('/')}"
+                            res.verified == false -> "已写入 ZIP，但校验失败"
+                            else -> "已写入 ${res.path.substringAfterLast('/')}"
                         },
                         fontSize = 10.sp,
                         color = if (ok) pal.onSurfaceVariant else pal.error,
@@ -1226,13 +1090,6 @@ private fun PartRow(store: AppStore, p: ExPart, st: ExState) {
             Spacer(Modifier.width(6.dp))
             when {
                 running -> Text("${(st.partProgress * 100).roundToInt()}%", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.primary)
-                st.phase == ExPhase.READY && p.supported -> PButton(
-                    "提取",
-                    onClick = { store.ex.startSingle(p.name) },
-                    kind = BtnKind.TONAL,
-                    dense = true,
-                    modifier = Modifier.testTag("extract_${p.name}"),
-                )
                 res != null && res.error == null -> Tag(
                     if (res.verified == false) "校验失败" else if (res.verified == true) "校验通过" else "已提取",
                     bg = if (res.verified == false) pal.errorContainer else pal.primaryContainer,
@@ -1267,19 +1124,16 @@ private fun ParseActionBar(store: AppStore, st: ExState, onCopy: (String, String
             when (st.phase) {
                 ExPhase.READY -> {
                     PButton(
-                        "提取 ${st.selectedParts.size} 个分区（${fmtSize(st.selectedBytes)}）",
+                        if (st.selectedParts.isEmpty()) "请先勾选要下载的分区"
+                        else "打包下载 ${st.selectedParts.size} 个分区（${fmtSize(st.selectedBytes)}）",
                         onClick = { store.ex.start() },
                         icon = R.drawable.ic_download,
                         enabled = st.selectedParts.isNotEmpty(),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().testTag("packDownload"),
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        if (!st.publicOut && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
-                            "点分区右侧「提取」可单独提取；勾选后可批量。当前保存到应用目录，授权「所有文件访问」可存到公共 Download/HonorOtaFinder"
-                        else if (!st.publicOut)
-                            "点分区右侧「提取」可单独提取；勾选后可批量。输出在应用目录 Android/data 下"
-                        else "点分区右侧「提取」可单独提取；勾选后可批量。输出目录可复制路径后用文件管理器打开",
+                        "勾选的分区会合并打包成一个 ZIP，保存到 Download/HonorOtaFinder/${folderTag(st.outDir)}/",
                         fontSize = 10.sp,
                         lineHeight = 14.sp,
                         color = pal.onSurfaceVariant,
@@ -1287,7 +1141,7 @@ private fun ParseActionBar(store: AppStore, st: ExState, onCopy: (String, String
                 }
                 ExPhase.RUNNING -> {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("正在提取：${st.current ?: "…"}", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = pal.onSurface, modifier = Modifier.weight(1f))
+                        Text("正在下载：${st.current ?: "…"}", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = pal.onSurface, modifier = Modifier.weight(1f))
                         Text("${(st.overall * 100).roundToInt()}%", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = pal.primary)
                     }
                     Spacer(Modifier.height(6.dp))
@@ -1302,27 +1156,29 @@ private fun ParseActionBar(store: AppStore, st: ExState, onCopy: (String, String
                     PButton("取消提取", onClick = { store.ex.cancel() }, kind = BtnKind.OUTLINED, modifier = Modifier.fillMaxWidth())
                 }
                 ExPhase.DONE -> {
+                    val zip = st.zipPath.ifEmpty { st.results.firstOrNull()?.path.orEmpty() }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(
-                                "提取完成 · ${st.results.count { it.error == null }} 个分区",
+                                "下载完成 · ${st.results.count { it.error == null }} 个分区已打包为 1 个 ZIP",
                                 fontSize = 12.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = pal.primary,
                             )
                             Text(
-                                "校验通过 ${st.results.count { it.verified == true }} 个 · ${folderTag(st.outDir)}",
+                                "$zip",
                                 fontSize = 10.5.sp,
+                                fontFamily = FontFamily.Monospace,
                                 color = pal.onSurfaceVariant,
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                                overflow = TextOverflow.MiddleEllipsis,
                             )
                         }
                         PButton("再选分区", onClick = { store.ex.backToReady() }, kind = BtnKind.TEXT, dense = true)
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PButton("复制目录", onClick = { onCopy(st.outDir, "输出目录") }, icon = R.drawable.ic_content_copy, kind = BtnKind.OUTLINED, modifier = Modifier.weight(1f))
+                        PButton("复制路径", onClick = { onCopy(zip, "ZIP 路径") }, icon = R.drawable.ic_content_copy, kind = BtnKind.OUTLINED, modifier = Modifier.weight(1f))
                         PButton("完成", onClick = { store.ex.closeSheet() }, modifier = Modifier.weight(1f))
                     }
                 }
@@ -1339,7 +1195,7 @@ private fun ParseActionBar(store: AppStore, st: ExState, onCopy: (String, String
                         Spacer(Modifier.height(8.dp))
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PButton("复制目录", onClick = { onCopy(st.outDir, "输出目录") }, icon = R.drawable.ic_content_copy, kind = BtnKind.OUTLINED, modifier = Modifier.weight(1f))
+                        PButton("复制目录", onClick = { onCopy(if (st.publicOut) "Download/HonorOtaFinder/${folderTag(st.outDir)}/" else st.outDir, "输出目录") }, icon = R.drawable.ic_content_copy, kind = BtnKind.OUTLINED, modifier = Modifier.weight(1f))
                         PButton("返回选择", onClick = { store.ex.backToReady() }, modifier = Modifier.weight(1f))
                     }
                 }
