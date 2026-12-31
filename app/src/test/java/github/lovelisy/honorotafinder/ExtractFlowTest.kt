@@ -54,6 +54,28 @@ class ExtractFlowTest {
         }
 
     @Test
+    fun extractedZipNotifiesDownloadRecords() {
+        val built = PayloadFixtures.build()
+        val zip = File(tmp.root, "ota.zip")
+        PayloadFixtures.writeZip(zip, built.bytes, comment = "demo")
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val got = AtomicReference<File?>(null)
+        val ex = ExController(app, scope, snack = {}, onExtracted = { got.set(it) })
+        ex.open(zip, "11.0.0.127")
+        waitFor { ex.state.phase == ExPhase.READY || ex.state.phase == ExPhase.FAILED }
+        ex.toggle("boot")
+        ex.start()
+        waitFor(30_000) { ex.state.phase == ExPhase.DONE || ex.state.phase == ExPhase.FAILED }
+        assertEquals(ExPhase.DONE, ex.state.phase)
+        // 提取完成即回调打包出的 ZIP，供下载页刷新已下载记录
+        val notified = got.get()
+        assertTrue("应回调提取出的 ZIP", notified != null && notified.isFile)
+        assertEquals(File(ex.state.zipPath).absolutePath, notified!!.absolutePath)
+        assertEquals("11.0.0.127_boot.zip", notified.name)
+        notified.delete()
+    }
+
+    @Test
     fun prepareThenExtractAndVerify() {
         val built = PayloadFixtures.build()
         val zip = File(tmp.root, "ota.zip")

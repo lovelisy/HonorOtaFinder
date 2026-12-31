@@ -2,6 +2,8 @@ package github.lovelisy.honorotafinder.ui
 
 import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -93,11 +95,13 @@ private fun fmtEta(done: Long, total: Long, speed: Long): String {
 private fun ProgressBar(progress: Float, modifier: Modifier = Modifier, height: Dp = 8.dp) {
     val pal = LocalPalette.current
     val shape = RoundedCornerShape(height / 2)
+    val target = progress.coerceIn(0f, 1f)
+    val shown by animateFloatAsState(target, tween(240), label = "progress")
     Box(modifier.fillMaxWidth().height(height).clip(shape).background(pal.primaryContainer.copy(alpha = if (pal.dark) 0.55f else 0.75f))) {
-        if (progress > 0f) {
+        if (shown > 0.001f) {
             Box(
                 Modifier
-                    .fillMaxWidth(progress.coerceIn(0f, 1f))
+                    .fillMaxWidth(shown)
                     .fillMaxHeight()
                     .clip(shape)
                     .background(pal.primary),
@@ -176,6 +180,7 @@ fun DownloadScreen(
                 items(files, key = { it.file.absolutePath }) { f ->
                     DownloadedRow(
                         f = f,
+                        modifier = Modifier.animateItem(),
                         onParse = { store.ex.open(f.file, f.version) },
                         onDelete = { store.dl.deleteFile(f) },
                     )
@@ -728,10 +733,10 @@ private fun ThreadSlider(value: Int, onChange: (Int) -> Unit, modifier: Modifier
 }
 
 @Composable
-private fun DownloadedRow(f: DlFile, onParse: () -> Unit, onDelete: () -> Unit) {
+private fun DownloadedRow(f: DlFile, modifier: Modifier = Modifier, onParse: () -> Unit, onDelete: () -> Unit) {
     val pal = LocalPalette.current
     PanelCard(
-        modifier = Modifier.fillMaxWidth().testTag("fileRow_${f.name}"),
+        modifier = modifier.fillMaxWidth().testTag("fileRow_${f.name}"),
         padding = PaddingValues(start = 11.dp, end = 6.dp, top = 9.dp, bottom = 9.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -748,7 +753,18 @@ private fun DownloadedRow(f: DlFile, onParse: () -> Unit, onDelete: () -> Unit) 
                 Text("${fmtSize(f.size)} · ${formatTime(f.mtime)}", fontSize = 10.5.sp, color = pal.onSurfaceVariant, maxLines = 1)
             }
             Spacer(Modifier.width(4.dp))
-            PButton("解析", onClick = onParse, icon = R.drawable.ic_layers, dense = true)
+            // 分区提取包不能再当整包 payload 解析，改为展示「分区包」标签
+            if (f.partition) {
+                Tag(
+                    "分区包",
+                    bg = pal.secondaryContainer,
+                    fg = pal.onSecondaryContainer,
+                    icon = R.drawable.ic_layers,
+                    modifier = Modifier.padding(end = 4.dp),
+                )
+            } else {
+                PButton("解析", onClick = onParse, icon = R.drawable.ic_layers, dense = true)
+            }
             IconAction(R.drawable.ic_delete, "删除 ${f.name}", onDelete, tint = pal.onSurfaceVariant, size = 34.dp, iconSize = 18.dp)
         }
     }

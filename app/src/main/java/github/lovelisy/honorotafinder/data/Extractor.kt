@@ -91,6 +91,8 @@ class ExController(
     private val app: Application,
     private val scope: CoroutineScope,
     private val onShow: () -> Unit = {},
+    /** 分区打包成 ZIP 完成后回调（用于把它加入下载页的已下载记录）。 */
+    private val onExtracted: (File) -> Unit = {},
     private val snack: (String) -> Unit,
 ) {
     var state by mutableStateOf(ExState()); private set
@@ -375,6 +377,7 @@ class ExController(
                     phase = ExPhase.DONE, current = null, overall = 1f, partProgress = 1f,
                     bytesDone = total, results = results, zipPath = zipFile.absolutePath,
                 )
+                runCatching { onExtracted(zipFile) }
             } catch (e: CancellationException) {
                 withContext(NonCancellable + Dispatchers.IO) {
                     deleteRecursively(tmpDir)

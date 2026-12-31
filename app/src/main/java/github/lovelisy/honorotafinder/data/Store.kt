@@ -42,7 +42,12 @@ class AppStore(private val app: Application) {
     var tab by mutableStateOf(MainTab.HOME)
 
     /** payload 解析与分区提取。 */
-    val ex: ExController = ExController(app, scope, onShow = { tab = MainTab.DOWNLOAD }, snack = { msg -> snack(msg) })
+    val ex: ExController = ExController(
+        app, scope,
+        onShow = { tab = MainTab.DOWNLOAD },
+        snack = { msg -> snack(msg) },
+        onExtracted = { dl.refreshFiles() },
+    )
 
     /** 应用内下载（多连接 / 断点续传）；下载完成且勾选「下载并解析」时自动打开解析页。 */
     val dl: DlController = DlController(

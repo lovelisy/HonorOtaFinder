@@ -15,6 +15,7 @@ import kotlinx.coroutines.cancel
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import java.util.concurrent.atomic.AtomicReference
 import org.junit.Before
@@ -237,6 +238,29 @@ class DownloadTest {
         assertEquals(setOf(f.name, legacy.name), dl.files.map { it.name }.toSet())
         assertEquals("11.0.0.127", dl.versionOf(f.name))
         stray.delete(); f.delete(); legacy.delete(); f.parentFile.delete()
+        dl.refreshFiles()
+        assertTrue(dl.files.isEmpty())
+    }
+
+    @Test
+    fun listsExtractedPartitionZipInVersionFolder() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val dl = DlController(app, scope, snack = {})
+        val dir = File(StoragePaths.publicRoot(), "11.0.0.127").apply { mkdirs() }
+        // 分区提取打包出的 <版本>_<分区名>.zip 也算已下载记录，并带上分区包标记
+        val partZip = File(dir, "11.0.0.127_xbl-boot.zip").apply { writeText("px") }
+        val full = File(dir, "11.0.0.127_983710.zip").apply { writeText("fx") }
+        val stray = File(dir, "other_thing.zip").apply { writeText("x") }
+        dl.refreshFiles()
+        assertEquals(setOf(partZip.name, full.name), dl.files.map { it.name }.toSet())
+        val p = dl.files.first { it.name == partZip.name }
+        assertTrue(p.partition)
+        assertEquals("11.0.0.127", p.version)
+        assertFalse(dl.files.first { it.name == full.name }.partition)
+        // 删除记录同时删掉磁盘文件
+        assertTrue(dl.deleteFile(p))
+        assertFalse(partZip.exists())
+        partZip.delete(); full.delete(); stray.delete(); dir.delete()
         dl.refreshFiles()
         assertTrue(dl.files.isEmpty())
     }

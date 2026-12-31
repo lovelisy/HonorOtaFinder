@@ -7,11 +7,18 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -35,6 +42,8 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
@@ -192,7 +201,18 @@ fun App(
     val chromeFree = !filterOpen && !sortOpen && !verOpen && !moreOpen && !accentOpen && !findOpen && !store.annOpen
 
     Box(Modifier.fillMaxSize().background(palette.surface)) {
-        if (store.tab == MainTab.DOWNLOAD) {
+        // 首页 <-> 下载页横向淡入淡出转场（方向随目标页签翻转）
+        AnimatedContent(
+            targetState = store.tab,
+            modifier = Modifier.fillMaxSize(),
+            transitionSpec = {
+                val dir = if (targetState == MainTab.DOWNLOAD) 1 else -1
+                (slideInHorizontally(tween(280)) { w -> dir * w / 5 } + fadeIn(tween(220))) togetherWith
+                    (slideOutHorizontally(tween(240)) { w -> -dir * w / 6 } + fadeOut(tween(150)))
+            },
+            label = "tabSwitch",
+        ) { tab ->
+        if (tab == MainTab.DOWNLOAD) {
             DownloadScreen(
                 store = store,
                 onCopy = { t, l -> copyText(t, l) },
@@ -265,6 +285,7 @@ fun App(
                 }
             }
         }
+        }
 
         // 顶部进度条
         if (store.loading || !store.ready) {
@@ -273,13 +294,17 @@ fun App(
         }
 
         // 悬浮底栏：唯一一条底栏（原来的悬浮工具条 + 下载合并在一起，不再有贴底导航栏）
-        if (chromeFree && !parseFull) {
+        AnimatedVisibility(
+            visible = chromeFree && !parseFull,
+            enter = fadeIn(tween(200)) + slideInVertically(tween(260)) { it / 3 },
+            exit = fadeOut(tween(150)) + slideOutVertically(tween(200)) { it / 3 },
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(start = 12.dp, end = 12.dp, bottom = 14.dp),
+        ) {
             Dock(
                 store = store,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
                 onFilter = { filterOpen = true },
                 onSort = { sortOpen = true },
                 onMore = { moreOpen = true },
@@ -348,9 +373,9 @@ private fun MainList(
     }
 
     val horizontal = if (wide) 20.dp else 12.dp
-    // 悬浮底栏高度约 48dp + 12dp 间距，底部再叠系统导航栏留白，保证最后一项不被遮挡
+    // 悬浮底栏高度约 56dp + 14dp 间距，底部再叠系统导航栏留白，保证最后一项不被遮挡
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val bottomPad = if (wide) 88.dp else 78.dp + navBottom
+    val bottomPad = if (wide) 96.dp else 86.dp + navBottom
 
     LazyColumn(
         state = listState,
@@ -1268,18 +1293,18 @@ private fun Dock(
         ViewMode.GRID -> R.drawable.ic_grid_view
     }
     Surface(
-        modifier = modifier,
+        modifier = modifier.animateContentSize(tween(240)),
         shape = RoundedCornerShape(999.dp),
         color = pal.panel.copy(alpha = 0.97f),
         border = androidx.compose.foundation.BorderStroke(1.dp, pal.hair),
-        shadowElevation = 10.dp,
+        shadowElevation = 12.dp,
     ) {
         if (store.tab == MainTab.DOWNLOAD) {
             // 下载页：列表 / 下载 两枚页签
             Row(
-                Modifier.padding(5.dp),
+                Modifier.padding(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 DockTab(
                     icon = R.drawable.ic_list,
@@ -1300,41 +1325,41 @@ private fun Dock(
         } else {
             // 首页：原来的悬浮工具条（回顶 / 筛选 / 视图 / 下载 / 更多）＋ 找包
             Row(
-                Modifier.padding(4.dp),
+                Modifier.padding(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconAction(R.drawable.ic_arrow_upward, "回到顶部", onTop, tint = pal.onSurfaceVariant, size = 34.dp, iconSize = 18.dp)
+                IconAction(R.drawable.ic_arrow_upward, "回到顶部", onTop, tint = pal.onSurfaceVariant, size = 44.dp, iconSize = 22.dp)
                 IconAction(
                     R.drawable.ic_tune, "筛选", onFilter,
                     tint = if (store.filterBadge() > 0) pal.primary else pal.onSurfaceVariant,
-                    size = 34.dp, iconSize = 18.dp, badge = store.filterBadge(),
+                    size = 44.dp, iconSize = 22.dp, badge = store.filterBadge(),
                 )
-                IconAction(viewIcon, "切换视图", { store.cycleView() }, tint = pal.onSurfaceVariant, size = 34.dp, iconSize = 18.dp)
+                IconAction(viewIcon, "切换视图", { store.cycleView() }, tint = pal.onSurfaceVariant, size = 44.dp, iconSize = 22.dp)
                 Box(
                     Modifier
-                        .size(34.dp)
+                        .size(44.dp)
                         .clip(CircleShape)
                         .clickable { store.tab = MainTab.DOWNLOAD }
                         .testTag("tabDownload"),
                     contentAlignment = Alignment.Center,
                 ) {
-                    AppIcon(R.drawable.ic_download, "下载", if (showProgress) pal.primary else pal.onSurfaceVariant, size = 18.dp)
+                    AppIcon(R.drawable.ic_download, "下载", if (showProgress) pal.primary else pal.onSurfaceVariant, size = 22.dp)
                     if (showProgress) {
                         Box(
                             Modifier
                                 .align(Alignment.TopEnd)
-                                .padding(top = 2.dp, end = 1.dp)
+                                .padding(top = 1.dp, end = 0.dp)
                                 .clip(RoundedCornerShape(999.dp))
                                 .background(pal.primary)
-                                .padding(horizontal = 3.dp, vertical = 0.5.dp),
+                                .padding(horizontal = 4.dp, vertical = 1.dp),
                         ) {
-                            Text("$pct%", color = pal.onPrimary, fontSize = 7.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                            Text("$pct%", color = pal.onPrimary, fontSize = 8.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                         }
                     }
                 }
-                IconAction(R.drawable.ic_more_horiz, "更多操作", onMore, tint = pal.onSurfaceVariant, size = 34.dp, iconSize = 18.dp)
-                Box(Modifier.padding(horizontal = 3.dp).width(1.dp).height(20.dp).background(pal.hairStrong))
-                Spacer(Modifier.width(3.dp))
+                IconAction(R.drawable.ic_more_horiz, "更多操作", onMore, tint = pal.onSurfaceVariant, size = 44.dp, iconSize = 22.dp)
+                Box(Modifier.padding(horizontal = 3.dp).width(1.dp).height(26.dp).background(pal.hairStrong))
+                Spacer(Modifier.width(4.dp))
                 Surface(
                     onClick = onFind,
                     shape = RoundedCornerShape(999.dp),
@@ -1342,12 +1367,12 @@ private fun Dock(
                     contentColor = pal.onPrimary,
                 ) {
                     Row(
-                        Modifier.padding(start = 10.dp, end = 11.dp, top = 7.dp, bottom = 7.dp),
+                        Modifier.padding(horizontal = 15.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        AppIcon(R.drawable.ic_auto_awesome, null, pal.onPrimary, size = 15.dp)
-                        Spacer(Modifier.width(4.dp))
-                        Text("找包", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.onPrimary)
+                        AppIcon(R.drawable.ic_auto_awesome, null, pal.onPrimary, size = 17.dp)
+                        Spacer(Modifier.width(5.dp))
+                        Text("找包", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = pal.onPrimary)
                     }
                 }
             }
@@ -1365,32 +1390,42 @@ private fun DockTab(
     showDot: Boolean = false,
 ) {
     val pal = LocalPalette.current
+    val bg by animateColorAsState(
+        targetValue = if (selected) pal.secondaryContainer else Color.Transparent,
+        animationSpec = tween(220),
+        label = "tabBg",
+    )
+    val fg by animateColorAsState(
+        targetValue = if (selected) pal.onSecondaryContainer else pal.onSurfaceVariant,
+        animationSpec = tween(220),
+        label = "tabFg",
+    )
     Row(
         modifier
             .clip(RoundedCornerShape(999.dp))
-            .background(if (selected) pal.secondaryContainer else Color.Transparent)
+            .background(bg)
             .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 10.dp),
+            .padding(horizontal = 24.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(contentAlignment = Alignment.Center) {
-            AppIcon(icon, null, if (selected) pal.onSecondaryContainer else pal.onSurfaceVariant, size = 18.dp)
+            AppIcon(icon, null, fg, size = 22.dp)
             if (showDot) {
                 Box(
                     Modifier
                         .align(Alignment.TopEnd)
-                        .size(6.dp)
+                        .size(7.dp)
                         .clip(CircleShape)
                         .background(pal.primary),
                 )
             }
         }
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(7.dp))
         Text(
             label,
-            fontSize = 12.5.sp,
+            fontSize = 14.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            color = if (selected) pal.onSecondaryContainer else pal.onSurfaceVariant,
+            color = fg,
             maxLines = 1,
         )
     }

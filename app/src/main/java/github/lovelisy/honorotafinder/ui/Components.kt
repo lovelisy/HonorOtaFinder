@@ -1,11 +1,19 @@
 package github.lovelisy.honorotafinder.ui
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -36,10 +44,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
@@ -93,12 +104,28 @@ fun IconAction(
     enabled: Boolean = true,
     badge: Int = 0,
 ) {
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.86f else 1f,
+        animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium),
+        label = "iconPress",
+    )
     Box(
         modifier = modifier
             .size(size)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .clip(CircleShape)
             .background(bg)
-            .clickable(enabled = enabled, onClick = onClick),
+            .clickable(
+                interactionSource = src,
+                indication = LocalIndication.current,
+                enabled = enabled,
+                onClick = onClick,
+            ),
         contentAlignment = Alignment.Center,
     ) {
         AppIcon(res, desc, if (enabled) tint else tint.copy(alpha = 0.38f), size = iconSize)
@@ -188,6 +215,13 @@ fun PButton(
         BtnKind.OUTLINED -> { bg = pal.panel; fg = pal.onSurface; border = pal.hairStrong }
         BtnKind.TEXT -> { bg = Color.Transparent; fg = pal.primary; border = null }
     }
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.94f else 1f,
+        animationSpec = spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium),
+        label = "btnPress",
+    )
     Surface(
         onClick = onClick,
         enabled = enabled,
@@ -195,7 +229,11 @@ fun PButton(
         color = if (enabled) bg else bg.copy(alpha = 0.5f),
         contentColor = if (enabled) fg else fg.copy(alpha = 0.5f),
         border = border?.let { BorderStroke(1.dp, it) },
-        modifier = modifier,
+        interactionSource = src,
+        modifier = modifier.graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        },
     ) {
         Row(
             Modifier.padding(horizontal = if (dense) 10.dp else 14.dp, vertical = if (dense) 6.dp else 9.dp),
@@ -298,16 +336,6 @@ fun SearchField(
 }
 
 // ---------- 弹层 ----------
-@Composable
-private fun Scrim(onDismiss: () -> Unit) {
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.42f))
-            .pointerInput(Unit) { detectTapGestures { onDismiss() } },
-    )
-}
-
 /** 底部抽屉式弹层（详情 / 筛选 / 排序 / 版本 / 更多 / 配色 / 找包） */
 @Composable
 fun BottomSheet(
@@ -323,9 +351,29 @@ fun BottomSheet(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
+        val enter = remember { Animatable(0f) }
+        LaunchedEffect(Unit) {
+            enter.animateTo(1f, tween(durationMillis = 260, easing = FastOutSlowInEasing))
+        }
         Box(Modifier.fillMaxSize()) {
-            Scrim(onDismiss)
-            BoxWithConstraints(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+            // 遮罩淡入 + 面板自底部弹入
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { alpha = enter.value }
+                    .background(Color.Black.copy(alpha = 0.42f))
+                    .pointerInput(Unit) { detectTapGestures { onDismiss() } },
+            )
+            BoxWithConstraints(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .graphicsLayer {
+                        val p = enter.value
+                        translationY = (1f - p) * 72.dp.toPx()
+                        alpha = 0.35f + 0.65f * p
+                    },
+            ) {
                 val maxH = maxHeight * maxHeightFraction
                 Surface(
                     modifier = Modifier
@@ -373,10 +421,28 @@ fun CenterDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
+        val enter = remember { Animatable(0f) }
+        LaunchedEffect(Unit) {
+            enter.animateTo(1f, tween(durationMillis = 220, easing = FastOutSlowInEasing))
+        }
         Box(Modifier.fillMaxSize().statusBarsPadding(), contentAlignment = Alignment.Center) {
-            Scrim(onDismiss)
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { alpha = enter.value }
+                    .background(Color.Black.copy(alpha = 0.42f))
+                    .pointerInput(Unit) { detectTapGestures { onDismiss() } },
+            )
             Surface(
-                modifier = modifier.padding(horizontal = 20.dp).widthIn(max = 440.dp),
+                modifier = modifier
+                    .padding(horizontal = 20.dp)
+                    .widthIn(max = 440.dp)
+                    .graphicsLayer {
+                        val p = enter.value
+                        scaleX = 0.92f + 0.08f * p
+                        scaleY = 0.92f + 0.08f * p
+                        alpha = 0.4f + 0.6f * p
+                    },
                 shape = RoundedCornerShape(28.dp),
                 color = pal.panel,
                 border = BorderStroke(1.dp, pal.hair),
@@ -412,6 +478,11 @@ fun SnackBar(text: String, modifier: Modifier = Modifier) {
 @Composable
 fun TopProgress(progress: Float?) {
     val pal = LocalPalette.current
+    val animated by animateFloatAsState(
+        targetValue = (progress ?: 0f).coerceIn(0f, 1f),
+        animationSpec = tween(durationMillis = 220),
+        label = "topProgress",
+    )
     Box(
         Modifier
             .fillMaxWidth()
@@ -421,7 +492,7 @@ fun TopProgress(progress: Float?) {
         if (progress != null && progress >= 0f) {
             Box(
                 Modifier
-                    .fillMaxWidth(progress.coerceIn(0f, 1f))
+                    .fillMaxWidth(if (animated <= 0f) progress.coerceIn(0f, 1f) else animated)
                     .fillMaxHeight()
                     .background(pal.primary),
             )

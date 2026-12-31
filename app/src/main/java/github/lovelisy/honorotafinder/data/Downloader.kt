@@ -42,6 +42,8 @@ data class DlFile(
     val size: Long,
     val mtime: Long,
     val version: String,
+    /** 分区提取打包出来的 ZIP（如 `<版本>_xbl-boot.zip`），不是整包 OTA。 */
+    val partition: Boolean = false,
 )
 
 /** 应用内下载任务（单任务模型：同一时间只保留一个下载）。 */
@@ -112,18 +114,23 @@ class DlController(
      * 只认本应用命名的 `版本_数字.zip`，避免误伤目录里的其它压缩包。
      */
     fun refreshFiles() {
-        val list = ArrayList<File>()
+        val list = ArrayList<Pair<File, String>>()
         outRoot.listFiles()?.forEach { f ->
             if (f.isFile && OWN_ZIP.matches(f.name)) {
-                list.add(f)
+                list.add(f to versionOf(f.name))
             } else if (f.isDirectory) {
-                f.listFiles { x -> x.isFile && OWN_ZIP.matches(x.name) }?.let { list.addAll(it) }
+                // 版本子目录里同时收整包（<版本>_<vid>.zip）与分区提取包（<版本>_<分区名>.zip）
+                f.listFiles { x -> x.isFile && isOwnInDir(x.name, f.name) }?.forEach { list.add(it to f.name) }
             }
         }
-        files = list.map { f ->
-            DlFile(f, f.name, f.length(), f.lastModified(), versionOf(f.name))
+        files = list.map { (f, ver) ->
+            DlFile(f, f.name, f.length(), f.lastModified(), ver, !OWN_ZIP.matches(f.name))
         }.sortedByDescending { it.mtime }
     }
+
+    /** 版本子目录内只认以目录名（即版本号）打头的 ZIP，避免误收同一目录里的其它压缩包。 */
+    private fun isOwnInDir(name: String, dir: String): Boolean =
+        name.endsWith(".zip") && name.length > dir.length + 5 && name.startsWith(dir + "_")
 
     /** 从 `版本_versionID.zip` 里还原版本名；不符合命名的回退到去掉扩展名的文件名。 */
     fun versionOf(name: String): String {

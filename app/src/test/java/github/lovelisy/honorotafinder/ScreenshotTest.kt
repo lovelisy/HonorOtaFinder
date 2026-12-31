@@ -242,6 +242,25 @@ class ScreenshotTest {
     }
 
     @Test
+    fun download_partition_record() {
+        store.dl.setFilesForTest(
+            listOf(
+                DlFile(
+                    File("/storage/emulated/0/Download/HonorOtaFinder/11.0.0.127/11.0.0.127_xbl-boot.zip"),
+                    "11.0.0.127_xbl-boot.zip", 24_955_648L, 1_789_000_000_000L, "11.0.0.127", partition = true,
+                ),
+                DlFile(
+                    File("/storage/emulated/0/Download/HonorOtaFinder/10.0.0.150/10.0.0.150_940120.zip"),
+                    "10.0.0.150_940120.zip", 5_603_112_960L, 1_789_000_000_000L, "10.0.0.150",
+                ),
+            )
+        )
+        store.tab = MainTab.DOWNLOAD
+        show()
+        shot("27-partition-record")
+    }
+
+    @Test
     fun parse_screen() {
         store.ex.setStateForTest(
             ExState(
