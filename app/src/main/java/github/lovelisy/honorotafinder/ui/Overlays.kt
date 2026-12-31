@@ -918,7 +918,6 @@ fun FindSheet(
     var model by remember { mutableStateOf("") }
     var version by remember { mutableStateOf("") }
     var pickerOpen by remember { mutableStateOf(false) }
-    var lastKey by remember { mutableStateOf("") }
 
     val rel = FindKit.relOf(kernel)
     val match = remember(rel, model, version, index) { FindKit.match(store.pkgs, index, kernel, model, version) }
@@ -1060,7 +1059,6 @@ fun FindSheet(
             Spacer(Modifier.height(10.dp))
 
             // 结果区
-            val showRelError = rel.isEmpty() && lastKey.isNotEmpty()
             Column(Modifier.fillMaxWidth()) {
                 if (rel.isEmpty()) {
                     // 规则说明
@@ -1118,16 +1116,14 @@ fun FindSheet(
         Spacer(Modifier.height(8.dp))
         DividerH(color = pal.hair)
         Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            PButton("清空", onClick = {
-                kernel = ""; model = ""; version = ""; lastKey = ""
-            }, kind = BtnKind.TEXT, dense = true)
-            Spacer(Modifier.weight(1f))
-            PButton("匹配全量包", onClick = {
-                lastKey = kernel
-                if (rel.isEmpty()) store.snack("请先填写内核版本（uname -r）")
-            }, icon = R.drawable.ic_auto_awesome)
-        }
+        // 匹配结果随输入实时刷新，底部只保留清空表单的动作
+        PButton(
+            "清空",
+            onClick = { kernel = ""; model = ""; version = "" },
+            icon = R.drawable.ic_delete,
+            kind = BtnKind.TONAL,
+            modifier = Modifier.fillMaxWidth().testTag("findClear"),
+        )
     }
 }
 

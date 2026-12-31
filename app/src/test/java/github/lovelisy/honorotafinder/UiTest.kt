@@ -184,6 +184,9 @@ class UiTest {
         rule.waitForIdle()
         rule.onNodeWithText("一键找包").assertExists()
         rule.onNodeWithText("内核版本").assertExists()
+        // 匹配已实时计算，不再有「匹配全量包」提交按钮，底部只留清空
+        rule.onNodeWithText("匹配全量包").assertDoesNotExist()
+        rule.onNodeWithTag("findClear").assertExists()
         // 本机内核自动填入输入框（读不到时为空）
         val auto = DeviceInfo.kernelRelease()
         if (auto.isNotEmpty()) {
