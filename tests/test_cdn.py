@@ -1,4 +1,4 @@
-from honor_img.cdn import CdnClient, CdnResponse
+from HonorOtaFinder.cdn import CdnClient, CdnResponse
 
 
 def test_get_range_accepts_partial_content(monkeypatch):

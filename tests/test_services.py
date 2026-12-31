@@ -3,10 +3,10 @@ import time
 import zipfile
 from io import BytesIO
 
-from honor_img.models import Package
-from honor_img.services import kernel as kernel_service
-from honor_img.services.find import FindMaxOptions, run_find_max
-from honor_img.services.kernel import (
+from HonorOtaFinder.models import Package
+from HonorOtaFinder.services import kernel as kernel_service
+from HonorOtaFinder.services.find import FindMaxOptions, run_find_max
+from HonorOtaFinder.services.kernel import (
     FindKernelOptions,
     KernelTaskQueue,
     ScanKernelOptions,
@@ -14,13 +14,13 @@ from honor_img.services.kernel import (
     run_kernel_tasks,
     run_scan_kernel,
 )
-from honor_img.services.scan import (
+from HonorOtaFinder.services.scan import (
     ScanAllOptions,
     ScanListOptions,
     run_scan_all,
     run_scan_list,
 )
-from honor_img.storage.db import Database
+from HonorOtaFinder.storage.db import Database
 
 
 def zip_bytes():
@@ -102,7 +102,7 @@ def make_pkg(vid, version="10.0.0.1", model="TEST-LGRP1-CHN", kernel=None):
 
 def test_scan_list_writes_packages_and_scanned(tmp_path, monkeypatch):
     db_path = tmp_path / "scan.db"
-    from honor_img.services import scan as scan_service
+    from HonorOtaFinder.services import scan as scan_service
 
     def fake_parse_package(vid, xml, client):
         assert vid == 100
@@ -235,7 +235,7 @@ def test_find_max(tmp_path):
 
 def test_scan_all_extracts_kernel_while_scanning(tmp_path, monkeypatch):
     db_path = tmp_path / "scan-all.db"
-    from honor_img.services import scan as scan_service
+    from HonorOtaFinder.services import scan as scan_service
 
     parsing_100 = threading.Event()
     extract_calls = []
@@ -289,7 +289,7 @@ def test_scan_all_extracts_kernel_while_scanning(tmp_path, monkeypatch):
 
 def test_scan_all_skips_existing_kernel_and_failed_kernel(tmp_path, monkeypatch):
     db_path = tmp_path / "scan-all-skip.db"
-    from honor_img.services import scan as scan_service
+    from HonorOtaFinder.services import scan as scan_service
 
     with Database(db_path) as db:
         db.upsert_package(make_pkg(100, kernel="Linux version old"))
@@ -333,7 +333,7 @@ def test_scan_all_skips_existing_kernel_and_failed_kernel(tmp_path, monkeypatch)
 
 def test_scan_all_retries_once_then_marks_failed(tmp_path, monkeypatch):
     db_path = tmp_path / "scan-all-fail.db"
-    from honor_img.services import scan as scan_service
+    from HonorOtaFinder.services import scan as scan_service
 
     monkeypatch.setattr(
         scan_service,
@@ -381,7 +381,7 @@ def test_kernel_task_queue_cancel_pending():
             release.wait(5)
         return f"Linux version {pkg.version_id}"
 
-    import honor_img.services.kernel as kernel_mod
+    import HonorOtaFinder.services.kernel as kernel_mod
 
     original = kernel_mod.extract_kernel
     kernel_mod.extract_kernel = fake_extract
@@ -416,7 +416,7 @@ def test_kernel_task_queue_cancel_pending():
 
 
 def test_scan_all_cli_parse_options():
-    from honor_img.cli import build_parser
+    from HonorOtaFinder.cli import build_parser
 
     args = build_parser().parse_args(["scan", "all", "-s", "100", "-t", "4", "--stats"])
     assert args.command == "scan"

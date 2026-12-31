@@ -1,8 +1,8 @@
 import json
 
-from honor_img.cli import main
-from honor_img.models import Package
-from honor_img.storage.db import Database
+from HonorOtaFinder.cli import main
+from HonorOtaFinder.models import Package
+from HonorOtaFinder.storage.db import Database
 
 
 def make_pkg(vid, **overrides):
@@ -73,7 +73,7 @@ def test_cli_export_packages_and_kernel(tmp_path):
 
 
 def test_cli_export_kernel_dedupe_option():
-    from honor_img.cli import build_parser
+    from HonorOtaFinder.cli import build_parser
 
     args = build_parser().parse_args(["export", "kernel", "--dedupe"])
     assert args.kernel_dedupe is True

@@ -7,7 +7,7 @@ import zipfile
 
 import pytest
 
-from honor_img.payload import (
+from HonorOtaFinder.payload import (
     PayloadError,
     build_part_image,
     extract_kernel_from_image,

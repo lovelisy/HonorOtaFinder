@@ -1,8 +1,8 @@
 import pytest
 import yaml
 
-from honor_img.proxy.clash import build_config, parse_proxy_names
-from honor_img.proxy.pool import (
+from HonorOtaFinder.proxy.clash import build_config, parse_proxy_names
+from HonorOtaFinder.proxy.pool import (
     ProxyError,
     ProxyPool,
     RateLimiter,
@@ -114,7 +114,7 @@ class _FakePoolClient:
 
 
 def test_check_proxy_pool():
-    from honor_img.proxy.check import check_proxy_pool
+    from HonorOtaFinder.proxy.check import check_proxy_pool
 
     good = check_proxy_pool(_FakePoolClient(), [100], [200])
     assert good == ["http://a:1"]

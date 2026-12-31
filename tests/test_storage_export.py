@@ -3,9 +3,9 @@ import sqlite3
 
 import pytest
 
-from honor_img.models import Package
-from honor_img.storage.db import Database, DatabaseError, migrate_legacy
-from honor_img.storage.export import export_kernel_json, export_packages
+from HonorOtaFinder.models import Package
+from HonorOtaFinder.storage.db import Database, DatabaseError, migrate_legacy
+from HonorOtaFinder.storage.export import export_kernel_json, export_packages
 
 
 def make_pkg(vid, **overrides):

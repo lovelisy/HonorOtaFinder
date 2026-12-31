@@ -1,7 +1,7 @@
 
 import pytest
 
-from honor_img.config import ConfigError, load_config, parse_id_list
+from HonorOtaFinder.config import ConfigError, load_config, parse_id_list
 
 
 def test_load_config_missing_default_is_empty(tmp_path):
