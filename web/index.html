@@ -1661,11 +1661,7 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
       <div class="find-result" id="findResult" aria-live="polite"></div>
     </div>
     <div class="dialog-actions">
-      <button class="btn text" id="btnFindClear" type="button">清空</button>
-      <button class="btn primary" id="btnFindRun" type="button">
-        <svg class="ms"><use href="#ic-auto_awesome"/></svg>
-        <span>匹配全量包</span>
-      </button>
+      <button class="btn tonal" id="btnFindClear" type="button" style="width:100%">清空</button>
     </div>
   </div>
 </div>
@@ -3841,10 +3837,6 @@ const DEMO_ANN = {
   [kEl,vEl].forEach(el=>el.addEventListener("keydown",e=>{
     if(e.key==="Enter"){ e.preventDefault(); clearTimeout(timer); compute(); }
   }));
-  $("btnFindRun").addEventListener("click",()=>{
-    if(!relOf(kEl.value)){ snack("请先填写内核版本（uname -r）"); kEl.focus(); return; }
-    clearTimeout(timer); compute();
-  });
   $("btnFindClear").addEventListener("click",()=>{
     kEl.value=""; mEl.value=""; vEl.value=""; last=null;
     closeMenu();
