@@ -266,6 +266,27 @@ class ScreenshotTest {
     }
 
     @Test
+    fun download_long_name_segments() {
+        store.dl.setFilesForTest(
+            listOf(
+                DlFile(
+                    File("/storage/emulated/0/Download/HonorOtaFinder/11.0.0.127/WKL-LGRP1-ENT-6.18.21-android17_xbl-boot.zip"),
+                    "WKL-LGRP1-ENT-6.18.21-android17_xbl-boot.zip",
+                    629_145L, 1_789_000_000_000L, "11.0.0.127", partition = true,
+                ),
+                DlFile(
+                    File("/storage/emulated/0/Download/HonorOtaFinder/11.0.0.127/WKL-LGRP1-ENT-6.18.21-android17_11.0.0.127_983710.zip"),
+                    "WKL-LGRP1-ENT-6.18.21-android17_11.0.0.127_983710.zip",
+                    6_196_231_994L, 1_789_000_000_000L, "11.0.0.127",
+                ),
+            )
+        )
+        store.tab = MainTab.DOWNLOAD
+        show()
+        shot("31-download-name-segments")
+    }
+
+    @Test
     fun parse_screen() {
         store.ex.setStateForTest(
             ExState(
@@ -403,7 +424,21 @@ class ScreenshotTest {
 
     @Test
     fun update_dialog() {
-        store.updater.setStateForTest(UpdateState(phase = UpdatePhase.AVAILABLE, info = demoUpdateInfo()))
+        store.updater.setStateForTest(
+            UpdateState(
+                phase = UpdatePhase.AVAILABLE,
+                info = demoUpdateInfo(),
+                probes = listOf(
+                    MirrorProbe("github", "GitHub 直连", "https://github.com/x.apk", speed = 512 * 1024L, state = ProbeState.OK),
+                    MirrorProbe("ghproxy", "gh-proxy 镜像", "https://gh-proxy.com/x", speed = 3_200_000L, state = ProbeState.OK),
+                    MirrorProbe("xuc", "xuc 镜像（Xget）", "https://xget.xi-xu.me/gh/x", speed = 2_600_000L, state = ProbeState.OK),
+                    MirrorProbe("ghfast", "ghfast 镜像", "https://ghfast.top/x", speed = 1_800_000L, state = ProbeState.OK),
+                    MirrorProbe("ghproxy-net", "ghproxy.net 镜像", "https://ghproxy.net/x", state = ProbeState.FAILED, error = "超时"),
+                    MirrorProbe("moeyy", "moeyy 镜像", "https://github.moeyy.xyz/x", state = ProbeState.FAILED, error = "超时"),
+                ),
+                probesDone = true,
+            )
+        )
         show()
         shot("28-update-dialog")
     }
@@ -417,6 +452,7 @@ class ScreenshotTest {
                 probes = listOf(
                     MirrorProbe("github", "GitHub 直连", "https://github.com/x.apk", speed = 512 * 1024L, state = ProbeState.OK),
                     MirrorProbe("ghproxy", "gh-proxy 镜像", "https://gh-proxy.com/x", speed = 3_200_000L, state = ProbeState.OK),
+                    MirrorProbe("xuc", "xuc 镜像（Xget）", "https://xget.xi-xu.me/gh/x", speed = 2_400_000L, state = ProbeState.OK),
                     MirrorProbe("ghfast", "ghfast 镜像", "https://ghfast.top/x", speed = 1_800_000L, state = ProbeState.OK),
                     MirrorProbe("ghproxy-net", "ghproxy.net 镜像", "https://ghproxy.net/x", state = ProbeState.FAILED, error = "超时"),
                     MirrorProbe("moeyy", "moeyy 镜像", "https://github.moeyy.xyz/x", state = ProbeState.FAILED, error = "超时"),

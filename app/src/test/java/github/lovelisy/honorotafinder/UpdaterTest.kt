@@ -80,10 +80,29 @@ class UpdaterTest {
         val original = "https://github.com/lovelisy/HonorOtaFinder/releases/download/v2.9.0/app.apk"
         val probes = UpdateSources.mirrorProbes(original)
         assertEquals(UpdateSources.MIRRORS.size, probes.size)
-        // 第一项是 GitHub 直连，其余为镜像前缀拼接
-        assertEquals(original, probes.first().url)
-        assertTrue(probes.drop(1).all { it.url.endsWith(original) && it.url.length > original.length })
-        assertTrue(probes.any { it.id == "ghproxy" && it.url == UpdateSources.GH_PROXY + original })
+        val byId = probes.associateBy { it.id }
+        // GitHub 直连原样
+        assertEquals(original, byId["github"]?.url)
+        // 传统代理：原链接拼在前缀后面
+        assertEquals(UpdateSources.GH_PROXY + original, byId["ghproxy"]?.url)
+        assertEquals("https://gh-proxy.com/$original", byId["ghproxy"]?.url)
+        assertEquals("https://ghfast.top/$original", byId["ghfast"]?.url)
+        assertEquals("https://ghproxy.net/$original", byId["ghproxy-net"]?.url)
+        assertEquals("https://github.moeyy.xyz/$original", byId["moeyy"]?.url)
+        // xuc（Xget）：替换域名并加 /gh/ 平台前缀
+        assertEquals(
+            "https://xget.xi-xu.me/gh/lovelisy/HonorOtaFinder/releases/download/v2.9.0/app.apk",
+            byId["xuc"]?.url,
+        )
+        // 非 GitHub 链接不被 Xget 改写，API 仍走直连
+        assertEquals(
+            UpdateSources.REPO_API,
+            UpdateSources.mirrorById("xuc")!!.accelerate(UpdateSources.REPO_API),
+        )
+        assertEquals(
+            UpdateSources.GH_PROXY + UpdateSources.REPO_API,
+            UpdateSources.mirrorById("ghproxy")!!.accelerate(UpdateSources.REPO_API),
+        )
         // API 候选：直连 + 镜像
         assertEquals(2, UpdateSources.API_CANDIDATES.size)
         assertTrue(UpdateSources.API_CANDIDATES[0].startsWith("https://api.github.com/"))
@@ -93,6 +112,7 @@ class UpdaterTest {
         assertNull(UpdateSources.mirrorById(null))
         assertNull(UpdateSources.mirrorById("not-exist"))
         assertEquals("gh-proxy 镜像", UpdateSources.mirrorById("ghproxy")?.label)
+        assertEquals("xuc 镜像（Xget）", UpdateSources.mirrorById("xuc")?.label)
         assertEquals("自动", UpdateSources.mirrorLabel(UpdateSources.MIRROR_AUTO))
         assertEquals("ghfast 镜像", UpdateSources.mirrorLabel("ghfast"))
         assertEquals("自动", UpdateSources.mirrorLabel("not-exist"))
@@ -146,7 +166,15 @@ class UpdaterTest {
         assertFalse(UpdateState(phase = UpdatePhase.CHECKING).mandatory)
         assertFalse(UpdateState(phase = UpdatePhase.UP_TO_DATE).mandatory)
         assertFalse(UpdateState(phase = UpdatePhase.FAILED).mandatory)
-        for (phase in listOf(UpdatePhase.AVAILABLE, UpdatePhase.PROBING, UpdatePhase.DOWNLOADING, UpdatePhase.READY, UpdatePhase.FAILED)) {
+        // 检测到新版但测速未完成：等待所有加速节点测完，暂不显示强制更新弹窗
+        val waiting = UpdateState(phase = UpdatePhase.AVAILABLE, info = info)
+        assertFalse(waiting.mandatory)
+        assertTrue(waiting.waitingProbes)
+        // 测速完成（或已进入下载/就绪/失败）后必须显示不可取消的强制更新弹窗
+        val probed = waiting.copy(probesDone = true)
+        assertTrue(probed.mandatory)
+        assertFalse(probed.waitingProbes)
+        for (phase in listOf(UpdatePhase.PROBING, UpdatePhase.DOWNLOADING, UpdatePhase.READY, UpdatePhase.FAILED)) {
             assertTrue("phase=$phase 有新版时应强制更新", UpdateState(phase = phase, info = info).mandatory)
         }
         val st = UpdateState(

@@ -71,4 +71,27 @@ class ZipNamingTest {
         assertEquals("LGN_AN00-6.12.38-android16", ZipNaming.prefix("LGN AN00/", kernel))
         assertEquals("AB-CD", ZipNaming.clean(" AB-CD "))
     }
+
+    @Test
+    fun splitNameIntoSegments() {
+        // 分区包：机型（含连字符）/ 内核简写 / 分区列表
+        assertEquals(
+            ZipNaming.NameParts("WKL-LGRP1-ENT", "6.18.21-android17", "xbl-boot.zip"),
+            ZipNaming.splitName("WKL-LGRP1-ENT-6.18.21-android17_xbl-boot.zip"),
+        )
+        // 整包：尾段为版本与 vid
+        assertEquals(
+            ZipNaming.NameParts("LGN-AN00", "6.12.38-android16", "11.0.0.127_983710.zip"),
+            ZipNaming.splitName("LGN-AN00-6.12.38-android16_11.0.0.127_983710.zip"),
+        )
+        // 内核无 -android 段
+        assertEquals(
+            ZipNaming.NameParts("HEY4-LGRP8-OVS", "5.15.194", "boot.zip"),
+            ZipNaming.splitName("HEY4-LGRP8-OVS-5.15.194_boot.zip"),
+        )
+        // 旧命名不拆分，保持整串显示
+        assertEquals(null, ZipNaming.splitName("11.0.0.127_xbl-boot.zip"))
+        assertEquals(null, ZipNaming.splitName("10.0.0.150_940120.zip"))
+        assertEquals(null, ZipNaming.splitName("boot.zip"))
+    }
 }

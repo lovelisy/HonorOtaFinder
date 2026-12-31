@@ -553,6 +553,23 @@ object ZipNaming {
     /** 是否为新命名规则的分区包（`<机型>-<内核简写>_<分区>.zip`）。 */
     fun isPrefixedZip(name: String): Boolean = PREFIXED.matches(name)
 
+    /** 新命名拆出的三段：机型、内核简写、剩余部分（分区列表或版本_vid），用于界面分行显示。 */
+    data class NameParts(val model: String, val kernel: String, val tail: String)
+
+    private val NAMED = Regex("^(.+?)-(\\d+\\.\\d+(?:\\.\\d+)?(?:-android\\d+)?)_(.+)$")
+
+    /** 把 `<机型>-<内核简写>_<剩余>.zip` 拆成三段；旧命名或无法识别时返回 null。 */
+    fun splitName(name: String): NameParts? {
+        val zipped = name.endsWith(".zip", ignoreCase = true)
+        val stem = if (zipped) name.dropLast(4) else name
+        val m = NAMED.matchEntire(stem) ?: return null
+        val model = m.groupValues[1]
+        val kernel = m.groupValues[2]
+        val tail = m.groupValues[3]
+        if (model.isEmpty() || tail.isEmpty()) return null
+        return NameParts(model, kernel, if (zipped) "$tail.zip" else tail)
+    }
+
     fun partitionZipName(model: String, kernel: String, version: String, names: List<String>): String {
         val v = StoragePaths.sanitizeVersion(version)
         val joined = names.joinToString("-")

@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
+import github.lovelisy.honorotafinder.data.ProbeState
 import github.lovelisy.honorotafinder.data.UpdateController
 import github.lovelisy.honorotafinder.data.UpdatePhase
 import github.lovelisy.honorotafinder.data.UpdateSources
@@ -58,6 +59,11 @@ class UpdaterFlowTest {
     private fun serveApk(ex: HttpExchange) {
         try {
             val range = ex.requestHeaders.getFirst("Range")
+            // 模拟「测速被限流但实际下载可用」：带 Range 的测速请求直接 403，普通 GET 正常返回
+            if (range != null && ex.requestURI.query?.contains("range403=1") == true) {
+                ex.sendResponseHeaders(403, -1)
+                return
+            }
             if (range != null && range.startsWith("bytes=")) {
                 val parts = range.removePrefix("bytes=").split("-")
                 val a = parts[0].toLongOrNull() ?: 0L
@@ -83,6 +89,7 @@ class UpdaterFlowTest {
         val sha = UpdateUtil.sha256Hex(apkData)
         val version = ex.requestURI.query?.substringAfter("v=", "9.9.9") ?: "9.9.9"
         val digest = if (ex.requestURI.query?.contains("badsha=1") == true) "0".repeat(64) else sha
+        val apkUrl = if (ex.requestURI.query?.contains("range403=1") == true) "$baseUrl/app.apk?range403=1" else "$baseUrl/app.apk"
         val json = """
             {
               "tag_name": "v$version",
@@ -91,7 +98,7 @@ class UpdaterFlowTest {
               "assets": [
                 {
                   "name": "HonorOtaFinder-$version.apk",
-                  "browser_download_url": "$baseUrl/app.apk",
+                  "browser_download_url": "$apkUrl",
                   "size": ${apkData.size},
                   "digest": "sha256:$digest"
                 }
@@ -157,6 +164,27 @@ class UpdaterFlowTest {
     }
 
     @Test
+    fun probesRunAutomaticallyAfterCheckBeforeMandatoryShows() {
+        val ctrl = controller()
+        ctrl.check()
+        waitFor { ctrl.state.phase == UpdatePhase.AVAILABLE }
+        // 检测到新版本后自动测速所有源，测完前不显示强制更新弹窗
+        waitFor { ctrl.state.probesDone }
+        val st = ctrl.state
+        assertTrue(st.mandatory)
+        assertFalse(st.waitingProbes)
+        assertTrue(st.probes.isNotEmpty())
+        assertTrue(st.probes.all { it.state == ProbeState.OK || it.state == ProbeState.FAILED })
+        assertTrue(st.probes.first { it.id == "local" }.speed > 0)
+        // 测速已在弹窗前完成：点击「立即更新」直接开始下载，无需再经历 PROBING 等待
+        ctrl.startUpdate()
+        waitFor { ctrl.state.phase == UpdatePhase.READY || ctrl.state.phase == UpdatePhase.FAILED }
+        assertEquals("下载失败：${ctrl.state.error}", UpdatePhase.READY, ctrl.state.phase)
+        assertTrue(File(ctrl.state.apkPath).isFile)
+        File(ctrl.state.apkPath).delete()
+    }
+
+    @Test
     fun checkReportsUpToDateForSameOrOlderRelease() {
         val ctrl = controller(version = "10.0.0")
         ctrl.check()
@@ -193,6 +221,22 @@ class UpdaterFlowTest {
         ctrl.check(manual = true)
         Thread.sleep(150)
         assertEquals(UpdatePhase.AVAILABLE, ctrl.state.phase)
+    }
+
+    @Test
+    fun downloadsFromFallbackSourceWhenSpeedProbeFails() {
+        val ctrl = controller(query = "?range403=1")
+        ctrl.check()
+        waitFor { ctrl.state.phase == UpdatePhase.AVAILABLE }
+        ctrl.startUpdate()
+        waitFor { ctrl.state.phase == UpdatePhase.READY || ctrl.state.phase == UpdatePhase.FAILED }
+        val st = ctrl.state
+        // 测速请求被 403 拒绝，但普通下载仍成功，走兜底候选而不是直接判定全部不可用
+        assertEquals("下载失败：${st.error}", UpdatePhase.READY, st.phase)
+        assertEquals(ProbeState.FAILED, st.probes.first { it.id == "local" }.state)
+        assertEquals("local", st.chosenId)
+        assertTrue(File(st.apkPath).isFile)
+        File(st.apkPath).delete()
     }
 
     @Test

@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.assertCountEquals
@@ -399,6 +400,13 @@ class UiTest {
         rule.onNodeWithTag("dlSettingsSheet").assertExists()
         rule.onNodeWithText("下载线程数").assertExists()
         assertEquals(8, store.dl.conns)
+        // 六个线程预设均分一行并完整落在卡片内（不再因固定内边距超宽被裁掉 256）
+        val cardBounds = rule.onNodeWithTag("threadCard").getUnclippedBoundsInRoot()
+        for (n in listOf(8, 16, 32, 64, 128, 256)) {
+            rule.onNodeWithTag("connPreset_$n").assertExists()
+            val b = rule.onNodeWithTag("connPreset_$n").getUnclippedBoundsInRoot()
+            assertTrue("预设 $n 超出线程卡片范围: $b / $cardBounds", b.left >= cardBounds.left && b.right <= cardBounds.right)
+        }
         rule.onNodeWithTag("connPreset_256").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         assertEquals(256, store.dl.conns)
@@ -417,6 +425,29 @@ class UiTest {
         rule.waitForIdle()
         rule.onNodeWithText("已下载文件").assertExists()
         rule.onNodeWithTag("fileRow_10.0.0.150_940120.zip").assertExists()
+    }
+
+    @Test
+    fun downloadedFile_newNamingIsSplitIntoSegments() {
+        store.dl.setFilesForTest(
+            listOf(
+                DlFile(
+                    java.io.File("/tmp/ota/WKL-LGRP1-ENT-6.18.21-android17_xbl-boot.zip"),
+                    "WKL-LGRP1-ENT-6.18.21-android17_xbl-boot.zip",
+                    629_145L, 1_789_000_000_000L, "11.0.0.127", partition = true,
+                ),
+            )
+        )
+        store.tab = MainTab.DOWNLOAD
+        show()
+        rule.onNodeWithTag("downloadList").performScrollToNode(hasText("已下载文件"))
+        rule.waitForIdle()
+        rule.onNodeWithTag("fileRow_WKL-LGRP1-ENT-6.18.21-android17_xbl-boot.zip").assertExists()
+        // 分段显示：主行只放分区尾段，机型与内核各自成段，不再整串省略
+        rule.onNodeWithText("xbl-boot.zip").assertExists()
+        rule.onNodeWithText("WKL-LGRP1-ENT").assertExists()
+        rule.onNodeWithText("6.18.21-android17").assertExists()
+        rule.onNodeWithText("分区包").assertExists()
     }
 
     @Test
@@ -746,12 +777,14 @@ class UiTest {
         rule.onNodeWithText("检查更新").assertExists()
         rule.onNodeWithText("GitHub 镜像").assertExists()
         rule.onNodeWithText("自动").assertExists()
-        // 「检查更新」「GitHub 镜像」固定在更多菜单最下面：位于「项目仓库」之后，且镜像在最后
-        val yRepo = rule.onNodeWithTag("moreRepo").fetchSemanticsNode().boundsInRoot.top
+        // 「检查更新」「GitHub 镜像」「重新拉取数据」「项目仓库」依次排在更多菜单最下面
         val yUpdate = rule.onNodeWithTag("moreUpdate").fetchSemanticsNode().boundsInRoot.top
         val yMirror = rule.onNodeWithTag("moreMirror").fetchSemanticsNode().boundsInRoot.top
-        assertTrue("检查更新应在项目仓库下方（$yUpdate 应大于 $yRepo）", yUpdate > yRepo)
+        val yRefresh = rule.onNodeWithTag("moreRefresh").fetchSemanticsNode().boundsInRoot.top
+        val yRepo = rule.onNodeWithTag("moreRepo").fetchSemanticsNode().boundsInRoot.top
         assertTrue("GitHub 镜像应在检查更新下方（$yMirror 应大于 $yUpdate）", yMirror > yUpdate)
+        assertTrue("重新拉取数据应在 GitHub 镜像下方（$yRefresh 应大于 $yMirror）", yRefresh > yMirror)
+        assertTrue("项目仓库应在重新拉取数据下方（$yRepo 应大于 $yRefresh）", yRepo > yRefresh)
     }
 
     @Test
@@ -767,6 +800,8 @@ class UiTest {
         rule.onNodeWithText("自动（测速选最快）").assertExists()
         rule.onNodeWithTag("mirrorOption_github").assertExists()
         rule.onNodeWithTag("mirrorOption_ghproxy").assertExists()
+        rule.onNodeWithTag("mirrorOption_xuc").assertExists()
+        rule.onNodeWithText("xuc 镜像（Xget）").assertExists()
         rule.onNodeWithTag("mirrorOption_ghproxy").performClick()
         rule.waitForIdle()
         assertEquals("ghproxy", store.updater.mirrorMode)
@@ -783,7 +818,7 @@ class UiTest {
     fun updateDialog_showsMirrorHint() {
         show()
         // 默认自动
-        rule.runOnIdle { store.updater.setStateForTest(UpdateState(phase = UpdatePhase.AVAILABLE, info = updateInfoForTest())) }
+        rule.runOnIdle { store.updater.setStateForTest(UpdateState(phase = UpdatePhase.AVAILABLE, info = updateInfoForTest(), probesDone = true)) }
         rule.waitForIdle()
         rule.onNodeWithTag("updateHint").assertExists()
         rule.onNodeWithText("镜像设置：自动", substring = true).assertExists()
@@ -791,7 +826,7 @@ class UiTest {
         rule.waitForIdle()
         // 固定镜像
         rule.runOnIdle { store.updater.chooseMirror("ghproxy") }
-        rule.runOnIdle { store.updater.setStateForTest(UpdateState(phase = UpdatePhase.AVAILABLE, info = updateInfoForTest())) }
+        rule.runOnIdle { store.updater.setStateForTest(UpdateState(phase = UpdatePhase.AVAILABLE, info = updateInfoForTest(), probesDone = true)) }
         rule.waitForIdle()
         rule.onNodeWithText("当前镜像：gh-proxy 镜像", substring = true).assertExists()
         rule.runOnIdle {
@@ -802,7 +837,7 @@ class UiTest {
 
     @Test
     fun updateDialog_isMandatoryWithoutCancel() {
-        store.updater.setStateForTest(UpdateState(phase = UpdatePhase.AVAILABLE, info = updateInfoForTest()))
+        store.updater.setStateForTest(UpdateState(phase = UpdatePhase.AVAILABLE, info = updateInfoForTest(), probesDone = true))
         show()
         rule.onNodeWithTag("updateDialog").assertExists()
         rule.onNodeWithText("强制更新").assertExists()
@@ -815,6 +850,45 @@ class UiTest {
         rule.onNodeWithText("取消").assertDoesNotExist()
         rule.onNodeWithText("以后再说").assertDoesNotExist()
         rule.onAllNodesWithContentDescription("关闭").assertCountEquals(0)
+    }
+
+    @Test
+    fun updateDialog_waitsForAllMirrorProbesBeforeShowing() {
+        store.updater.setStateForTest(
+            UpdateState(
+                phase = UpdatePhase.AVAILABLE,
+                info = updateInfoForTest(),
+                probes = listOf(
+                    MirrorProbe("github", "GitHub 直连", "https://example.com/a.apk", state = ProbeState.TESTING),
+                    MirrorProbe("ghproxy", "gh-proxy 镜像", "https://gh-proxy.com/x", state = ProbeState.WAITING),
+                ),
+                probesDone = false,
+            )
+        )
+        show()
+        // 测速未完成：不显示强制更新弹窗，也不能弹公告
+        rule.onNodeWithTag("updateDialog").assertDoesNotExist()
+        rule.runOnIdle {
+            store.updater.setStateForTest(
+                UpdateState(
+                    phase = UpdatePhase.AVAILABLE,
+                    info = updateInfoForTest(),
+                    probes = listOf(
+                        MirrorProbe("github", "GitHub 直连", "https://example.com/a.apk", speed = 512 * 1024L, state = ProbeState.OK),
+                        MirrorProbe("ghproxy", "gh-proxy 镜像", "https://gh-proxy.com/x", speed = 3 * 1024 * 1024L, state = ProbeState.OK),
+                    ),
+                    probesDone = true,
+                )
+            )
+        }
+        rule.waitForIdle()
+        // 全部节点测完后弹窗才出现，且「立即更新」可直接点击（不再等待测速）
+        rule.onNodeWithTag("updateDialog").assertExists()
+        rule.onNodeWithText("已选：", substring = true).assertDoesNotExist()
+        rule.onNodeWithTag("updateStart").assertExists()
+        rule.onNodeWithText("立即更新").assertExists()
+        rule.onNodeWithText("gh-proxy 镜像").assertExists()
+        rule.onNodeWithText("3.0 MB/s").assertExists()
     }
 
     @Test
@@ -838,7 +912,8 @@ class UiTest {
         show()
         rule.onNodeWithText("下载源：gh-proxy 镜像").assertExists()
         rule.onNodeWithText("已选：gh-proxy 镜像").assertExists()
-        rule.onNodeWithText("不可用").assertExists()
+        // 测速失败显示具体原因，不再笼统显示「不可用」
+        rule.onNodeWithText("HTTP 502").assertExists()
         rule.onNodeWithText("正在下载…").assertExists()
         rule.onNodeWithText("${UpdateUtil.fmtBytes(512_000L)} / ${UpdateUtil.fmtBytes(1_718_081L)}").assertExists()
         rule.onNodeWithText("取消").assertDoesNotExist()

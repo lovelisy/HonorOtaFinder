@@ -216,6 +216,7 @@ fun UpdateDialog(ctrl: UpdateController, onInstall: (File) -> Unit) {
                                     when {
                                         phase == UpdatePhase.PROBING -> "正在测试下载源速度，选出最快的镜像…"
                                         fixed != null -> "当前镜像：${fixed.label}（可在「更多操作 → GitHub 镜像」改为自动）"
+                                        state.probes.isNotEmpty() && state.probesDone -> "镜像设置：自动。已测速全部下载源，点击「立即更新」按最快镜像下载安装包。"
                                         else -> "镜像设置：自动。将测试各下载源速度，并选择最快的镜像下载安装包。"
                                     },
                                     fontSize = 12.5.sp,
@@ -245,6 +246,20 @@ fun UpdateDialog(ctrl: UpdateController, onInstall: (File) -> Unit) {
                             icon = R.drawable.ic_refresh,
                             large = true,
                             modifier = Modifier.fillMaxWidth().height(52.dp).testTag("updateRetry"),
+                        )
+                        UpdatePhase.AVAILABLE -> if (state.probes.isNotEmpty() && !state.probesDone) PButton(
+                            "正在测速…",
+                            onClick = {},
+                            enabled = false,
+                            icon = R.drawable.ic_radar,
+                            large = true,
+                            modifier = Modifier.fillMaxWidth().height(52.dp),
+                        ) else PButton(
+                            "立即更新",
+                            onClick = { ctrl.startUpdate() },
+                            icon = R.drawable.ic_bolt,
+                            large = true,
+                            modifier = Modifier.fillMaxWidth().height(52.dp).testTag("updateStart"),
                         )
                         UpdatePhase.PROBING -> PButton(
                             "正在测速…",
@@ -349,12 +364,15 @@ private fun MirrorRow(p: MirrorProbe, selected: Boolean) {
                 ProbeState.WAITING -> "等待"
                 ProbeState.TESTING -> "测速中…"
                 ProbeState.OK -> UpdateUtil.fmtSpeed(p.speed)
-                ProbeState.FAILED -> "不可用"
+                ProbeState.FAILED -> p.error?.takeIf { it.isNotBlank() }?.take(16) ?: "不可用"
             },
             fontSize = 11.sp,
             fontWeight = if (p.state == ProbeState.OK) FontWeight.Bold else FontWeight.Normal,
             fontFamily = FontFamily.Monospace,
             color = if (p.state == ProbeState.OK) pal.primary else pal.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.widthIn(max = 96.dp),
         )
     }
 }

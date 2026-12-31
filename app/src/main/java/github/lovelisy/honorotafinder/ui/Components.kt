@@ -173,6 +173,8 @@ fun FilterChip(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+    centered: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
     val pal = LocalPalette.current
@@ -184,9 +186,9 @@ fun FilterChip(
         modifier = modifier,
     ) {
         Row(
-            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            if (centered) Modifier.fillMaxWidth().padding(contentPadding) else Modifier.padding(contentPadding),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            horizontalArrangement = if (centered) Arrangement.Center else Arrangement.spacedBy(5.dp),
             content = content,
         )
     }

@@ -61,10 +61,16 @@ data class UpdateState(
     val total: Long = 0L,
     val speed: Long = 0L,
     val apkPath: String = "",
+    val probesDone: Boolean = false,
 ) {
-    /** 已检测到比当前更新的版本：界面必须显示不可取消的强制更新弹窗。 */
+    /** 已检测到比当前更新的版本：界面必须显示不可取消的强制更新弹窗（等待测速完成期间暂不显示）。 */
     val mandatory: Boolean
-        get() = info != null && phase != UpdatePhase.IDLE && phase != UpdatePhase.CHECKING && phase != UpdatePhase.UP_TO_DATE
+        get() = info != null && phase != UpdatePhase.IDLE && phase != UpdatePhase.CHECKING &&
+            phase != UpdatePhase.UP_TO_DATE && (phase != UpdatePhase.AVAILABLE || probesDone)
+
+    /** 检测到新版本但后台测速尚未完成：此时不显示弹窗，也不应误弹公告。 */
+    val waitingProbes: Boolean
+        get() = info != null && phase == UpdatePhase.AVAILABLE && !probesDone
 
     val chosen: MirrorProbe? get() = probes.firstOrNull { it.id == chosenId }
 }
@@ -179,13 +185,31 @@ object UpdateUtil {
 
 /** 下载源：GitHub 直连 + 国内可用的 GitHub 加速镜像。 */
 object UpdateSources {
-    data class Mirror(val id: String, val label: String, val prefix: String)
+    data class Mirror(val id: String, val label: String, val prefix: String) {
+        /**
+         * 把 GitHub 原始链接转成该镜像的加速地址：
+         * - 空前缀：直连，原样返回；
+         * - Xget（xuc）：`https://github.com/...` → `https://xget.xi-xu.me/gh/...`；
+         * - 其余代理：直接把原链接拼在前缀后面（如 `https://gh-proxy.com/https://github.com/...`）。
+         * 非 GitHub 链接（例如 api.github.com）原样返回，避免被拼成无效地址。
+         */
+        fun accelerate(url: String): String {
+            if (prefix.isEmpty()) return url
+            if (prefix == XGET_PREFIX) {
+                return if (url.startsWith(GITHUB_PREFIX)) prefix + url.removePrefix(GITHUB_PREFIX) else url
+            }
+            return prefix + url
+        }
+    }
 
     /** 默认镜像模式：自动测速选最快。 */
     const val MIRROR_AUTO = "auto"
 
     const val REPO_API = "https://api.github.com/repos/lovelisy/HonorOtaFinder/releases/latest"
     const val GH_PROXY = "https://gh-proxy.com/"
+
+    private const val GITHUB_PREFIX = "https://github.com/"
+    private const val XGET_PREFIX = "https://xget.xi-xu.me/gh/"
 
     /** GitHub API 候选：直连优先，失败回退镜像。 */
     val API_CANDIDATES = listOf(
@@ -196,13 +220,14 @@ object UpdateSources {
     val MIRRORS = listOf(
         Mirror("github", "GitHub 直连", ""),
         Mirror("ghproxy", "gh-proxy 镜像", "https://gh-proxy.com/"),
+        Mirror("xuc", "xuc 镜像（Xget）", XGET_PREFIX),
         Mirror("ghfast", "ghfast 镜像", "https://ghfast.top/"),
         Mirror("ghproxy-net", "ghproxy.net 镜像", "https://ghproxy.net/"),
         Mirror("moeyy", "moeyy 镜像", "https://github.moeyy.xyz/"),
     )
 
     fun mirrorProbes(original: String, mirrors: List<Mirror> = MIRRORS): List<MirrorProbe> = mirrors.map { m ->
-        MirrorProbe(m.id, m.label, if (m.prefix.isEmpty()) original else m.prefix + original)
+        MirrorProbe(m.id, m.label, m.accelerate(original))
     }
 
     /** 按 id 找固定镜像；auto 或未知 id 返回 null（表示自动）。 */
@@ -285,106 +310,77 @@ class UpdateController(
                 return@launch
             }
             val cached = withContext(Dispatchers.IO) { cachedApk(info) }
+            if (cached != null) {
+                state = UpdateState(
+                    phase = UpdatePhase.READY,
+                    info = info,
+                    apkPath = cached.absolutePath,
+                    total = cached.length(),
+                    done = cached.length(),
+                    progress = 1f,
+                    probesDone = true,
+                )
+                return@launch
+            }
+            val all = UpdateSources.mirrorProbes(info.apkUrl, mirrors)
+            val fixedId = UpdateSources.mirrorById(mirrorMode)?.id
             state = UpdateState(
-                phase = if (cached != null) UpdatePhase.READY else UpdatePhase.AVAILABLE,
+                phase = UpdatePhase.AVAILABLE,
                 info = info,
-                apkPath = cached?.absolutePath ?: "",
-                total = cached?.length() ?: info.apkSize,
-                done = cached?.length() ?: 0L,
-                progress = if (cached != null) 1f else 0f,
+                probes = all,
+                total = info.apkSize,
             )
+            // 检测到新版本后立刻后台测速：所有下载源测完后才显示强制更新弹窗，点「立即更新」直接开始下载
+            job?.cancel()
+            job = scope.launch {
+                try {
+                    measureAll(all, fixedId)
+                } catch (ce: CancellationException) {
+                    throw ce
+                } catch (_: Exception) {
+                }
+                if (state.phase == UpdatePhase.AVAILABLE) {
+                    // 异常中断时把未出结果的源标为失败，避免弹窗停在「等待 / 测速中」
+                    val settled = state.probes.map {
+                        if (it.state == ProbeState.WAITING || it.state == ProbeState.TESTING)
+                            it.copy(state = ProbeState.FAILED, error = it.error ?: "测速中断") else it
+                    }
+                    state = state.copy(probes = settled, probesDone = true)
+                }
+            }
         }
     }
 
-    /** 开始更新：并发测速所有下载源 → 选最快源下载 → 失败自动切换下一源。 */
+    /** 开始更新：已有测速结果时直接下载；否则先测速，再从快到慢尝试各下载源，失败自动切换下一源。 */
     fun startUpdate() {
         val info = state.info ?: return
         if (state.phase == UpdatePhase.PROBING || state.phase == UpdatePhase.DOWNLOADING) return
         if (state.phase == UpdatePhase.READY && state.apkPath.isNotEmpty() && File(state.apkPath).isFile) return
         job?.cancel()
         val all = UpdateSources.mirrorProbes(info.apkUrl, mirrors)
+        if (state.phase == UpdatePhase.AVAILABLE && state.probesDone && state.probes.isNotEmpty()) {
+            // 后台测速已完成：直接进入下载，不再等待测速
+            job = scope.launch {
+                try {
+                    downloadBest(info, all)
+                } catch (ce: CancellationException) {
+                    throw ce
+                } catch (e: Exception) {
+                    state = state.copy(phase = UpdatePhase.FAILED, error = e.message ?: e.javaClass.simpleName)
+                }
+            }
+            return
+        }
         val fixedId = UpdateSources.mirrorById(mirrorMode)?.id
         state = state.copy(
-            phase = UpdatePhase.PROBING, error = null, probes = all, chosenId = "",
+            phase = UpdatePhase.PROBING, error = null, probes = all, probesDone = false, chosenId = "",
             progress = 0f, done = 0L, total = info.apkSize, speed = 0L, apkPath = "",
         )
         job = scope.launch {
             try {
-                // 1) 测速：自动模式并发测所有源；固定镜像先单独测它，失败再回退测其余源
-                suspend fun measure(list: List<MirrorProbe>) {
-                    coroutineScope {
-                        for (p in list) launch {
-                            state = state.copy(
-                                probes = state.probes.map { if (it.id == p.id) it.copy(state = ProbeState.TESTING) else it },
-                            )
-                            val r = withContext(Dispatchers.IO) { probeMirror(p.url) }
-                            val done = p.copy(
-                                speed = r.speed,
-                                latencyMs = r.latencyMs,
-                                state = if (r.ok) ProbeState.OK else ProbeState.FAILED,
-                                error = r.error,
-                            )
-                            state = state.copy(
-                                probes = state.probes.map { if (it.id == p.id) done else it },
-                            )
-                        }
-                    }
-                }
-                val fixedProbe = all.firstOrNull { it.id == fixedId }
-                if (fixedProbe != null) {
-                    measure(listOf(fixedProbe))
-                    if (state.probes.firstOrNull { it.id == fixedId }?.state != ProbeState.OK) {
-                        // 固定镜像不可用：自动回退测其余下载源
-                        measure(all.filter { it.id != fixedId })
-                    }
-                } else {
-                    measure(all)
-                }
-                val okSources = state.probes.filter { it.state == ProbeState.OK }.sortedByDescending { it.speed }
-                if (okSources.isEmpty()) {
-                    state = state.copy(phase = UpdatePhase.FAILED, error = "所有下载源测速失败，请检查网络后重试")
-                    return@launch
-                }
-                // 2) 按测速结果从快到慢依次尝试下载
-                for (m in okSources) {
-                    state = state.copy(
-                        phase = UpdatePhase.DOWNLOADING, chosenId = m.id,
-                        progress = 0f, done = 0L, total = info.apkSize, speed = 0L, error = null,
-                    )
-                    val doneA = AtomicLong(0)
-                    val totalA = AtomicLong(info.apkSize)
-                    val speedA = AtomicLong(0)
-                    val ticker = launch {
-                        while (isActive) {
-                            delay(160)
-                            val d = doneA.get()
-                            val t = totalA.get()
-                            state = state.copy(
-                                done = d,
-                                total = if (t > 0) t else d,
-                                progress = if (t > 0) (d.toDouble() / t).coerceIn(0.0, 1.0).toFloat() else 0f,
-                                speed = speedA.get(),
-                            )
-                        }
-                    }
-                    val file = try {
-                        withContext(Dispatchers.IO) { downloadFrom(info, m, doneA, totalA, speedA) }
-                    } finally {
-                        ticker.cancel()
-                    }
-                    if (file != null) {
-                        state = state.copy(
-                            phase = UpdatePhase.READY,
-                            apkPath = file.absolutePath,
-                            done = file.length(),
-                            total = file.length(),
-                            progress = 1f,
-                            speed = 0L,
-                        )
-                        return@launch
-                    }
-                }
-                state = state.copy(phase = UpdatePhase.FAILED, error = "下载失败，已尝试全部可用下载源")
+                measureAll(all, fixedId)
+                state = state.copy(probesDone = true)
+                downloadBest(info, all)
             } catch (ce: CancellationException) {
                 throw ce
             } catch (e: Exception) {
@@ -393,11 +389,102 @@ class UpdateController(
         }
     }
 
+    /** 并发测速：自动模式测所有源；固定镜像先单独测它，失败再回退测其余源。 */
+    private suspend fun measureAll(all: List<MirrorProbe>, fixedId: String?) {
+        val fixedProbe = all.firstOrNull { it.id == fixedId }
+        if (fixedProbe != null) {
+            measureProbes(listOf(fixedProbe))
+            if (state.probes.firstOrNull { it.id == fixedId }?.state != ProbeState.OK) {
+                measureProbes(all.filter { it.id != fixedId })
+            }
+        } else {
+            measureProbes(all)
+        }
+    }
+
+    private suspend fun measureProbes(list: List<MirrorProbe>) {
+        coroutineScope {
+            for (p in list) launch {
+                state = state.copy(
+                    probes = state.probes.map { if (it.id == p.id) it.copy(state = ProbeState.TESTING) else it },
+                )
+                val r = withContext(Dispatchers.IO) { probeMirror(p.url) }
+                val done = p.copy(
+                    speed = r.speed,
+                    latencyMs = r.latencyMs,
+                    state = if (r.ok) ProbeState.OK else ProbeState.FAILED,
+                    error = r.error,
+                )
+                state = state.copy(
+                    probes = state.probes.map { if (it.id == p.id) done else it },
+                )
+            }
+        }
+    }
+
+    /** 按测速结果下载：可用源按速度降序，测速失败的源按原顺序兜底。 */
+    private suspend fun downloadBest(info: UpdateInfo, all: List<MirrorProbe>) {
+        val okSources = state.probes.filter { it.state == ProbeState.OK }.sortedByDescending { it.speed }
+        // 测速失败的源也作为兜底候选：代理首包慢 / 测速被限流时，实际下载仍可能成功
+        val failedSources = all.filter { src ->
+            state.probes.firstOrNull { it.id == src.id }?.state != ProbeState.OK
+        }
+        val candidates = okSources + failedSources
+        if (candidates.isEmpty()) {
+            state = state.copy(phase = UpdatePhase.FAILED, error = "所有下载源测速失败，请检查网络后重试")
+            return
+        }
+        for (m in candidates) {
+            state = state.copy(
+                phase = UpdatePhase.DOWNLOADING, chosenId = m.id,
+                progress = 0f, done = 0L, total = info.apkSize, speed = 0L, error = null,
+            )
+            val doneA = AtomicLong(0)
+            val totalA = AtomicLong(info.apkSize)
+            val speedA = AtomicLong(0)
+            val file = coroutineScope {
+                val ticker = launch {
+                    while (isActive) {
+                        delay(160)
+                        val d = doneA.get()
+                        val t = totalA.get()
+                        state = state.copy(
+                            done = d,
+                            total = if (t > 0) t else d,
+                            progress = if (t > 0) (d.toDouble() / t).coerceIn(0.0, 1.0).toFloat() else 0f,
+                            speed = speedA.get(),
+                        )
+                    }
+                }
+                try {
+                    withContext(Dispatchers.IO) { downloadFrom(info, m, doneA, totalA, speedA) }
+                } catch (ce: CancellationException) {
+                    throw ce
+                } catch (_: Exception) {
+                    null
+                } finally {
+                    ticker.cancel()
+                }
+            }
+            if (file != null) {
+                state = state.copy(
+                    phase = UpdatePhase.READY,
+                    apkPath = file.absolutePath,
+                    done = file.length(),
+                    total = file.length(),
+                    progress = 1f,
+                    speed = 0L,
+                )
+                return
+            }
+        }
+        state = state.copy(phase = UpdatePhase.FAILED, error = "下载失败，已尝试全部可用下载源")
+    }
+
     /** GitHub API 候选：设置了固定镜像时先试该镜像，再按默认候选回退。 */
     private fun candidateApis(): List<String> {
         val fixed = mirrors.firstOrNull { it.id == mirrorMode } ?: return apiCandidates
-        if (fixed.prefix.isEmpty()) return apiCandidates
-        return (listOf(fixed.prefix + UpdateSources.REPO_API) + apiCandidates).distinct()
+        return (listOf(fixed.accelerate(UpdateSources.REPO_API)) + apiCandidates).distinct()
     }
 
     private fun fetchLatestRaw(url: String): String? {
@@ -424,7 +511,7 @@ class UpdateController(
 
     private data class ProbeResult(val ok: Boolean, val speed: Long, val latencyMs: Long, val error: String? = null)
 
-    /** 对一个下载源做 256KB Range 测速；读满 256KB 或 4 秒即止。 */
+    /** 对一个下载源做 256KB Range 测速；读满 256KB 或 5 秒即止。 */
     private fun probeMirror(url: String): ProbeResult {
         val want = 256 * 1024
         var conn: HttpURLConnection? = null
@@ -432,8 +519,8 @@ class UpdateController(
         try {
             conn = (URL(url).openConnection() as HttpURLConnection).apply {
                 instanceFollowRedirects = true
-                connectTimeout = 4000
-                readTimeout = 5000
+                connectTimeout = 6000
+                readTimeout = 8000
                 setRequestProperty("User-Agent", DlController.UA)
                 setRequestProperty("Accept-Encoding", "identity")
                 setRequestProperty("Range", "bytes=0-${want - 1}")
@@ -447,14 +534,15 @@ class UpdateController(
             var read = 0L
             conn.inputStream.use { input ->
                 val buf = ByteArray(16 * 1024)
-                val deadline = System.nanoTime() + 4_000_000_000L
+                val deadline = System.nanoTime() + 5_000_000_000L
                 while (read < want && System.nanoTime() < deadline) {
                     val n = input.read(buf, 0, minOf(buf.size.toLong(), want - read).toInt())
                     if (n < 0) break
                     read += n
                 }
             }
-            if (read < 32 * 1024) return ProbeResult(false, 0L, latency, "数据过少")
+            // 代理首包慢时只要读到有效数据就算可用（速度低只会排在后面），避免误判为不可用
+            if (read < 8 * 1024) return ProbeResult(false, 0L, latency, "数据过少")
             val elapsed = max(1L, System.nanoTime() - t1)
             val speed = (read * 1_000_000_000L) / elapsed
             return ProbeResult(true, speed, latency)

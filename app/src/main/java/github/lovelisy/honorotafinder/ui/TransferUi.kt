@@ -11,7 +11,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -71,6 +70,7 @@ import github.lovelisy.honorotafinder.data.ExPart
 import github.lovelisy.honorotafinder.data.ExPhase
 import github.lovelisy.honorotafinder.data.ExState
 import github.lovelisy.honorotafinder.data.StoragePaths
+import github.lovelisy.honorotafinder.data.ZipNaming
 import github.lovelisy.honorotafinder.data.fmtCount
 import github.lovelisy.honorotafinder.data.fmtSize
 import github.lovelisy.honorotafinder.data.formatTime
@@ -609,16 +609,18 @@ private fun ThreadCard(store: AppStore) {
             modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
         )
         Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             for (n in listOf(8, 16, 32, 64, 128, 256)) {
                 FilterChip(
                     selected = conns == n,
                     onClick = { store.dl.setThreads(n) },
-                    modifier = Modifier.testTag("connPreset_$n"),
+                    modifier = Modifier.weight(1f).testTag("connPreset_$n"),
+                    contentPadding = PaddingValues(horizontal = 2.dp, vertical = 8.dp),
+                    centered = true,
                 ) {
-                    Text("$n", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text("$n", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
             }
         }
@@ -734,6 +736,7 @@ private fun ThreadSlider(value: Int, onChange: (Int) -> Unit, modifier: Modifier
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DownloadedRow(f: DlFile, modifier: Modifier = Modifier, onParse: () -> Unit, onDelete: () -> Unit) {
     val pal = LocalPalette.current
@@ -750,9 +753,40 @@ private fun DownloadedRow(f: DlFile, modifier: Modifier = Modifier, onParse: () 
             }
             Spacer(Modifier.width(9.dp))
             Column(Modifier.weight(1f)) {
-                Text(f.name, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace, color = pal.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.height(2.dp))
-                Text("${fmtSize(f.size)} · ${formatTime(f.mtime)}", fontSize = 10.5.sp, color = pal.onSurfaceVariant, maxLines = 1)
+                val parts = ZipNaming.splitName(f.name)
+                if (parts != null) {
+                    // 新命名较长：第一行只放分区/版本尾段，第二行单独显示机型与内核，避免整串被省略
+                    Text(
+                        parts.tail,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        fontFamily = FontFamily.Monospace,
+                        color = pal.onSurface,
+                        lineHeight = 15.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.height(3.dp))
+                    // 机型与内核各自成段，空间不足时整段换行，不会把 `·` 或字符串截断
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                    ) {
+                        NameSeg(parts.model)
+                        NameSeg(parts.kernel)
+                    }
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        "${fmtSize(f.size)} · ${formatTime(f.mtime)}",
+                        fontSize = 10.5.sp,
+                        color = pal.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                } else {
+                    Text(f.name, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace, color = pal.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.height(2.dp))
+                    Text("${fmtSize(f.size)} · ${formatTime(f.mtime)}", fontSize = 10.5.sp, color = pal.onSurfaceVariant, maxLines = 1)
+                }
             }
             Spacer(Modifier.width(4.dp))
             // 分区提取包不能再当整包 payload 解析，改为展示「分区包」标签
@@ -772,10 +806,27 @@ private fun DownloadedRow(f: DlFile, modifier: Modifier = Modifier, onParse: () 
     }
 }
 
+@Composable
+private fun NameSeg(text: String) {
+    val pal = LocalPalette.current
+    Text(
+        text,
+        fontSize = 9.5.sp,
+        fontFamily = FontFamily.Monospace,
+        color = pal.onSurfaceVariant,
+        lineHeight = 11.sp,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier
+            .clip(RoundedCornerShape(5.dp))
+            .background(pal.panel2)
+            .padding(horizontal = 5.dp, vertical = 2.dp),
+    )
+}
+
 // =====================================================================
 // 解析页（下载页内的二级页面）
 // =====================================================================
-
 @Composable
 fun ParseScreen(store: AppStore, onCopy: (String, String) -> Unit, onRequestStorage: () -> Unit) {
     val pal = LocalPalette.current

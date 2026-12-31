@@ -342,7 +342,7 @@ fun App(
             store.select(p)
             if (!wide) detailOpen = true
         })
-        if (store.annOpen && !store.updater.state.mandatory) AnnounceDialog(store)
+        if (store.annOpen && !store.updater.state.mandatory && !store.updater.state.waitingProbes) AnnounceDialog(store)
         if (store.dlAsk != null) DownloadAskDialog(store)
         // 检测到新版本：不可取消的强制更新弹窗（盖在最上层）
         if (store.updater.state.mandatory) UpdateDialog(store.updater, onInstallApk)

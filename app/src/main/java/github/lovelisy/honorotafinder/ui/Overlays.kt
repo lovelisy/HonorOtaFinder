@@ -450,6 +450,13 @@ fun MoreSheet(
         MoreItem(R.drawable.ic_palette, "配色方案", trailing = accentLabel(store.accent)) {
             onAccent()
         }
+        MoreItem(R.drawable.ic_system_update_alt, "检查更新", trailing = "v${store.updater.currentVersion}", testTag = "moreUpdate") {
+            onDismiss()
+            store.updater.check(manual = true)
+        }
+        MoreItem(R.drawable.ic_swap_horiz, "GitHub 镜像", trailing = store.updater.mirrorLabel, testTag = "moreMirror") {
+            onMirror()
+        }
         MoreItem(R.drawable.ic_refresh, "重新拉取数据", testTag = "moreRefresh") {
             onDismiss()
             onRefresh()
@@ -457,13 +464,6 @@ fun MoreSheet(
         MoreItem(R.drawable.ic_code, "项目仓库", testTag = "moreRepo") {
             onDismiss()
             onOpenUrl("https://github.com/lovelisy/HonorOtaFinder")
-        }
-        MoreItem(R.drawable.ic_system_update_alt, "检查更新", trailing = "v${store.updater.currentVersion}", testTag = "moreUpdate") {
-            onDismiss()
-            store.updater.check(manual = true)
-        }
-        MoreItem(R.drawable.ic_swap_horiz, "GitHub 镜像", trailing = store.updater.mirrorLabel, testTag = "moreMirror") {
-            onMirror()
         }
         Spacer(Modifier.height(4.dp))
     }
