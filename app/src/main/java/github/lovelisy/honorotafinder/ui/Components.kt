@@ -162,7 +162,7 @@ fun Tag(
             horizontalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             if (icon != null) AppIcon(icon, null, fg, size = 11.dp)
-            Text(text, color = fg, fontSize = fontSize.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, lineHeight = 13.sp)
+            Text(text, color = fg, fontSize = fontSize.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, lineHeight = 13.sp, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -231,10 +231,12 @@ fun PButton(
         contentColor = if (enabled) fg else fg.copy(alpha = 0.5f),
         border = border?.let { BorderStroke(1.dp, it) },
         interactionSource = src,
-        modifier = modifier.graphicsLayer {
-            scaleX = scale
-            scaleY = scale
-        },
+        modifier = modifier
+            .heightIn(min = if (dense) 36.dp else 44.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            },
     ) {
         Row(
             Modifier.padding(
@@ -253,6 +255,7 @@ fun PButton(
                 fontSize = if (dense) 12.sp else if (large) 15.5.sp else 13.sp,
                 fontWeight = if (large) FontWeight.Bold else FontWeight.SemiBold,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

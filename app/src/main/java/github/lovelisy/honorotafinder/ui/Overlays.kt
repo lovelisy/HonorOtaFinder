@@ -114,7 +114,14 @@ private fun GroupLabel(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ChooseChip(selected: Boolean, onClick: () -> Unit, label: String, count: String? = null, modifier: Modifier = Modifier) {
+private fun ChooseChip(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: String,
+    count: String? = null,
+    modifier: Modifier = Modifier,
+    fillWidth: Boolean = false,
+) {
     val pal = LocalPalette.current
     Surface(
         onClick = onClick,
@@ -125,13 +132,28 @@ private fun ChooseChip(selected: Boolean, onClick: () -> Unit, label: String, co
         modifier = modifier,
     ) {
         Row(
-            Modifier.padding(horizontal = 11.dp, vertical = 8.dp),
+            Modifier
+                .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier)
+                .padding(horizontal = 11.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(label, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // 等宽场景下标签占满剩余宽度后省略，计数固定在右侧不被挤掉
+            Text(
+                label,
+                fontSize = 12.5.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = if (fillWidth) Modifier.weight(1f) else Modifier,
+            )
             if (count != null) {
-                Text(count, fontSize = 10.5.sp, color = (if (selected) pal.onPrimaryContainer else pal.onSurfaceVariant).copy(alpha = 0.8f))
+                Text(
+                    count,
+                    fontSize = 10.5.sp,
+                    maxLines = 1,
+                    color = (if (selected) pal.onPrimaryContainer else pal.onSurfaceVariant).copy(alpha = 0.8f),
+                )
             }
         }
     }
@@ -281,6 +303,7 @@ fun FilterSheet(store: AppStore, onDismiss: () -> Unit) {
                                 label = e.key,
                                 count = "${e.value}",
                                 modifier = Modifier.weight(1f),
+                                fillWidth = true,
                             )
                         }
                         if (pair.size == 1) Spacer(Modifier.weight(1f))
@@ -741,6 +764,7 @@ private fun ColumnScope.DetailBody(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ColumnScope.DetailBodyInner(
     p: Pkg,
@@ -760,7 +784,10 @@ private fun ColumnScope.DetailBodyInner(
             Column(Modifier.weight(1f)) {
                 Text(p.verText, fontSize = 24.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = pal.onSurface)
                 Spacer(Modifier.height(6.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
                     if (p.dev.isNotEmpty()) Tag(p.dev, bg = pal.primaryContainer.copy(alpha = 0.72f), fg = pal.onPrimaryContainer)
                     else Tag("未知机型", bg = pal.panel2, fg = pal.onSurfaceVariant)
                     if (p.osAndroid.isNotEmpty()) Tag("Android ${p.osAndroid}", bg = pal.panel2, fg = pal.onSurfaceVariant)
@@ -986,8 +1013,11 @@ fun FindSheet(
                     if (autoKernel.isNotEmpty() && rel == autoKernel) "已自动读取，可修改" else "必填 · uname -r 第一段",
                     fontSize = 10.5.sp,
                     color = pal.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
-                Spacer(Modifier.weight(1f))
+                Spacer(Modifier.width(5.dp))
                 Text(
                     "重读本机",
                     fontSize = 11.sp,
@@ -1244,6 +1274,7 @@ private fun FindRule(num: String, text: String) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FindMatchCard(
     m: github.lovelisy.honorotafinder.data.FindKit.Match,
@@ -1263,8 +1294,16 @@ private fun FindMatchCard(
             .padding(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(p.verText, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = pal.onSurface)
-            Spacer(Modifier.weight(1f))
+            Text(
+                p.verText,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = pal.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.width(8.dp))
             Text(
                 "#${p.vid}",
                 fontSize = 11.sp,
@@ -1274,13 +1313,19 @@ private fun FindMatchCard(
             )
         }
         Spacer(Modifier.height(6.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
             if (p.dev.isNotEmpty()) Tag(p.dev, bg = pal.panel, fg = pal.onSurface)
             if (p.osAndroid.isNotEmpty()) Tag("Android ${p.osAndroid}", bg = pal.panel, fg = pal.onSurfaceVariant)
             if (p.kernel.isNotEmpty()) Tag("内核已解析", bg = pal.panel, fg = pal.onSurfaceVariant)
         }
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
             if (m.mc.isNotEmpty()) {
                 Tag(
                     if (m.chkModel) "✓ 机型 ${m.mc} +100" else "机型 ${m.mc} 未命中",
@@ -1328,9 +1373,13 @@ private fun FindMatchCard(
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).background(pal.panel).padding(horizontal = 8.dp, vertical = 6.dp),
         )
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            PButton("查看详情", onClick = { onDetail(p) }, dense = true)
-            PButton("下载全量包", onClick = { onDownload(p) }, kind = BtnKind.TONAL, dense = true)
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PButton("查看详情", onClick = { onDetail(p) }, dense = true, modifier = Modifier.weight(1f))
+            PButton("下载全量包", onClick = { onDownload(p) }, kind = BtnKind.TONAL, dense = true, modifier = Modifier.weight(1f))
             PButton("复制直链", onClick = { onCopy(p.url, "直链") }, kind = BtnKind.TEXT, dense = true)
         }
         Spacer(Modifier.height(6.dp))

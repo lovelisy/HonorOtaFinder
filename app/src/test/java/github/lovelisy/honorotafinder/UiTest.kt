@@ -157,6 +157,10 @@ class UiTest {
         // 组内应有卡片（版本 11.0.0.127，含 #983710 的版本串）
         rule.onNodeWithText("#983710").assertExists()
         assertTrue(rule.onAllNodesWithText("下载").fetchSemanticsNodes().isNotEmpty())
+        // 卡片操作行只保留 下载 / 复制链接 / 同版本；点卡片即开详情，重复的「信息」按钮已删
+        rule.onNodeWithText("复制链接").assertExists()
+        rule.onNodeWithText("同版本").assertExists()
+        rule.onNodeWithText("信息").assertDoesNotExist()
     }
 
     @Test
@@ -205,6 +209,8 @@ class UiTest {
         rule.onNodeWithText("匹配分 100", substring = true).assertExists()
         rule.onNodeWithText("#983710").assertExists()
         rule.onNodeWithText("查看详情").assertExists()
+        rule.onNodeWithText("下载全量包").assertExists()
+        rule.onNodeWithText("复制直链").assertExists()
 
         // 查看详情 -> 详情 sheet
         rule.onNodeWithText("查看详情").performClick()

@@ -27,6 +27,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -694,6 +696,7 @@ private fun HeroSearch(store: AppStore, onFind: () -> Unit) {
 // 数据概览
 // =====================================================================
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun InsightsSection(store: AppStore, rows: List<Pkg>, onVer: () -> Unit, onSort: () -> Unit, onExport: () -> Unit) {
     val pal = LocalPalette.current
@@ -761,16 +764,12 @@ private fun InsightsSection(store: AppStore, rows: List<Pkg>, onVer: () -> Unit,
         Spacer(Modifier.height(10.dp))
         DividerH(color = pal.hair)
         Spacer(Modifier.height(10.dp))
-        Row(
+        // 筛选胶囊自动换行：不再因单行放不下而在右侧裁掉半个「新增」按钮和数量
+        FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Row(
-                Modifier.weight(1f).horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
             FilterChip(selected = store.major != null, onClick = onVer, modifier = Modifier.testTag("verChip")) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("版本", fontSize = 11.sp, color = LocalPalette.current.onSurfaceVariant)
@@ -798,7 +797,6 @@ private fun InsightsSection(store: AppStore, rows: List<Pkg>, onVer: () -> Unit,
                     Text("新增", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
                     Text("$newCount", fontSize = 10.5.sp, color = LocalPalette.current.onSurfaceVariant)
                 }
-            }
             }
         }
     }
@@ -1011,7 +1009,7 @@ private fun NewBanner(store: AppStore, onScrollList: () -> Unit) {
             store.resetListWindow()
             store.newBannerOn = false
             onScrollList()
-        }, kind = BtnKind.TONAL, dense = true)
+        }, kind = BtnKind.OUTLINED, dense = true)
         Spacer(Modifier.width(4.dp))
         PButton("知道了", onClick = { store.newBannerOn = false }, kind = BtnKind.TEXT, dense = true)
     }
@@ -1195,10 +1193,9 @@ private fun PkgCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
             ) {
-                PButton("下载", onClick = { store.askDownload(p) }, icon = R.drawable.ic_download, dense = true)
-                PButton("复制链接", onClick = { onCopy(p.url, "直链") }, icon = R.drawable.ic_content_copy, kind = BtnKind.TONAL, dense = true)
-                PButton("信息", onClick = onClick, icon = R.drawable.ic_info, kind = BtnKind.TEXT, dense = true)
-                Spacer(Modifier.weight(1f))
+                // 点卡片本身就是看详情，「信息」按钮与点击重复，删除后三个按钮等宽排布不会溢出
+                PButton("下载", onClick = { store.askDownload(p) }, icon = R.drawable.ic_download, dense = true, modifier = Modifier.weight(1f))
+                PButton("复制链接", onClick = { onCopy(p.url, "直链") }, icon = R.drawable.ic_content_copy, kind = BtnKind.TONAL, dense = true, modifier = Modifier.weight(1f))
                 PButton("同版本", onClick = { onJump(p) }, icon = R.drawable.ic_filter_alt, kind = BtnKind.TEXT, dense = true)
             }
             Spacer(Modifier.height(4.dp))
@@ -1325,7 +1322,7 @@ private fun Dock(
         } else {
             // 首页：原来的悬浮工具条（回顶 / 筛选 / 视图 / 下载 / 更多）＋ 找包
             Row(
-                Modifier.padding(6.dp),
+                Modifier.padding(6.dp).horizontalScroll(rememberScrollState()),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconAction(R.drawable.ic_arrow_upward, "回到顶部", onTop, tint = pal.onSurfaceVariant, size = 44.dp, iconSize = 22.dp)

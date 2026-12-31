@@ -17,6 +17,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -511,7 +513,7 @@ private fun ActiveTaskCard(store: AppStore, t: DlTask, onRequestStorage: () -> U
                 t.total > 0 -> "剩余 ${fmtSize((t.total - t.done).coerceAtLeast(0))}"
                 else -> null
             }
-            if (trailing != null) Text(trailing, fontSize = 10.5.sp, color = pal.onSurfaceVariant, maxLines = 1)
+            if (trailing != null) Text(trailing, fontSize = 10.5.sp, color = pal.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (t.error != null && t.status == DlStatus.FAILED) {
             Spacer(Modifier.height(9.dp))
@@ -902,6 +904,7 @@ fun ParseScreen(store: AppStore, onCopy: (String, String) -> Unit, onRequestStor
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FirmwareInfoCard(st: ExState) {
     val pal = LocalPalette.current
@@ -918,11 +921,16 @@ private fun FirmwareInfoCard(st: ExState) {
                 Text("固件信息", fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = pal.onSurface)
                 Text("${fmtSize(st.fileSize)} · ${st.partitions.size} 个分区", fontSize = 10.5.sp, color = pal.onSurfaceVariant)
             }
-            if (st.remote) {
-                Tag("远程链接", bg = pal.primaryContainer.copy(alpha = if (pal.dark) 0.55f else 0.8f), fg = pal.onPrimaryContainer)
-                if (st.payloadVersion > 0) Spacer(Modifier.width(5.dp))
+            FlowRow(
+                modifier = Modifier.padding(start = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                if (st.remote) {
+                    Tag("远程链接", bg = pal.primaryContainer.copy(alpha = if (pal.dark) 0.55f else 0.8f), fg = pal.onPrimaryContainer)
+                }
+                if (st.payloadVersion > 0) Tag("payload v${st.payloadVersion}", bg = pal.panel2, fg = pal.onSurfaceVariant)
             }
-            if (st.payloadVersion > 0) Tag("payload v${st.payloadVersion}", bg = pal.panel2, fg = pal.onSurfaceVariant)
         }
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -950,7 +958,10 @@ private fun FirmwareInfoCard(st: ExState) {
         }
         if (st.manifestSize > 0) {
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
                 Tag("清单 ${fmtSize(st.manifestSize)}", bg = pal.panel2, fg = pal.onSurfaceVariant)
                 if (st.partitions.any { !it.supported }) {
                     Tag("含不可提取分区 ${st.partitions.count { !it.supported }} 个", bg = pal.errorContainer, fg = pal.error)
@@ -990,8 +1001,8 @@ private fun OutDirBar(st: ExState, onRequestStorage: () -> Unit) {
             Text(st.outDir, fontSize = 10.5.sp, fontFamily = FontFamily.Monospace, color = pal.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (!st.publicOut && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && st.phase != ExPhase.RUNNING) {
-            Spacer(Modifier.width(6.dp))
-            PButton("存到 Download", onClick = onRequestStorage, kind = BtnKind.TONAL, dense = true)
+            Spacer(Modifier.width(8.dp))
+            PButton("存到 Download", onClick = onRequestStorage, icon = R.drawable.ic_folder_open, kind = BtnKind.TONAL)
         }
     }
 }
@@ -1008,8 +1019,9 @@ private fun SelectionHeader(store: AppStore, st: ExState) {
             modifier = Modifier.weight(1f),
         )
         if (st.phase == ExPhase.READY) {
-            PButton("全选", onClick = { store.ex.selectAll() }, kind = BtnKind.TEXT, dense = true, modifier = Modifier.testTag("partSelectAll"))
-            PButton("清空", onClick = { store.ex.selectNone() }, kind = BtnKind.TEXT, dense = true, modifier = Modifier.testTag("partSelectNone"))
+            PButton("全选", onClick = { store.ex.selectAll() }, kind = BtnKind.TONAL, dense = true, modifier = Modifier.testTag("partSelectAll"))
+            Spacer(Modifier.width(4.dp))
+            PButton("清空", onClick = { store.ex.selectNone() }, kind = BtnKind.TONAL, dense = true, modifier = Modifier.testTag("partSelectNone"))
         }
     }
 }
@@ -1157,7 +1169,16 @@ private fun ParseActionBar(store: AppStore, st: ExState, onCopy: (String, String
                 }
                 ExPhase.RUNNING -> {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("正在下载：${st.current ?: "…"}", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = pal.onSurface, modifier = Modifier.weight(1f))
+                        Text(
+                            "正在下载：${st.current ?: "…"}",
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = pal.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Spacer(Modifier.width(6.dp))
                         Text("${(st.overall * 100).roundToInt()}%", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = pal.primary)
                     }
                     Spacer(Modifier.height(6.dp))
@@ -1166,7 +1187,13 @@ private fun ParseActionBar(store: AppStore, st: ExState, onCopy: (String, String
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("${fmtSize(st.bytesDone)} / ${fmtSize(st.bytesTotal)}", fontSize = 11.sp, color = pal.onSurfaceVariant)
                         Spacer(Modifier.weight(1f))
-                        Text("${st.current ?: ""} ${(st.partProgress * 100).roundToInt()}%", fontSize = 11.sp, color = pal.onSurfaceVariant)
+                        Text(
+                            "${st.current ?: ""} ${(st.partProgress * 100).roundToInt()}%",
+                            fontSize = 11.sp,
+                            color = pal.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                     Spacer(Modifier.height(8.dp))
                     PButton("取消提取", onClick = { store.ex.cancel() }, kind = BtnKind.OUTLINED, modifier = Modifier.fillMaxWidth())
