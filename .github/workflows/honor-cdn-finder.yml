@@ -298,26 +298,42 @@ jobs:
       - name: Publish gh-pages
         run: |
           set -e
-          cd site
-          git init -q -b gh-pages
+          REMOTE="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          # 构建产物先挪走，再检出 gh-pages 现有分支与历史，在其上增量更新，
+          # 不再每次 git init 生成孤立提交 + 强推（否则每次都会把 favicon 等 PNG
+          # 当作新增文件重新写入一棵新树，历史里堆积重复快照）。
+          rm -rf /tmp/site-build pages
+          mv site /tmp/site-build
+          if git ls-remote --exit-code --heads "$REMOTE" gh-pages >/dev/null 2>&1; then
+            git clone -q --branch gh-pages --single-branch "$REMOTE" pages
+          else
+            git init -q -b gh-pages pages
+            git -C pages remote add origin "$REMOTE"
+          fi
+          cd pages
           git config user.name "lovelisy"
           git config user.email "182245995+lovelisy@users.noreply.github.com"
-          REMOTE="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
-          git remote add origin "$REMOTE"
-          git fetch -q --depth=1 origin gh-pages || true
-          # 保留 gh-pages 上的 web/ 源码目录（构建与发布共用），避免强推覆盖
-          if git cat-file -e FETCH_HEAD:web/build.py 2>/dev/null; then
-            git archive FETCH_HEAD web | tar -x
-          fi
-          OLD=$(git rev-parse FETCH_HEAD^{tree} 2>/dev/null || echo none)
+          # 删除上一版发布产物（保留 .git 与 web/ 源码目录），再把新构建拷进来：
+          # 同名文件（含 favicon PNG）原位替换，新内容不变时 git 不会产生改动，旧文件自动消失。
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name web -exec rm -rf {} +
+          cp -a /tmp/site-build/. .
           git add -A
-          NEW=$(git write-tree)
-          if [ "$NEW" = "$OLD" ]; then
+          if git diff --cached --quiet; then
             echo "站点内容无变化，跳过 gh-pages 推送（省一次 Pages 构建）"
             exit 0
           fi
           git commit -q -m "site: $(date -u +%FT%TZ)"
-          git push -f -q origin gh-pages
+          for i in 1 2 3 4; do
+            if git push -q origin HEAD:gh-pages; then
+              echo "pushed"
+              exit 0
+            fi
+            sleep 5
+            git fetch -q origin gh-pages
+            git rebase -q FETCH_HEAD || { git rebase --abort || true; echo "rebase 失败"; exit 1; }
+          done
+          echo "gh-pages 推送失败"
+          exit 1
 
       - name: Summary
         if: always()
