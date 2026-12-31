@@ -3,6 +3,6 @@
   "title": "v2.9.0 强制更新上线",
   "date": "2027-01-01",
   "tag": "更新",
-  "body": "HonorOtaFinder Android v2.9.0 已发布，旧版本将自动检测并强制更新：\n• 固件提取 ZIP 改名：以「机型-内核版本」开头，如 LGN-AN00-6.12.38-android16_boot.zip\n• 新增强制更新：从 GitHub 检测新版本，不可取消，安装包校验 SHA-256\n• 更新包下载自动测试各下载源速度，选择最快的 GitHub 镜像加速\n• 更多菜单新增「检查更新」与「GitHub 镜像」设置（默认自动）\nAPK 下载：https://github.com/lovelisy/HonorOtaFinder/releases/latest\n应用源码：https://github.com/lovelisy/HonorOtaFinder/tree/app",
-  "html": "<b>HonorOtaFinder Android v2.9.0 已发布，旧版本将自动检测并强制更新：</b>\n• 固件提取 ZIP 改名：以「机型-内核版本」开头，如 LGN-AN00-6.12.38-android16_boot.zip\n• 新增强制更新：从 GitHub 检测新版本，不可取消，安装包校验 SHA-256\n• 更新包下载自动测试各下载源速度，选择最快的 GitHub 镜像加速\n• 更多菜单新增「检查更新」与「GitHub 镜像」设置（默认自动）\nAPK 下载：<a href=\"https://github.com/lovelisy/HonorOtaFinder/releases/latest\" target=\"_blank\" rel=\"noopener\">GitHub Releases 下载页</a>\n应用源码：<a href=\"https://github.com/lovelisy/HonorOtaFinder/tree/app\" target=\"_blank\" rel=\"noopener\">app 分支源码</a>"
+  "body": "HonorOtaFinder Android v2.9.0 已发布，旧版本将自动检测并强制更新：\n• 固件提取 ZIP 改名：以「机型-内核版本」开头，如 LGN-AN00-6.12.38-android16_boot.zip\n• 新增强制更新：从 GitHub 检测新版本，不可取消，安装包校验 SHA-256\n• 更新包下载自动测试各下载源速度，选择最快的 GitHub 镜像加速\n• 更多菜单新增「检查更新」与「GitHub 镜像」设置（默认自动）\nAPK 下载：https://github.com/lovelisy/HonorOtaFinder/releases/latest",
+  "html": "<b>HonorOtaFinder Android v2.9.0 已发布，旧版本将自动检测并强制更新：</b>\n• 固件提取 ZIP 改名：以「机型-内核版本」开头，如 LGN-AN00-6.12.38-android16_boot.zip\n• 新增强制更新：从 GitHub 检测新版本，不可取消，安装包校验 SHA-256\n• 更新包下载自动测试各下载源速度，选择最快的 GitHub 镜像加速\n• 更多菜单新增「检查更新」与「GitHub 镜像」设置（默认自动）\nAPK 下载：<a href=\"https://github.com/lovelisy/HonorOtaFinder/releases/latest\" target=\"_blank\" rel=\"noopener\">GitHub Releases 下载页</a>"
 }
