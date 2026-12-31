@@ -14,7 +14,7 @@
 
 荣耀 OTA 全量包索引站：自动扫描荣耀 OTA CDN，记录全量包元数据并提取内核版本；支持按 MagicOS 版本、机型与内核筛选、排序及直链下载，内置「一键找包」。
 
-Android 应用版见 [Releases](https://github.com/lovelisy/HonorOtaFinder/releases/latest)，源码位于 `app` 分支，支持筛选排序、一键找包、固件取分区与下载管理。
+Android 应用版（Kotlin + Jetpack Compose + Material 3，单 Activity、纯 Compose 界面）见 [Releases](https://github.com/lovelisy/HonorOtaFinder/releases/latest)，源码位于 `app` 分支，支持筛选排序、一键找包、固件取分区与下载管理。
 
 ## 数据与工作流
 
