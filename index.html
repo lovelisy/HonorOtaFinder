@@ -3371,11 +3371,17 @@ function restoreFromHash() {
 
 /* ===== 公告：内容来自 web/announcement.json，内容变化即重新提醒 ===== */
 const DEMO_ANN = {
-  id: "release-2027-01-01-app",
-  title: "Android 应用版上线",
+  id: "release-2027-01-01-app-2.9.0",
+  title: "v2.9.0 强制更新上线",
   date: "2027-01-01",
-  tag: "应用",
-  html: "<b>HonorOtaFinder Android 原生应用版正式发布（v2.8.6）：<\/b>\n• 与网页版共用每日扫描数据，支持按 MagicOS 版本、机型与内核筛选、排序及收藏\n• 内置「一键找包」：按本机系统版本、机型与内核匹配官方全量包\n• 支持解析本地或远程固件，提取指定分区并打包为单个 ZIP 保存到设备\n• 内置下载器与已下载记录管理，支持直链复制与 CSV 导出\nAPK 下载：<a href=\"https://github.com/lovelisy/HonorOtaFinder/releases/latest\" target=\"_blank\" rel=\"noopener\">https://github.com/lovelisy/HonorOtaFinder/releases/latest<\/a>\n应用源码：<a href=\"https://github.com/lovelisy/HonorOtaFinder/tree/app\" target=\"_blank\" rel=\"noopener\">https://github.com/lovelisy/HonorOtaFinder/tree/app<\/a>"
+  tag: "更新",
+  html: "<b>HonorOtaFinder Android v2.9.0 已发布，旧版本将自动检测并强制更新：<\/b>
+• 固件提取 ZIP 改名：以「机型-内核版本」开头，如 LGN-AN00-6.12.38-android16_boot.zip
+• 新增强制更新：从 GitHub 检测新版本，不可取消，安装包校验 SHA-256
+• 更新包下载自动测试各下载源速度，选择最快的 GitHub 镜像加速
+• 更多菜单新增「检查更新」与「GitHub 镜像」设置（默认自动）
+APK 下载：<a href=\"https://github.com/lovelisy/HonorOtaFinder/releases/latest\" target=\"_blank\" rel=\"noopener\">https://github.com/lovelisy/HonorOtaFinder/releases/latest<\/a>
+应用源码：<a href=\"https://github.com/lovelisy/HonorOtaFinder/tree/app\" target=\"_blank\" rel=\"noopener\">https://github.com/lovelisy/HonorOtaFinder/tree/app<\/a>"
 };
 (function annBoot() {
   /* 只记录"用户主动勾选了下次不再提醒"的公告；旧版裸 id 记录（改版时 id 未变导致新公告被吞）直接丢弃 */
