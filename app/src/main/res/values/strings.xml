@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HonorOtaFinder</string>
+    <string name="err_title">无法连接到网络</string>
+    <string name="err_desc">请检查网络后重试，页面内容需要联网加载。</string>
+    <string name="err_retry">重新加载</string>
+</resources>

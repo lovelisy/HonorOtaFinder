@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#0A59F7</color>
+    <color name="win_bg">#FBF8FF</color>
+    <color name="ink">#1A1B21</color>
+    <color name="ink2">#5A5C66</color>
+    <color name="ripple">#1F0A59F7</color>
+</resources>

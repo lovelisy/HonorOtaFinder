@@ -1,0 +1,21 @@
+# Gradle / 构建产物
+.gradle/
+build/
+app/build/
+.kotlin/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# 本机路径（Android Studio 会自动生成）
+local.properties
+
+# 签名配置（不要提交真实密码；示例见 keystore.properties.example）
+keystore.properties
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+captures/
