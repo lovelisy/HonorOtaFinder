@@ -450,31 +450,32 @@ fun MoreSheet(
         MoreItem(R.drawable.ic_palette, "配色方案", trailing = accentLabel(store.accent)) {
             onAccent()
         }
-        MoreItem(R.drawable.ic_system_update_alt, "检查更新", trailing = "v${store.updater.currentVersion}") {
-            onDismiss()
-            store.updater.check(manual = true)
-        }
-        MoreItem(R.drawable.ic_swap_horiz, "GitHub 镜像", trailing = store.updater.mirrorLabel) {
-            onMirror()
-        }
-        MoreItem(R.drawable.ic_refresh, "重新拉取数据") {
+        MoreItem(R.drawable.ic_refresh, "重新拉取数据", testTag = "moreRefresh") {
             onDismiss()
             onRefresh()
         }
-        MoreItem(R.drawable.ic_code, "项目仓库") {
+        MoreItem(R.drawable.ic_code, "项目仓库", testTag = "moreRepo") {
             onDismiss()
             onOpenUrl("https://github.com/lovelisy/HonorOtaFinder")
+        }
+        MoreItem(R.drawable.ic_system_update_alt, "检查更新", trailing = "v${store.updater.currentVersion}", testTag = "moreUpdate") {
+            onDismiss()
+            store.updater.check(manual = true)
+        }
+        MoreItem(R.drawable.ic_swap_horiz, "GitHub 镜像", trailing = store.updater.mirrorLabel, testTag = "moreMirror") {
+            onMirror()
         }
         Spacer(Modifier.height(4.dp))
     }
 }
 
 @Composable
-private fun MoreItem(icon: Int, label: String, badge: Boolean = false, trailing: String? = null, onClick: () -> Unit) {
+private fun MoreItem(icon: Int, label: String, badge: Boolean = false, trailing: String? = null, testTag: String = "", onClick: () -> Unit) {
     val pal = LocalPalette.current
     Row(
         Modifier
             .fillMaxWidth()
+            .then(if (testTag.isNotEmpty()) Modifier.testTag(testTag) else Modifier)
             .clip(RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 12.dp),

@@ -746,6 +746,12 @@ class UiTest {
         rule.onNodeWithText("检查更新").assertExists()
         rule.onNodeWithText("GitHub 镜像").assertExists()
         rule.onNodeWithText("自动").assertExists()
+        // 「检查更新」「GitHub 镜像」固定在更多菜单最下面：位于「项目仓库」之后，且镜像在最后
+        val yRepo = rule.onNodeWithTag("moreRepo").fetchSemanticsNode().boundsInRoot.top
+        val yUpdate = rule.onNodeWithTag("moreUpdate").fetchSemanticsNode().boundsInRoot.top
+        val yMirror = rule.onNodeWithTag("moreMirror").fetchSemanticsNode().boundsInRoot.top
+        assertTrue("检查更新应在项目仓库下方（$yUpdate 应大于 $yRepo）", yUpdate > yRepo)
+        assertTrue("GitHub 镜像应在检查更新下方（$yMirror 应大于 $yUpdate）", yMirror > yUpdate)
     }
 
     @Test

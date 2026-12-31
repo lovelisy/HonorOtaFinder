@@ -1300,7 +1300,6 @@ private fun Dock(
         shape = RoundedCornerShape(999.dp),
         color = pal.panel.copy(alpha = 0.97f),
         border = androidx.compose.foundation.BorderStroke(1.dp, pal.hair),
-        shadowElevation = 12.dp,
     ) {
         if (store.tab == MainTab.DOWNLOAD) {
             // 下载页：列表 / 下载 两枚页签
