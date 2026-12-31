@@ -7,9 +7,9 @@ plugins {
 
 // ---------------------------------------------------------------------------
 // 签名与版本配置
-// 优先级：命令行 -P 参数 > 根目录 keystore.properties > 工程自带 keystore
-// 自带签名与 1.0.0 / 2.0.0 相同，可直接覆盖安装；换成自己的 keystore 后，
-// 只有同一 keystore 签出的包才能互相覆盖安装。
+// 优先级：命令行 -P 参数 > 根目录 keystore.properties；都没有时 Release
+// 回退 debug 签名（仅供本地自装测试）。公开仓库不含签名密钥，
+// 官方包请下载 Releases 中的 APK。
 // ---------------------------------------------------------------------------
 val keystoreProps = Properties().apply {
     val f = rootProject.file("keystore.properties")
@@ -27,14 +27,14 @@ val customKsKeyPass = signingValue("keystore.keyPassword", "keyPassword")
 
 data class ReleaseSigning(val file: File, val storePass: String, val alias: String, val keyPass: String)
 
-val releaseSigning: ReleaseSigning = if (customKsFile != null) {
+val releaseSigning: ReleaseSigning? = if (customKsFile != null) {
     val f = rootProject.file(customKsFile)
     if (!f.exists()) throw GradleException("keystore 文件不存在：${f.absolutePath}")
     val sp = customKsStorePass ?: throw GradleException("缺少 storePassword（-Pkeystore.storePassword 或 keystore.properties 的 storePassword）")
     val al = customKsAlias ?: throw GradleException("缺少 keyAlias（-Pkeystore.keyAlias 或 keystore.properties 的 keyAlias）")
     ReleaseSigning(f, sp, al, customKsKeyPass ?: sp)
 } else {
-    ReleaseSigning(rootProject.file("keystore/honorotafinder.jks"), "honorotafinder", "honorotafinder", "honorotafinder")
+    null
 }
 
 android {
@@ -54,11 +54,13 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            storeFile = releaseSigning.file
-            storePassword = releaseSigning.storePass
-            keyAlias = releaseSigning.alias
-            keyPassword = releaseSigning.keyPass
+        if (releaseSigning != null) {
+            create("release") {
+                storeFile = releaseSigning.file
+                storePassword = releaseSigning.storePass
+                keyAlias = releaseSigning.alias
+                keyPassword = releaseSigning.keyPass
+            }
         }
     }
 
@@ -70,7 +72,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (releaseSigning != null) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
     }
 

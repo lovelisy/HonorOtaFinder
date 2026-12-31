@@ -13,6 +13,10 @@ local.properties
 
 # 签名配置（不要提交真实密码；示例见 keystore.properties.example）
 keystore.properties
+# 签名密钥库不随源码公开（自备 keystore 时放在本地，见 README）
+keystore/
+*.jks
+*.keystore
 
 # IDE
 .idea/

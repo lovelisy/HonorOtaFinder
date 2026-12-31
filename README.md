@@ -2,6 +2,8 @@
 
 Kotlin + Jetpack Compose 客户端，包名 `github.lovelisy.honorotafinder`。
 
+官方 APK 请从 [Releases](https://github.com/lovelisy/HonorOtaFinder/releases) 下载；网页版：[lovelisy.github.io/HonorOtaFinder](https://lovelisy.github.io/HonorOtaFinder/)。
+
 ## 环境
 
 - JDK 17+
@@ -36,13 +38,15 @@ app.versionName=2.8.6
 
 ## 签名
 
-签名配置按以下顺序解析，任选一种：
+公开仓库不包含任何签名密钥。Release 构建按以下顺序解析签名：
 
-### 1. 工程自带签名（默认）
+1. 命令行 `-P` 参数
+2. 根目录 `keystore.properties`
+3. 两者都没有时回退 debug 签名（可安装，仅供自用测试，不能覆盖官方包）
 
-`keystore/honorotafinder.jks`（store/key 密码 `honorotafinder`，别名 `honorotafinder`，证书 SHA-256 `8b7ed737…57041668`）。
+官方版本使用固定签名，可覆盖安装官方旧版；自行构建的包签名不同，需先卸载旧版。
 
-### 2. `keystore.properties`（推荐）
+### 1. `keystore.properties`（推荐）
 
 复制 `keystore.properties.example` 为 `keystore.properties`（已加入 `.gitignore`），填写：
 
@@ -53,7 +57,7 @@ keyAlias=你的key别名
 keyPassword=你的key密码
 ```
 
-### 3. 命令行参数
+### 2. 命令行参数
 
 ```bash
 ./gradlew :app:assembleRelease \
@@ -68,7 +72,7 @@ keytool -genkeypair -v -keystore keystore/my-release.jks -storetype PKCS12 \
   -alias mykey -keyalg RSA -keysize 2048 -validity 10000
 ```
 
-生成后按方式 2 写入 `keystore.properties`。`.jks` 与密码需自行备份，丢失后新包无法覆盖旧包，只能卸载重装。
+生成后按方式 1 写入 `keystore.properties`。`.jks` 与密码需自行备份，丢失后新包无法覆盖旧包，只能卸载重装。
 
 注意：Android 只允许「同一包名 + 同一签名证书 + `versionCode` 不低于已装版本」的 APK 覆盖安装；更换签名需先卸载旧版一次。
 
