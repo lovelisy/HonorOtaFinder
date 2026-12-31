@@ -65,9 +65,9 @@ keytool -genkeypair -v -keystore keystore/my-release.jks -storetype PKCS12 \
 
 ### 版本号
 
-- `versionCode` / `versionName` 写在根目录 `gradle.properties`：`app.versionCode=18`、`app.versionName=2.8.0`
+- `versionCode` / `versionName` 写在根目录 `gradle.properties`：`app.versionCode=19`、`app.versionName=2.8.1`
 - 升级时改这两行，或临时用命令行覆盖：
-  `./gradlew :app:assembleRelease -Papp.versionCode=19 -Papp.versionName=2.8.1`
+  `./gradlew :app:assembleRelease -Papp.versionCode=20 -Papp.versionName=2.8.2`
 
 ### 换签名时的注意点
 

@@ -20,6 +20,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -149,7 +150,7 @@ class ExController(
         openWith(url, name, 0L, ver, remote = true) { HttpSource.open(url) }
     }
 
-    private fun openWith(key: String, name: String, size: Long, version: String, remote: Boolean = false, factory: () -> PayloadSource) {
+    internal fun openWith(key: String, name: String, size: Long, version: String, remote: Boolean = false, factory: () -> PayloadSource) {
         if (openedKey == key && parsed != null && state.phase != ExPhase.IDLE && state.phase != ExPhase.FAILED) {
             refreshOutDir()
         } else {
@@ -301,10 +302,15 @@ class ExController(
         job = scope.launch {
             val tmpDir = File(outDir, ".pack_${System.nanoTime()}")
             try {
-                if (!outDir.isDirectory && !outDir.mkdirs()) throw IOException("无法创建输出目录：${outDir.absolutePath}")
-                if (!tmpDir.isDirectory && !tmpDir.mkdirs()) throw IOException("无法创建临时目录：${tmpDir.absolutePath}")
-                // 1) 提取到临时目录（校验 SHA-256），进度占 0–93%
-                factory().use { src ->
+                // 建目录 + 打开固件源（远程链接会发起 HTTP Range 探测）必须在 IO 线程，
+                // 否则会在主线程触发 NetworkOnMainThreadException。
+                val src: PayloadSource = withContext(Dispatchers.IO) {
+                    if (!outDir.isDirectory && !outDir.mkdirs()) throw IOException("无法创建输出目录：${outDir.absolutePath}")
+                    if (!tmpDir.isDirectory && !tmpDir.mkdirs()) throw IOException("无法创建临时目录：${tmpDir.absolutePath}")
+                    factory()
+                }
+                // 2) 提取到临时目录（校验 SHA-256），进度占 0–93%
+                try {
                     val extractor = PayloadExtractor()
                     var base = 0L
                     for (part in sel) {
@@ -335,8 +341,10 @@ class ExController(
                             partProgress = 1f,
                         )
                     }
+                } finally {
+                    withContext(NonCancellable + Dispatchers.IO) { runCatching { src.close() } }
                 }
-                // 2) 把临时镜像统一打进一个 ZIP（ZIP64 自动启用），进度占 93–100%
+                // 3) 把临时镜像统一打进一个 ZIP（ZIP64 自动启用），进度占 93–100%
                 state = state.copy(current = "打包 ZIP", partProgress = 0f)
                 val zipDone = AtomicLong(0)
                 val zipTicker = launch {
@@ -359,7 +367,7 @@ class ExController(
                 } finally {
                     zipTicker.cancel()
                 }
-                deleteRecursively(tmpDir)
+                withContext(NonCancellable + Dispatchers.IO) { deleteRecursively(tmpDir) }
                 val results = sel.map { part ->
                     ExDone(part.name, part.size, true, zipFile.absolutePath)
                 }
@@ -368,16 +376,20 @@ class ExController(
                     bytesDone = total, results = results, zipPath = zipFile.absolutePath,
                 )
             } catch (e: CancellationException) {
-                deleteRecursively(tmpDir)
-                runCatching { if (zipFile.exists()) zipFile.delete() }
+                withContext(NonCancellable + Dispatchers.IO) {
+                    deleteRecursively(tmpDir)
+                    runCatching { if (zipFile.exists()) zipFile.delete() }
+                }
                 state = state.copy(
                     phase = ExPhase.READY, current = null, partProgress = 0f, overall = 0f,
                     results = emptyList(), zipPath = "",
                 )
                 throw e
             } catch (e: Exception) {
-                deleteRecursively(tmpDir)
-                runCatching { if (zipFile.exists()) zipFile.delete() }
+                withContext(NonCancellable + Dispatchers.IO) {
+                    deleteRecursively(tmpDir)
+                    runCatching { if (zipFile.exists()) zipFile.delete() }
+                }
                 state = state.copy(
                     phase = ExPhase.FAILED, current = null,
                     error = e.message ?: e.javaClass.simpleName,

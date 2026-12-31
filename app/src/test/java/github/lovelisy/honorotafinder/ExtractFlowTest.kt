@@ -10,6 +10,7 @@ import com.sun.net.httpserver.HttpServer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.cancel
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -26,6 +27,7 @@ import java.net.InetSocketAddress
 import java.util.zip.ZipFile
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 
 /** ExController 状态机联调：open → 解析 READY（不默认勾选、不可提取标记）→ 勾选 → start → 单个 ZIP（内容与校验）。 */
 @RunWith(RobolectricTestRunner::class)
@@ -255,6 +257,53 @@ class ExtractFlowTest {
         } finally {
             server.stop(0)
             scope.cancel()
+        }
+    }
+
+    @Test
+    fun extractionOpensSourceOffMainThread() {
+        val built = PayloadFixtures.build()
+        val zip = File(tmp.root, "ota.zip")
+        PayloadFixtures.writeZip(zip, built.bytes)
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val mainExec = Executors.newSingleThreadExecutor { r -> Thread(r, "fake-main") }
+        val mainScope = CoroutineScope(SupervisorJob() + mainExec.asCoroutineDispatcher())
+        try {
+            val ex = ExController(app, mainScope) {}
+            val factoryThread = AtomicReference<String?>(null)
+            val readThread = AtomicReference<String?>(null)
+            ex.openWith("local", zip.name, zip.length(), "11.0.0.127") {
+                factoryThread.set(Thread.currentThread().name)
+                val inner = github.lovelisy.honorotafinder.payload.FileSource(zip)
+                object : github.lovelisy.honorotafinder.payload.PayloadSource {
+                    override val size: Long = inner.size
+                    override fun fileName(): String = inner.fileName()
+                    override fun readFully(offset: Long, buffer: ByteArray, bufOffset: Int, len: Int) {
+                        readThread.set(Thread.currentThread().name)
+                        inner.readFully(offset, buffer, bufOffset, len)
+                    }
+                    override fun close() = inner.close()
+                }
+            }
+            waitFor { ex.state.phase == ExPhase.READY || ex.state.phase == ExPhase.FAILED }
+            assertEquals("解析失败：${ex.state.error}", ExPhase.READY, ex.state.phase)
+
+            // 提取阶段：打开源与读取分区都不得跑在主线程（真机上会抛 NetworkOnMainThreadException）
+            factoryThread.set(null)
+            readThread.set(null)
+            ex.toggle("boot")
+            ex.start()
+            waitFor(30_000) { ex.state.phase == ExPhase.DONE || ex.state.phase == ExPhase.FAILED }
+            assertEquals("提取失败：${ex.state.error}", ExPhase.DONE, ex.state.phase)
+            val ft = factoryThread.get()
+            val rt = readThread.get()
+            assertTrue("提取没有重新打开固件源", ft != null)
+            assertTrue("读取分区没有发生", rt != null)
+            assertTrue("打开固件源不应在主线程，实际：$ft", ft != "fake-main")
+            assertTrue("读取分区不应在主线程，实际：$rt", rt != "fake-main")
+        } finally {
+            mainScope.cancel()
+            mainExec.shutdownNow()
         }
     }
 
