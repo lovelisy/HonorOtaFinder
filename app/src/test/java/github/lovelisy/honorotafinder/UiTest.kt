@@ -675,6 +675,26 @@ class UiTest {
     }
 
     @Test
+    fun searchResultGroupCollapsedByDefault() {
+        show()
+        rule.onNodeWithTag("search").performTextInput("983710")
+        rule.mainClock.advanceTimeBy(400)
+        rule.waitForIdle()
+        // 搜索命中的版本分组默认折叠：分组头可见，组内卡片不展开
+        rule.onNodeWithTag("mainList").performScrollToNode(hasText("11.0.0.127", substring = true))
+        rule.waitForIdle()
+        rule.onNodeWithText("11.0.0.127", substring = true).assertExists()
+        rule.onNodeWithText("#983710").assertDoesNotExist()
+        // 用户主动点击分组头后才展开包卡片
+        rule.onNodeWithText("11.0.0.127", substring = true).performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onNodeWithText("#983710").assertExists()
+        rule.onNodeWithTag("search").performTextClearance()
+        rule.mainClock.advanceTimeBy(400)
+        rule.waitForIdle()
+    }
+
+    @Test
     fun sortSheet_changesSortKeyAndGroupOrder() {
         show()
         rule.runOnIdle { store.chooseInsOpen(false) }

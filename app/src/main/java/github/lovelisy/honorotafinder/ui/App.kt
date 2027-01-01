@@ -448,7 +448,8 @@ private fun MainList(
                 ViewMode.GROUP -> {
                     val shown = groups.take(store.groupLimit)
                     shown.forEach { g ->
-                        val open = g.model in store.openGroups || (store.q.isNotBlank() && groups.size <= 10)
+                        // 搜索结果默认折叠，仅保留用户主动展开的状态；不再因搜索自动展开
+                        val open = g.model in store.openGroups
                         item(key = "gh:${g.model}") {
                             GroupHeader(
                                 g = g,

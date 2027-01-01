@@ -113,6 +113,18 @@ class ScreenshotTest {
     }
 
     @Test
+    fun search_group_collapsed() {
+        store.chooseInsOpen(false)
+        show()
+        rule.onNodeWithTag("search").performTextInput("983710")
+        rule.mainClock.advanceTimeBy(400)
+        rule.waitForIdle()
+        rule.onNodeWithTag("mainList").performScrollToNode(hasText("11.0.0.127", substring = true))
+        rule.waitForIdle()
+        shot("34-search-collapsed")
+    }
+
+    @Test
     fun detail_sheet() {
         show()
         rule.onNodeWithTag("mainList").performScrollToNode(hasText("11.0.0.127", substring = true))
