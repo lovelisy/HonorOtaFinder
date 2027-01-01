@@ -3370,7 +3370,7 @@ function restoreFromHash() {
 })();
 
 /* ===== 公告：内容来自 web/announcement.json，内容变化即重新提醒 ===== */
-const DEMO_ANN = {"id": "release-2027-01-01-app-2.9.2", "title": "v2.9.2 更新", "date": "2027-01-01", "tag": "更新", "html": "<b>HonorOtaFinder Android v2.9.2 已发布，旧版本将自动检测并强制更新：</b>\n• 已下载文件分段显示：文件名、机型、内核分行，长名不再省略\n• 下载设置线程预设均分一行；更多操作的「重新拉取数据」「项目仓库」移到最下面\n• 新增 xuc（Xget）镜像，修复 gh-proxy 测速误判，测速失败的源仍作下载兜底\n• 检测到新版先自动测速全部节点，测完才显示强制更新弹窗，点「立即更新」直接下载\nAPK 下载：<a href=\"https://github.com/lovelisy/HonorOtaFinder/releases/latest\" target=\"_blank\" rel=\"noopener\">GitHub Releases 下载页</a>"};
+const DEMO_ANN = {"id": "release-2027-01-01-app-2.9.3", "title": "v2.9.3 更新", "date": "2027-01-01", "tag": "更新", "html": "<b>HonorOtaFinder Android v2.9.3 已发布，旧版本将自动检测并强制更新：</b>\n• 修复一键找包：填 8.0.0.218 却推荐 8.0.0.620(log) 的问题\n• 系统版本完整四段参与匹配，版本完全一致且非 log 版优先，按 机型 > SP > 完整版本 > 版本完全一致 > 前三段版本 > 非 log 版 > 最新 versionID 筛选\n• 版本不存在时明确提示已兜底，不再静默给出别的版本\n• 网页版一键找包同步修复\nAPK 下载：<a href=\"https://github.com/lovelisy/HonorOtaFinder/releases/latest\" target=\"_blank\" rel=\"noopener\">GitHub Releases 下载页</a>"};
 (function annBoot() {
   /* 只记录"用户主动勾选了下次不再提醒"的公告；旧版裸 id 记录（改版时 id 未变导致新公告被吞）直接丢弃 */
   const KEY = "honor.ann.muted.v2";
@@ -3505,9 +3505,12 @@ const DEMO_ANN = {"id": "release-2027-01-01-app-2.9.2", "title": "v2.9.2 更新"
   if(!ov||!kEl||!resEl) return;
   let ref=null, byRel=new Map(), rels=[], modelCodes=[], last=null, timer=0, opener=null, uaDet=null, hideTimer=0;
   let menuOpen=false, actIdx=-1;
-  const spRe=/SP\d+/i, v3Re=/\d+\.\d+\.\d+/;
+  const spRe=/SP\d+/i, v3Re=/\d+\.\d+\.\d+/, v4Re=/\d+\.\d+\.\d+\.\d+/;
   const spOf=s=>{const m=spRe.exec(s||"");return m?m[0].toUpperCase():""};
   const v3Of=s=>{const m=v3Re.exec(s||"");return m?m[0]:""};
+  const v4Of=s=>{const m=v4Re.exec(s||"");return m?m[0]:""};
+  const isLogVer=s=>/\(log\)/i.test(s||"");
+  const cmpRank=(a,b)=>{for(let i=0;i<a.length;i++){ if(a[i]!==b[i]) return a[i]-b[i]; } return 0;};
   const mcOf=s=>String(s||"").trim().split(/[-\s]/)[0].toUpperCase();
   function relOf(s){
     let t=String(s||"").trim();
@@ -3651,8 +3654,8 @@ const DEMO_ANN = {"id": "release-2027-01-01-app-2.9.2", "title": "v2.9.2 更新"
   function introHTML(){
     return '<div class="find-rules">'+
       '<div class="find-rule"><b>1</b><span>内核 release 必须完全一致（<code>uname -r</code> 第一段）</span></div>'+
-      '<div class="find-rule"><b>2</b><span>同内核包内打分：机型代码一致 <em>+100</em> · SP 号一致 <em>+50</em> · 版本号前三位一致 <em>+30</em></span></div>'+
-      '<div class="find-rule"><b>3</b><span>同分取 versionID 最大（最新）的包</span></div>'+
+      '<div class="find-rule"><b>2</b><span>同内核包内打分：机型代码一致 <em>+100</em> · SP 号一致 <em>+50</em> · 版本号前三段一致 <em>+30</em> · 完整四段版本一致 <em>+120</em> · 版本号完全一致 <em>+60</em>（未指定 log 时 log 版 <em>-10</em>）</span></div>'+
+      '<div class="find-rule"><b>3</b><span>依次按 机型 &gt; SP &gt; 完整版本 &gt; 版本完全一致 &gt; 前三段版本 &gt; 非 log 版 &gt; versionID 最大（最新）筛选</span></div>'+
       '<div class="find-stat" id="findIndexStat"></div></div>';
   }
   function nearOf(rel){
@@ -3685,11 +3688,17 @@ const DEMO_ANN = {"id": "release-2027-01-01-app-2.9.2", "title": "v2.9.2 更新"
     if(ctx.v3) chips.push(ctx.chk.v3
       ? '<span class="fm-chip hit">✓ 版本 '+esc(ctx.v3)+" +30</span>"
       : '<span class="fm-chip miss">版本 '+esc(ctx.v3)+" 未命中</span>");
-    if(!ctx.mc&&!ctx.sp&&!ctx.v3) chips.push('<span class="fm-chip">未填机型/版本 · 取同内核最新</span>');
+    if(ctx.v4) chips.push(ctx.chk.v4
+      ? '<span class="fm-chip hit">✓ 完整版本 '+esc(ctx.v4)+" +120</span>"
+      : '<span class="fm-chip miss">完整版本 '+esc(ctx.v4)+" 未命中</span>");
+    if(ctx.chk.exact) chips.push('<span class="fm-chip hit">✓ 版本完全一致 +60</span>');
+    if(ctx.chk.log&&!ctx.wantLog) chips.push('<span class="fm-chip miss">log 版 -10</span>');
+    if(!ctx.mc&&!ctx.sp&&!ctx.v3&&!ctx.v4) chips.push('<span class="fm-chip">未填机型/版本 · 取同内核最新</span>');
     else if(ctx.score>0) chips.push('<span class="fm-chip hit">匹配分 '+ctx.score+"</span>");
-    const warn=ctx.mc&&!ctx.chk.model
-      ? '<div class="fm-warn">同内核下没有机型代码 '+esc(ctx.mc)+" 的包，已按其余条件/最新 versionID 兜底，下载前请核对机型。</div>"
-      : "";
+    let warn="";
+    if(ctx.mc&&!ctx.chk.model) warn+='<div class="fm-warn">同内核下没有机型代码 '+esc(ctx.mc)+" 的包，已按其余条件/最新 versionID 兜底，下载前请核对机型。</div>";
+    if(ctx.v4&&!ctx.chk.v4) warn+='<div class="fm-warn">同内核下没有系统版本 '+esc(ctx.v4)+" 的包，已按其余条件/最新 versionID 兜底，下载前请核对版本。</div>";
+    else if(!ctx.v4&&ctx.v3&&!ctx.chk.v3) warn+='<div class="fm-warn">同内核下没有系统版本 '+esc(ctx.v3)+".x 的包，已按其余条件/最新 versionID 兜底，下载前请核对版本。</div>";
     const tags=[
       p.dev?'<span class="tag model" title="机型">'+esc(p.dev)+"</span>":"",
       p.osAndroid?'<span class="tag">Android '+esc(p.osAndroid)+"</span>":"",
@@ -3705,13 +3714,14 @@ const DEMO_ANN = {"id": "release-2027-01-01-app-2.9.2", "title": "v2.9.2 更新"
         '<button class="btn tonal sm" type="button" data-find-act="dl">下载全量包</button>'+
         '<button class="btn text sm" type="button" data-find-act="copy">复制直链</button>'+
       "</div>"+
-      '<div class="fm-count">同内核共 '+total.toLocaleString()+" 个包 · 按 机型 &gt; SP &gt; 版本号 &gt; 最新 versionID 选出</div>"+
+      '<div class="fm-count">同内核共 '+total.toLocaleString()+" 个包 · 按 机型 &gt; SP &gt; 完整版本 &gt; 版本完全一致 &gt; 前三段版本 &gt; 非 log 版 &gt; 最新 versionID 选出</div>"+
     "</div>";
   }
   function compute(){
     ensureIndex();
     const rel=relOf(kEl.value);
-    const mc=mcOf(mEl.value), sp=spOf(vEl.value), v3=v3Of(vEl.value);
+    const mc=mcOf(mEl.value), sp=spOf(vEl.value), v3=v3Of(vEl.value), v4=v4Of(vEl.value);
+    const wantLog=isLogVer(vEl.value), verTextIn=String(vEl.value||"").trim().toLowerCase();
     if(!rel){
       last=null;
       resEl.innerHTML=introHTML();
@@ -3721,17 +3731,23 @@ const DEMO_ANN = {"id": "release-2027-01-01-app-2.9.2", "title": "v2.9.2 更新"
     }
     const list=byRel.get(rel)||[];
     if(!list.length){ last=null; resEl.innerHTML=renderNoMatch(rel); return; }
-    let best=null,bestScore=-1,bestChk=null;
+    let best=null,bestScore=-1,bestChk=null,bestRank=null;
     for(const p of list){
-      let score=0; const chk={model:false,sp:false,v3:false};
+      const ver=String(p.version||"");
+      const log=isLogVer(ver);
+      let score=0; const chk={model:false,sp:false,v3:false,v4:false,exact:false,log:log,wantLog:wantLog};
       const code=(p.dev||"").split("-")[0].toUpperCase();
       if(mc&&code===mc){ score+=100; chk.model=true; }
-      if(sp&&spOf(p.version)===sp){ score+=50; chk.sp=true; }
-      if(v3&&v3Of(p.version)===v3){ score+=30; chk.v3=true; }
-      if(score>bestScore||(score===bestScore&&best&&p.vid>best.vid)){ best=p; bestScore=score; bestChk=chk; }
+      if(sp&&spOf(ver)===sp){ score+=50; chk.sp=true; }
+      if(v3&&v3Of(ver)===v3){ score+=30; chk.v3=true; }
+      if(v4&&v4Of(ver)===v4){ score+=120; chk.v4=true; }
+      if(verTextIn&&ver.trim().toLowerCase()===verTextIn){ score+=60; chk.exact=true; }
+      if(log&&!wantLog) score-=10;
+      const rank=[chk.model?1:0,chk.sp?1:0,chk.v4?1:0,chk.exact?1:0,chk.v3?1:0,(!wantLog&&log)?0:1,p.vid||0];
+      if(!bestRank||cmpRank(rank,bestRank)>0){ best=p; bestScore=score; bestChk=chk; bestRank=rank; }
     }
     last=best;
-    resEl.innerHTML=renderMatch(best,list.length,{mc,sp,v3,chk:bestChk,score:bestScore});
+    resEl.innerHTML=renderMatch(best,list.length,{mc,sp,v3,v4,wantLog,chk:bestChk,score:bestScore});
   }
   function queue(){ clearTimeout(timer); timer=setTimeout(compute,160); }
   function open(){

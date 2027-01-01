@@ -1,8 +1,8 @@
 {
-  "id": "release-2027-01-01-app-2.9.2",
-  "title": "v2.9.2 更新",
+  "id": "release-2027-01-01-app-2.9.3",
+  "title": "v2.9.3 更新",
   "date": "2027-01-01",
   "tag": "更新",
-  "body": "HonorOtaFinder Android v2.9.2 已发布，旧版本将自动检测并强制更新：\n• 已下载文件分段显示：文件名、机型、内核分行，长名不再省略\n• 下载设置线程预设均分一行；更多操作的「重新拉取数据」「项目仓库」移到最下面\n• 新增 xuc（Xget）镜像，修复 gh-proxy 测速误判，测速失败的源仍作下载兜底\n• 检测到新版先自动测速全部节点，测完才显示强制更新弹窗，点「立即更新」直接下载\nAPK 下载：https://github.com/lovelisy/HonorOtaFinder/releases/latest",
-  "html": "<b>HonorOtaFinder Android v2.9.2 已发布，旧版本将自动检测并强制更新：</b>\n• 已下载文件分段显示：文件名、机型、内核分行，长名不再省略\n• 下载设置线程预设均分一行；更多操作的「重新拉取数据」「项目仓库」移到最下面\n• 新增 xuc（Xget）镜像，修复 gh-proxy 测速误判，测速失败的源仍作下载兜底\n• 检测到新版先自动测速全部节点，测完才显示强制更新弹窗，点「立即更新」直接下载\nAPK 下载：<a href=\"https://github.com/lovelisy/HonorOtaFinder/releases/latest\" target=\"_blank\" rel=\"noopener\">GitHub Releases 下载页</a>"
+  "body": "HonorOtaFinder Android v2.9.3 已发布，旧版本将自动检测并强制更新：\n• 修复一键找包：填 8.0.0.218 却推荐 8.0.0.620(log) 的问题\n• 系统版本完整四段参与匹配，版本完全一致且非 log 版优先，按 机型 > SP > 完整版本 > 版本完全一致 > 前三段版本 > 非 log 版 > 最新 versionID 筛选\n• 版本不存在时明确提示已兜底，不再静默给出别的版本\n• 网页版一键找包同步修复\nAPK 下载：https://github.com/lovelisy/HonorOtaFinder/releases/latest",
+  "html": "<b>HonorOtaFinder Android v2.9.3 已发布，旧版本将自动检测并强制更新：</b>\n• 修复一键找包：填 8.0.0.218 却推荐 8.0.0.620(log) 的问题\n• 系统版本完整四段参与匹配，版本完全一致且非 log 版优先，按 机型 > SP > 完整版本 > 版本完全一致 > 前三段版本 > 非 log 版 > 最新 versionID 筛选\n• 版本不存在时明确提示已兜底，不再静默给出别的版本\n• 网页版一键找包同步修复\nAPK 下载：<a href=\"https://github.com/lovelisy/HonorOtaFinder/releases/latest\" target=\"_blank\" rel=\"noopener\">GitHub Releases 下载页</a>"
 }
