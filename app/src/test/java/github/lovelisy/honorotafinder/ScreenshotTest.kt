@@ -472,11 +472,11 @@ class ScreenshotTest {
     }
 
     private fun demoUpdateInfo() = UpdateInfo(
-        tag = "v2.9.0",
-        version = "2.9.0",
+        tag = "v2.9.6",
+        version = "2.9.6",
         notes = "## 更新内容\n- 固件提取 ZIP 改名：以「机型-内核版本」开头\n- 新增强制更新：从 GitHub 检测新版本，不可取消\n- 更新包下载自动测试各下载源速度，选择最快的镜像加速\n- 新增更多菜单「检查更新」入口\n\n## 校验\n- 安装包下载完成后自动校验 SHA-256",
-        apkUrl = "https://github.com/lovelisy/HonorOtaFinder/releases/download/v2.9.0/HonorOtaFinder-2.9.0.apk",
-        apkName = "HonorOtaFinder-2.9.0.apk",
+        apkUrl = "https://github.com/lovelisy/HonorOtaFinder/releases/download/v2.9.6/HonorOtaFinder-2.9.6.apk",
+        apkName = "HonorOtaFinder-2.9.6.apk",
         apkSize = 1_900_000L,
     )
 

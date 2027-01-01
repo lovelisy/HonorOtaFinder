@@ -988,6 +988,35 @@ class UiTest {
     }
 
     @Test
+    fun updateDialog_notesCollapsedAndExpandable() {
+        store.updater.setStateForTest(
+            UpdateState(
+                phase = UpdatePhase.AVAILABLE,
+                info = UpdateInfo(
+                    tag = "v9.9.9",
+                    version = "9.9.9",
+                    notes = "## 修复与优化\n- 第一条改动\n- 第二条改动\n- 第三条改动\n- 第四条改动\n  - 缩进细节不该显示\n\n## 校验\n- SHA-256 不应出现在弹窗",
+                    apkUrl = "https://example.com/HonorOtaFinder-9.9.9.apk",
+                    apkName = "HonorOtaFinder-9.9.9.apk",
+                    apkSize = 1_718_081L,
+                ),
+                probesDone = true,
+            )
+        )
+        show()
+        // 默认只显示前三条，第四条收起，开发者「校验」小节被过滤
+        rule.onNodeWithText("第一条改动").assertExists()
+        rule.onNodeWithText("第三条改动").assertExists()
+        rule.onNodeWithText("第四条改动").assertDoesNotExist()
+        rule.onNodeWithText("缩进细节不该显示").assertDoesNotExist()
+        rule.onNodeWithText("SHA-256 不应出现在弹窗").assertDoesNotExist()
+        rule.onNodeWithText("展开全部 4 条").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("第四条改动").assertExists()
+        rule.onNodeWithTag("updateNotesToggle").assertExists()
+    }
+
+    @Test
     fun updateDialog_downloadingShowsMirrorSpeeds() {
         store.updater.setStateForTest(
             UpdateState(
@@ -1006,7 +1035,6 @@ class UiTest {
             )
         )
         show()
-        rule.onNodeWithText("下载源：gh-proxy 镜像").assertExists()
         rule.onNodeWithText("已选：gh-proxy 镜像").assertExists()
         // 测速失败显示具体原因，不再笼统显示「不可用」
         rule.onNodeWithText("HTTP 502").assertExists()

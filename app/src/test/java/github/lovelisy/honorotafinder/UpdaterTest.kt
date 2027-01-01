@@ -134,6 +134,27 @@ class UpdaterTest {
     }
 
     @Test
+    fun noteEntriesKeepTopLevelBulletsAndSkipMetaSections() {
+        val raw = "## 修复与优化\n- 第一条 **加粗** 改动\n  - 缩进子项\n- 第二条 `code` 改动\n\n## 验证\n- 单元测试 100 项通过\n\n## 校验\n- 签名证书 SHA-256：abc\n"
+        val entries = UpdateUtil.noteEntries(raw)
+        assertEquals(listOf("第一条 加粗 改动", "第二条 code 改动"), entries)
+        assertTrue(UpdateUtil.noteEntries("").isEmpty())
+        assertEquals(listOf("纯文本行"), UpdateUtil.noteEntries("纯文本行"))
+    }
+
+    @Test
+    fun mirrorStatusTranslatesErrors() {
+        fun probe(error: String?) = github.lovelisy.honorotafinder.data.MirrorProbe(
+            "x", "X 镜像", "u", state = ProbeState.FAILED, error = error,
+        )
+        assertEquals("超时", github.lovelisy.honorotafinder.ui.mirrorStatus(probe("timeout")))
+        assertEquals("解析失败", github.lovelisy.honorotafinder.ui.mirrorStatus(probe("Unable to resolve host")))
+        assertEquals("连接失败", github.lovelisy.honorotafinder.ui.mirrorStatus(probe("failed to connect")))
+        assertEquals("HTTP 502", github.lovelisy.honorotafinder.ui.mirrorStatus(probe("HTTP 502")))
+        assertEquals("不可用", github.lovelisy.honorotafinder.ui.mirrorStatus(probe(null)))
+    }
+
+    @Test
     fun formatsSpeedAndBytes() {
         assertEquals("—", UpdateUtil.fmtSpeed(0))
         assertEquals("512 B/s", UpdateUtil.fmtSpeed(512))

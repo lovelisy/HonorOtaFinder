@@ -147,6 +147,51 @@ object UpdateUtil {
         return out.toString().trim().replace(Regex("\n{3,}"), "\n\n")
     }
 
+    /** 更新说明里面向用户的一级要点：忽略 Markdown 标记与缩进子项，跳过「校验 / 验证」开发者小节。 */
+    fun noteEntries(raw: String): List<String> {
+        if (raw.isBlank()) return emptyList()
+        val out = mutableListOf<String>()
+        var skip = false
+        for (line0 in raw.replace("\r\n", "\n").replace('\r', '\n').split('\n')) {
+            val line = line0.trimEnd()
+            val t = line.trimStart()
+            if (t.isEmpty()) continue
+            if (t.startsWith("#")) {
+                val title = t.trimStart('#').trim()
+                skip = title.contains("校验") || title.contains("验证")
+                continue
+            }
+            if (skip) continue
+            val indent = line.length - t.length
+            val isBullet = t.startsWith("- ") || t.startsWith("* ") || t.startsWith("• ")
+            if (!isBullet) {
+                if (indent == 0) {
+                    val c = cleanInline(t)
+                    if (c.isNotEmpty()) out += c
+                }
+                continue
+            }
+            if (indent >= 2) continue
+            val body = when {
+                t.startsWith("- ") -> t.removePrefix("- ")
+                t.startsWith("* ") -> t.removePrefix("* ")
+                else -> t.removePrefix("• ")
+            }.trimStart()
+            val c = cleanInline(body)
+            if (c.isNotEmpty()) out += c
+        }
+        return out
+    }
+
+    private fun cleanInline(s: String): String {
+        var l = s
+        l = l.replace(Regex("\\*\\*([^*]+)\\*\\*"), "$1")
+        l = l.replace(Regex("__([^_]+)__"), "$1")
+        l = l.replace(Regex("`([^`]+)`"), "$1")
+        l = l.replace(Regex("\\[([^\\]]+)]\\(([^)]+)\\)"), "$1")
+        return l.replace(Regex("\\s+"), " ").trim()
+    }
+
     fun fmtSpeed(bytesPerSec: Long): String {
         if (bytesPerSec <= 0) return "—"
         return when {

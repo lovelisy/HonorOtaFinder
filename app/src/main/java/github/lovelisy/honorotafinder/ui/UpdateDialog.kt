@@ -3,6 +3,7 @@ package github.lovelisy.honorotafinder.ui
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -28,7 +29,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -72,230 +75,271 @@ fun UpdateDialog(ctrl: UpdateController, onInstall: (File) -> Unit) {
             decorFitsSystemWindows = false,
         ),
     ) {
-        BoxWithConstraints(
-            Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .padding(horizontal = 18.dp, vertical = 12.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            val maxCard = maxHeight
+        // 遮罩铺满整个窗口（含系统栏），不再因外层 padding 漏出四边
+        Box(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)))
-            Surface(
-                modifier = Modifier.widthIn(max = 440.dp).heightIn(max = maxCard).testTag("updateDialog"),
-                shape = RoundedCornerShape(28.dp),
-                color = pal.panel,
-                border = BorderStroke(1.dp, pal.hair),
-                shadowElevation = 18.dp,
+            BoxWithConstraints(
+                Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 18.dp, vertical = 14.dp),
+                contentAlignment = Alignment.Center,
             ) {
-                Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Surface(shape = RoundedCornerShape(999.dp), color = pal.primaryContainer) {
-                            Row(
-                                Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                            ) {
-                                AppIcon(R.drawable.ic_system_update_alt, null, pal.onPrimaryContainer, size = 14.dp)
-                                Text(
-                                    "强制更新",
-                                    fontSize = 11.5.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = pal.onPrimaryContainer,
-                                )
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        "发现新版本 v${info.version}",
-                        fontSize = 20.sp,
-                        lineHeight = 26.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = pal.onSurface,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        "当前 v${ctrl.currentVersion} · 需更新后才能继续使用",
-                        fontSize = 12.sp,
-                        color = pal.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(12.dp))
-
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .weight(1f, fill = false)
-                            .verticalScroll(rememberScrollState()),
-                    ) {
-                        val notes = remember(info.version, info.notes) { UpdateUtil.cleanNotes(info.notes) }
-                        if (notes.isNotEmpty()) {
-                            Column(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .background(pal.field)
-                                    .padding(12.dp),
-                            ) {
-                                Text(
-                                    "更新内容",
-                                    fontSize = 11.5.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = pal.onSurfaceVariant,
-                                )
-                                Spacer(Modifier.height(5.dp))
-                                Text(
-                                    notes,
-                                    fontSize = 12.5.sp,
-                                    lineHeight = 19.sp,
-                                    color = pal.onSurface.copy(alpha = 0.9f),
-                                    modifier = Modifier.testTag("updateNotes"),
-                                )
-                            }
-                            Spacer(Modifier.height(12.dp))
-                        }
-
-                        if (state.probes.isNotEmpty()) {
-                            MirrorSection(state)
-                            Spacer(Modifier.height(12.dp))
-                        }
-
-                        when (phase) {
-                            UpdatePhase.DOWNLOADING -> {
-                                Text(
-                                    "下载源：${state.chosen?.label ?: "—"}",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = pal.primary,
-                                )
-                                Spacer(Modifier.height(8.dp))
-                                UpdateProgress(state.progress)
-                                Spacer(Modifier.height(6.dp))
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                val maxCard = maxHeight
+                Surface(
+                    modifier = Modifier.widthIn(max = 440.dp).heightIn(max = maxCard).testTag("updateDialog"),
+                    shape = RoundedCornerShape(28.dp),
+                    color = pal.panel,
+                    border = BorderStroke(1.dp, pal.hair),
+                ) {
+                    Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
+                        // 顶部：状态徽标 + 版本变化
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Surface(shape = RoundedCornerShape(999.dp), color = pal.primaryContainer) {
+                                Row(
+                                    Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                ) {
+                                    AppIcon(R.drawable.ic_system_update_alt, null, pal.onPrimaryContainer, size = 14.dp)
                                     Text(
-                                        "${UpdateUtil.fmtBytes(state.done)} / ${UpdateUtil.fmtBytes(state.total)}",
-                                        fontSize = 11.5.sp,
-                                        color = pal.onSurfaceVariant,
-                                        fontFamily = FontFamily.Monospace,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                    Text(
-                                        UpdateUtil.fmtSpeed(state.speed),
+                                        "强制更新",
                                         fontSize = 11.5.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = pal.primary,
-                                        fontFamily = FontFamily.Monospace,
+                                        color = pal.onPrimaryContainer,
                                     )
                                 }
                             }
-                            UpdatePhase.FAILED -> {
-                                if (!state.error.isNullOrBlank()) {
+                            Spacer(Modifier.weight(1f))
+                            Text(
+                                "v${ctrl.currentVersion} → v${info.version}",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
+                                fontFamily = FontFamily.Monospace,
+                                color = pal.onSurfaceVariant,
+                                maxLines = 1,
+                            )
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            "发现新版本 v${info.version}",
+                            fontSize = 19.sp,
+                            lineHeight = 25.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = pal.onSurface,
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            "需更新后才能继续使用",
+                            fontSize = 12.sp,
+                            color = pal.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(12.dp))
+
+                        Column(
+                            Modifier
+                                .fillMaxWidth()
+                                .weight(1f, fill = false)
+                                .verticalScroll(rememberScrollState()),
+                        ) {
+                            val entries = remember(info.version, info.notes) {
+                                UpdateUtil.noteEntries(info.notes)
+                            }
+                            if (entries.isNotEmpty()) {
+                                NotesCard(entries)
+                                Spacer(Modifier.height(10.dp))
+                            }
+
+                            if (state.probes.isNotEmpty()) {
+                                MirrorSection(state)
+                                Spacer(Modifier.height(8.dp))
+                            }
+
+                            when (phase) {
+                                UpdatePhase.DOWNLOADING -> {
+                                    UpdateProgress(state.progress)
+                                    Spacer(Modifier.height(6.dp))
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            "${UpdateUtil.fmtBytes(state.done)} / ${UpdateUtil.fmtBytes(state.total)}",
+                                            fontSize = 11.5.sp,
+                                            color = pal.onSurfaceVariant,
+                                            fontFamily = FontFamily.Monospace,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                        Text(
+                                            UpdateUtil.fmtSpeed(state.speed),
+                                            fontSize = 11.5.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = pal.primary,
+                                            fontFamily = FontFamily.Monospace,
+                                        )
+                                    }
+                                }
+                                UpdatePhase.FAILED -> {
+                                    if (!state.error.isNullOrBlank()) {
+                                        Text(
+                                            state.error,
+                                            fontSize = 12.sp,
+                                            color = pal.error,
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clip(RoundedCornerShape(12.dp))
+                                                .background(pal.errorContainer.copy(alpha = 0.6f))
+                                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                                        )
+                                    }
+                                }
+                                UpdatePhase.READY -> {
                                     Text(
-                                        state.error,
+                                        "安装包已下载并校验通过，请安装更新。",
                                         fontSize = 12.sp,
-                                        color = pal.error,
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clip(RoundedCornerShape(12.dp))
-                                            .background(pal.errorContainer.copy(alpha = 0.6f))
-                                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                                        color = pal.onSurfaceVariant,
                                     )
                                 }
-                            }
-                            UpdatePhase.READY -> {
-                                Text(
-                                    "安装包已下载并校验通过，请安装更新。",
-                                    fontSize = 12.5.sp,
-                                    color = pal.onSurfaceVariant,
-                                )
-                            }
-                            else -> {
-                                val fixed = UpdateSources.mirrorById(ctrl.mirrorMode)
-                                Text(
-                                    when {
-                                        phase == UpdatePhase.PROBING -> "正在测试下载源速度，选出最快的镜像…"
-                                        fixed != null -> "当前镜像：${fixed.label}（可在「更多操作 → GitHub 镜像」改为自动）"
-                                        state.probes.isNotEmpty() && state.probesDone -> "镜像设置：自动。已测速全部下载源，点击「立即更新」按最快镜像下载安装包。"
-                                        else -> "镜像设置：自动。将测试各下载源速度，并选择最快的镜像下载安装包。"
-                                    },
-                                    fontSize = 12.5.sp,
-                                    lineHeight = 19.sp,
-                                    color = pal.onSurfaceVariant,
-                                    modifier = Modifier.testTag("updateHint"),
-                                )
+                                else -> {
+                                    val fixed = UpdateSources.mirrorById(ctrl.mirrorMode)
+                                    val hint = when {
+                                        phase == UpdatePhase.PROBING -> "正在测试下载源速度…"
+                                        fixed != null -> "当前镜像：${fixed.label} · 可在「更多操作 → GitHub 镜像」改为自动"
+                                        state.probes.isNotEmpty() && state.probesDone ->
+                                            "镜像设置：自动 · 已测速 ${state.probes.size} 个源，将按最快镜像下载"
+                                        else -> "镜像设置：自动 · 将测试各下载源后选最快镜像下载"
+                                    }
+                                    Text(
+                                        hint,
+                                        fontSize = 11.5.sp,
+                                        lineHeight = 17.sp,
+                                        color = pal.onSurfaceVariant,
+                                        modifier = Modifier.testTag("updateHint"),
+                                    )
+                                }
                             }
                         }
-                    }
 
-                    Spacer(Modifier.height(14.dp))
-                    when (phase) {
-                        UpdatePhase.READY -> PButton(
-                            "安装更新",
-                            onClick = {
-                                val p = state.apkPath
-                                if (p.isNotEmpty()) onInstall(File(p))
-                            },
-                            icon = R.drawable.ic_system_update_alt,
-                            large = true,
-                            modifier = Modifier.fillMaxWidth().height(52.dp).testTag("updateInstall"),
-                        )
-                        UpdatePhase.FAILED -> PButton(
-                            "重试",
-                            onClick = { ctrl.startUpdate() },
-                            icon = R.drawable.ic_refresh,
-                            large = true,
-                            modifier = Modifier.fillMaxWidth().height(52.dp).testTag("updateRetry"),
-                        )
-                        UpdatePhase.AVAILABLE -> if (state.probes.isNotEmpty() && !state.probesDone) PButton(
-                            "正在测速…",
-                            onClick = {},
-                            enabled = false,
-                            icon = R.drawable.ic_radar,
-                            large = true,
-                            modifier = Modifier.fillMaxWidth().height(52.dp),
-                        ) else PButton(
-                            "立即更新",
-                            onClick = { ctrl.startUpdate() },
-                            icon = R.drawable.ic_bolt,
-                            large = true,
-                            modifier = Modifier.fillMaxWidth().height(52.dp).testTag("updateStart"),
-                        )
-                        UpdatePhase.PROBING -> PButton(
-                            "正在测速…",
-                            onClick = {},
-                            enabled = false,
-                            icon = R.drawable.ic_radar,
-                            large = true,
-                            modifier = Modifier.fillMaxWidth().height(52.dp),
-                        )
-                        UpdatePhase.DOWNLOADING -> PButton(
-                            "正在下载…",
-                            onClick = {},
-                            enabled = false,
-                            icon = R.drawable.ic_download,
-                            large = true,
-                            modifier = Modifier.fillMaxWidth().height(52.dp),
-                        )
-                        else -> PButton(
-                            "立即更新",
-                            onClick = { ctrl.startUpdate() },
-                            icon = R.drawable.ic_bolt,
-                            large = true,
-                            modifier = Modifier.fillMaxWidth().height(52.dp).testTag("updateStart"),
-                        )
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Text(
+                        Spacer(Modifier.height(12.dp))
                         when (phase) {
-                            UpdatePhase.READY -> "安装完成后重新打开应用即可"
-                            UpdatePhase.DOWNLOADING -> "请保持网络连接，下载完成后即可安装"
-                            UpdatePhase.PROBING -> "下载源测速中，请稍候"
-                            else -> "更新后才能继续使用应用"
-                        },
-                        fontSize = 11.sp,
-                        color = pal.onSurfaceVariant,
-                        modifier = Modifier.fillMaxWidth(),
+                            UpdatePhase.READY -> PButton(
+                                "安装更新",
+                                onClick = {
+                                    val p = state.apkPath
+                                    if (p.isNotEmpty()) onInstall(File(p))
+                                },
+                                icon = R.drawable.ic_system_update_alt,
+                                large = true,
+                                modifier = Modifier.fillMaxWidth().height(50.dp).testTag("updateInstall"),
+                            )
+                            UpdatePhase.FAILED -> PButton(
+                                "重试",
+                                onClick = { ctrl.startUpdate() },
+                                icon = R.drawable.ic_refresh,
+                                large = true,
+                                modifier = Modifier.fillMaxWidth().height(50.dp).testTag("updateRetry"),
+                            )
+                            UpdatePhase.AVAILABLE -> if (state.probes.isNotEmpty() && !state.probesDone) PButton(
+                                "正在测速…",
+                                onClick = {},
+                                enabled = false,
+                                icon = R.drawable.ic_radar,
+                                large = true,
+                                modifier = Modifier.fillMaxWidth().height(50.dp),
+                            ) else PButton(
+                                "立即更新",
+                                onClick = { ctrl.startUpdate() },
+                                icon = R.drawable.ic_bolt,
+                                large = true,
+                                modifier = Modifier.fillMaxWidth().height(50.dp).testTag("updateStart"),
+                            )
+                            UpdatePhase.PROBING -> PButton(
+                                "正在测速…",
+                                onClick = {},
+                                enabled = false,
+                                icon = R.drawable.ic_radar,
+                                large = true,
+                                modifier = Modifier.fillMaxWidth().height(50.dp),
+                            )
+                            UpdatePhase.DOWNLOADING -> PButton(
+                                "正在下载…",
+                                onClick = {},
+                                enabled = false,
+                                icon = R.drawable.ic_download,
+                                large = true,
+                                modifier = Modifier.fillMaxWidth().height(50.dp),
+                            )
+                            else -> PButton(
+                                "立即更新",
+                                onClick = { ctrl.startUpdate() },
+                                icon = R.drawable.ic_bolt,
+                                large = true,
+                                modifier = Modifier.fillMaxWidth().height(50.dp).testTag("updateStart"),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** 更新内容卡片：默认只列前三条要点，其余可展开。 */
+@Composable
+private fun NotesCard(entries: List<String>) {
+    val pal = LocalPalette.current
+    val limit = 3
+    var open by remember(entries) { mutableStateOf(false) }
+    val shown = if (open) entries else entries.take(limit)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(pal.field)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("更新内容", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = pal.onSurfaceVariant)
+            Spacer(Modifier.weight(1f))
+            if (entries.size > limit) {
+                Text(
+                    if (open) "收起" else "展开全部 ${entries.size} 条",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = pal.primary,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable { open = !open }
+                        .padding(horizontal = 6.dp, vertical = 4.dp)
+                        .testTag("updateNotesToggle"),
+                )
+            }
+        }
+        Spacer(Modifier.height(5.dp))
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .then(
+                    if (open) Modifier.heightIn(max = 132.dp).verticalScroll(rememberScrollState())
+                    else Modifier
+                )
+                .testTag("updateNotes"),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            for (line in shown) {
+                Row(Modifier.fillMaxWidth()) {
+                    Box(
+                        Modifier
+                            .padding(top = 6.dp)
+                            .size(4.dp)
+                            .clip(CircleShape)
+                            .background(pal.primary),
+                    )
+                    Spacer(Modifier.width(7.dp))
+                    Text(
+                        line,
+                        fontSize = 12.sp,
+                        lineHeight = 17.sp,
+                        color = pal.onSurface.copy(alpha = 0.9f),
+                        modifier = Modifier.weight(1f),
                     )
                 }
             }
@@ -306,31 +350,53 @@ fun UpdateDialog(ctrl: UpdateController, onInstall: (File) -> Unit) {
 @Composable
 private fun MirrorSection(state: UpdateState) {
     val pal = LocalPalette.current
-    Column(Modifier.fillMaxWidth().testTag("updateMirrors")) {
+    val chosen = state.chosen
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(pal.field)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+            .testTag("updateMirrors"),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("下载源测速", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = pal.onSurfaceVariant)
             Spacer(Modifier.weight(1f))
-            val chosen = state.chosen
             if (chosen != null) {
-                Text(
-                    "已选：${chosen.label}",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = pal.primary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Surface(shape = RoundedCornerShape(999.dp), color = pal.secondaryContainer) {
+                    Text(
+                        "已选：${chosen.label}",
+                        fontSize = 10.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = pal.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .padding(horizontal = 8.dp, vertical = 3.dp)
+                            .testTag("updateChosen"),
+                    )
+                }
             }
         }
-        Spacer(Modifier.height(5.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            for (p in state.probes) MirrorRow(p, selected = state.chosenId == p.id)
+        Spacer(Modifier.height(6.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            for (row in state.probes.chunked(2)) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    row.forEach { p ->
+                        MirrorCell(p, selected = state.chosenId == p.id, modifier = Modifier.weight(1f))
+                    }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun MirrorRow(p: MirrorProbe, selected: Boolean) {
+private fun MirrorCell(p: MirrorProbe, selected: Boolean, modifier: Modifier = Modifier) {
     val pal = LocalPalette.current
     val dot = when (p.state) {
         ProbeState.OK -> pal.primary
@@ -339,41 +405,52 @@ private fun MirrorRow(p: MirrorProbe, selected: Boolean) {
         ProbeState.WAITING -> pal.outlineVariant
     }
     Row(
-        Modifier
-            .fillMaxWidth()
+        modifier
             .clip(RoundedCornerShape(10.dp))
             .background(if (selected) pal.secondaryContainer.copy(alpha = 0.65f) else Color.Transparent)
-            .padding(horizontal = 8.dp, vertical = 6.dp)
+            .padding(horizontal = 6.dp, vertical = 5.dp)
             .testTag("mirror_${p.id}"),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Top,
     ) {
-        Box(Modifier.size(7.dp).clip(CircleShape).background(dot))
-        Spacer(Modifier.width(8.dp))
-        Text(
-            p.label,
-            fontSize = 12.sp,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            color = pal.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(
-            when (p.state) {
-                ProbeState.WAITING -> "等待"
-                ProbeState.TESTING -> "测速中…"
-                ProbeState.OK -> UpdateUtil.fmtSpeed(p.speed)
-                ProbeState.FAILED -> p.error?.takeIf { it.isNotBlank() }?.take(16) ?: "不可用"
-            },
-            fontSize = 11.sp,
-            fontWeight = if (p.state == ProbeState.OK) FontWeight.Bold else FontWeight.Normal,
-            fontFamily = FontFamily.Monospace,
-            color = if (p.state == ProbeState.OK) pal.primary else pal.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.widthIn(max = 96.dp),
-        )
+        Box(Modifier.padding(top = 5.dp).size(6.dp).clip(CircleShape).background(dot))
+        Spacer(Modifier.width(5.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                p.label,
+                fontSize = 11.5.sp,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                color = pal.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                mirrorStatus(p),
+                fontSize = 10.sp,
+                fontWeight = if (p.state == ProbeState.OK) FontWeight.Bold else FontWeight.Normal,
+                fontFamily = FontFamily.Monospace,
+                color = if (p.state == ProbeState.OK) pal.primary else pal.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** 测速状态短标签：把底层英文错误压成中文短语，HTTP 状态码保留原样。 */
+internal fun mirrorStatus(p: MirrorProbe): String = when (p.state) {
+    ProbeState.WAITING -> "等待"
+    ProbeState.TESTING -> "测速中…"
+    ProbeState.OK -> UpdateUtil.fmtSpeed(p.speed)
+    ProbeState.FAILED -> {
+        val e = p.error?.trim().orEmpty()
+        when {
+            e.isEmpty() -> "不可用"
+            e.contains("时间", ignoreCase = false) || e.contains("timeout", ignoreCase = true) -> "超时"
+            e.contains("resolve", ignoreCase = true) || e.contains("解析", ignoreCase = false) ||
+                e.contains("unknown host", ignoreCase = true) -> "解析失败"
+            e.contains("connect", ignoreCase = true) || e.contains("连接", ignoreCase = false) -> "连接失败"
+            else -> e.take(16)
+        }
     }
 }
 
