@@ -3371,7 +3371,7 @@ function restoreFromHash() {
 })();
 
 /* ===== 公告：内容来自 web/announcement.json，内容变化即重新提醒 ===== */
-const DEMO_ANN = {"id": "release-2027-01-01-app-2.9.5", "title": "v2.9.5 更新", "date": "2027-01-01", "tag": "更新", "body": "HonorOtaFinder Android v2.9.5 已发布，旧版本将自动检测并强制更新：\n• 搜索结果分组默认折叠：只显示版本分组头，点击分组头才展开包列表\n• 网页版同步修改：搜索结果同样默认折叠\nAPK 下载：https://github.com/lovelisy/HonorOtaFinder/releases/latest", "html": "<b>HonorOtaFinder Android v2.9.5 已发布，旧版本将自动检测并强制更新：</b>\n• 搜索结果分组默认折叠：只显示版本分组头，点击分组头才展开包列表\n• 网页版同步修改：搜索结果同样默认折叠\nAPK 下载：<a href=\"https://github.com/lovelisy/HonorOtaFinder/releases/latest\" target=\"_blank\" rel=\"noopener\">GitHub Releases 下载页</a>"};
+const DEMO_ANN = {"id": "release-2027-01-01-app-2.9.6", "title": "v2.9.6 更新", "date": "2027-01-01", "tag": "更新", "body": "HonorOtaFinder Android v2.9.6 已发布，旧版本将自动检测并强制更新：\n• 修复强制更新弹窗四周与底部黑边\n• 更新弹窗界面重排：更新内容只列要点、可展开全部；下载源测速改为两列紧凑网格，失败原因中文化\nAPK 下载：https://github.com/lovelisy/HonorOtaFinder/releases/latest", "html": "<b>HonorOtaFinder Android v2.9.6 已发布，旧版本将自动检测并强制更新：</b>\n• 修复强制更新弹窗四周与底部黑边\n• 更新弹窗界面重排：更新内容只列要点、可展开全部；下载源测速改为两列紧凑网格，失败原因中文化\nAPK 下载：<a href=\"https://github.com/lovelisy/HonorOtaFinder/releases/latest\" target=\"_blank\" rel=\"noopener\">GitHub Releases 下载页</a>"};
 (function annBoot() {
   /* 只记录"用户主动勾选了下次不再提醒"的公告；旧版裸 id 记录（改版时 id 未变导致新公告被吞）直接丢弃 */
   const KEY = "honor.ann.muted.v2";
