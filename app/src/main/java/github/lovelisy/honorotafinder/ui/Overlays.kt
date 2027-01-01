@@ -1427,7 +1427,8 @@ private fun FindMatchCard(
         }
         Spacer(Modifier.height(7.dp))
         Text(
-            "匹配分 ${m.score} · 同内核 ${fmtCount(m.total)} 个包",
+            if (m.score > 0) "匹配分 ${m.score} · 同内核 ${fmtCount(m.total)} 个包"
+            else "同内核 ${fmtCount(m.total)} 个包 · 未填机型/版本，按最新取",
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
             color = pal.primary,
