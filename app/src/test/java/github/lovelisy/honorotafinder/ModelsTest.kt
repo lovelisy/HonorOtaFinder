@@ -134,6 +134,38 @@ class ModelsTest {
     }
 
     @Test
+    fun findMatchPrefersExactSystemVersion() {
+        // 用户填 8.0.0.218 时，同内核下必须选中 8.0.0.218，而不是同前缀的 8.0.0.620(log)
+        val rel = "5.10.252-android12-9-g839eb53a56c3"
+        val m = FindKit.match(pkgs, index, rel, "ALT", "8.0.0.218")
+        assertNotNull(m)
+        assertEquals("8.0.0.218", m!!.pkg.version)
+        assertEquals(921188, m.pkg.vid)
+        assertTrue(m.chkV4)
+        assertTrue(m.exact)
+        assertTrue(!m.isLog)
+        assertEquals("https://update-mobile.hihonorcdn.com/TDS/data/bl/files/v921188/f1/full/update_full_base.zip", m.pkg.url)
+
+        // 同版本存在普通版与 (log) 版时，未指定 log 优先普通版
+        val m2 = FindKit.match(pkgs, index, rel, "ALT", "8.0.0.620")
+        assertEquals("8.0.0.620", m2!!.pkg.version)
+        assertEquals(922021, m2.pkg.vid)
+        assertTrue(!m2.isLog)
+
+        // 明确输入带 (log) 的版本时按输入选中 log 版
+        val m4 = FindKit.match(pkgs, index, rel, "ALT", "8.0.0.620(log)")
+        assertEquals(929208, m4!!.pkg.vid)
+        assertTrue(m4.isLog && m4.wantLog && m4.exact)
+
+        // 不存在的版本：兜底非 log 版并标记完整版本未命中（界面会给出提示）
+        val m3 = FindKit.match(pkgs, index, rel, "ALT", "8.0.0.999")
+        assertNotNull(m3)
+        assertTrue(!m3!!.chkV4)
+        assertTrue(!m3.isLog)
+        assertTrue(m3.score < m.score)
+    }
+
+    @Test
     fun findIndexAndMatch() {
         assertTrue(index.rels.isNotEmpty())
         assertTrue(index.modelCodes.isNotEmpty())

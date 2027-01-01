@@ -37,6 +37,7 @@ private val KANDROID_RE = Regex("android(\\d+)")
 private val KERNEL_KEY_RE = Regex("Linux version\\s+([0-9]+\\.[0-9]+(?:\\.[0-9]+)?)")
 private val SP_RE = Regex("SP\\d+", RegexOption.IGNORE_CASE)
 private val V3_RE = Regex("\\d+\\.\\d+\\.\\d+")
+private val V4_RE = Regex("\\d+\\.\\d+\\.\\d+\\.\\d+")
 
 object PkgParser {
 
@@ -277,7 +278,35 @@ object FindKit {
 
     fun spOf(s: String): String = SP_RE.find(s)?.value?.uppercase(Locale.ROOT) ?: ""
     fun v3Of(s: String): String = V3_RE.find(s)?.value ?: ""
+    fun v4Of(s: String): String = V4_RE.find(s)?.value ?: ""
     fun mcOf(s: String): String = s.trim().split(Regex("[-\\s]")).firstOrNull()?.uppercase(Locale.ROOT) ?: ""
+
+    /** 版本号是否带 (log) 后缀（日志构建，同版本时普通版优先）。 */
+    fun isLogVer(s: String): Boolean = s.contains("(log)", ignoreCase = true)
+
+    /** 打分权重：完整四段版本 > 前三段版本，机型权重最高。 */
+    const val SCORE_MODEL = 100
+    const val SCORE_SP = 50
+    const val SCORE_V3 = 30
+    const val SCORE_V4 = 120
+    const val SCORE_EXACT = 60
+    const val SCORE_LOG = -10
+
+    /** 排序键：依次比较 机型 > SP > 完整四段版本 > 版本字符串完全一致 > 前三段版本 > 非 log 版 > versionID。 */
+    private data class Rank(
+        val model: Int,
+        val sp: Int,
+        val v4: Int,
+        val exact: Int,
+        val v3: Int,
+        val nonLog: Int,
+        val vid: Int,
+    ) : Comparable<Rank> {
+        override fun compareTo(other: Rank): Int = compareValuesBy(
+            this, other,
+            { it.model }, { it.sp }, { it.v4 }, { it.exact }, { it.v3 }, { it.nonLog }, { it.vid },
+        )
+    }
 
     class Match(
         val pkg: Pkg,
@@ -285,9 +314,14 @@ object FindKit {
         val mc: String,
         val sp: String,
         val v3: String,
+        val v4: String,
         val chkModel: Boolean,
         val chkSp: Boolean,
         val chkV3: Boolean,
+        val chkV4: Boolean,
+        val exact: Boolean,
+        val isLog: Boolean,
+        val wantLog: Boolean,
         val score: Int,
     )
 
@@ -297,26 +331,49 @@ object FindKit {
         val mc = mcOf(modelInput)
         val sp = spOf(verInput)
         val v3 = v3Of(verInput)
+        val v4 = v4Of(verInput)
+        val wantLog = isLogVer(verInput)
+        val inputText = verInput.trim()
         var best: Pkg? = null
+        var bestRank: Rank? = null
         var bestScore = -1
         var cm = false
         var cs = false
         var cv = false
+        var c4 = false
+        var exactBest = false
+        var logBest = false
         for (p in list) {
-            var score = 0
-            var a = false
-            var b = false
-            var c = false
             val code = p.dev.split("-").firstOrNull()?.uppercase(Locale.ROOT) ?: ""
-            if (mc.isNotEmpty() && code == mc) { score += 100; a = true }
-            if (sp.isNotEmpty() && spOf(p.version) == sp) { score += 50; b = true }
-            if (v3.isNotEmpty() && v3Of(p.version) == v3) { score += 30; c = true }
-            if (score > bestScore || (score == bestScore && best != null && p.vid > best.vid)) {
-                best = p; bestScore = score; cm = a; cs = b; cv = c
+            val a = mc.isNotEmpty() && code == mc
+            val b = sp.isNotEmpty() && spOf(p.version) == sp
+            val c = v3.isNotEmpty() && v3Of(p.version) == v3
+            val d = v4.isNotEmpty() && v4Of(p.version) == v4
+            val exact = inputText.isNotEmpty() && p.version.trim().equals(inputText, ignoreCase = true)
+            val log = isLogVer(p.version)
+            var score = 0
+            if (a) score += SCORE_MODEL
+            if (b) score += SCORE_SP
+            if (c) score += SCORE_V3
+            if (d) score += SCORE_V4
+            if (exact) score += SCORE_EXACT
+            if (log && !wantLog) score += SCORE_LOG
+            val rank = Rank(
+                model = if (a) 1 else 0,
+                sp = if (b) 1 else 0,
+                v4 = if (d) 1 else 0,
+                exact = if (exact) 1 else 0,
+                v3 = if (c) 1 else 0,
+                nonLog = if (!wantLog && log) 0 else 1,
+                vid = p.vid,
+            )
+            if (bestRank == null || rank > bestRank) {
+                best = p; bestRank = rank; bestScore = score
+                cm = a; cs = b; cv = c; c4 = d; exactBest = exact; logBest = log
             }
         }
         val b = best ?: return null
-        return Match(b, list.size, mc, sp, v3, cm, cs, cv, bestScore)
+        return Match(b, list.size, mc, sp, v3, v4, cm, cs, cv, c4, exactBest, logBest, wantLog, bestScore)
     }
 
     fun nearOf(rels: List<String>, rel: String): Pair<List<String>, Boolean> {

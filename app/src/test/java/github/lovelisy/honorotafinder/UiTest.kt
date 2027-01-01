@@ -208,7 +208,7 @@ class UiTest {
         // 清空后应回到规则说明
         rule.onNodeWithTag("findKernel").performTextClearance()
         rule.waitForIdle()
-        rule.onNodeWithText("同分取 versionID 最大（最新）的包").assertExists()
+        rule.onNodeWithText("依次按 机型 > SP > 完整版本 > 版本完全一致 > 前三段版本 > 非 log 版 > versionID 最大（最新）筛选").assertExists()
 
         rule.onNodeWithTag("findKernel").performTextInput("5.15.194-android13-8-00038-g853eb7b6b965-ab15936612")
         rule.onNodeWithTag("findModel").performTextInput("HEY4")
@@ -224,6 +224,28 @@ class UiTest {
         rule.onNodeWithText("查看详情").performClick()
         rule.waitForIdle()
         rule.onNodeWithText("包详情").assertExists()
+    }
+
+    @Test
+    fun findSheet_picksExactSystemVersion() {
+        show()
+        rule.onNodeWithContentDescription("一键找包").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("findKernel").performTextClearance()
+        rule.onNodeWithTag("findKernel").performTextInput("5.10.252-android12-9-g839eb53a56c3")
+        rule.onNodeWithTag("findModel").performTextInput("ALT")
+        rule.onNodeWithTag("findVersion").performTextInput("8.0.0.218")
+        rule.waitForIdle()
+        // 填 8.0.0.218 必须选中 8.0.0.218（#921188），不能落到同前缀的 8.0.0.620(log)
+        rule.onNodeWithText("#921188").assertExists()
+        rule.onNodeWithText("#929208").assertDoesNotExist()
+        rule.onNodeWithText("✓ 完整版本 8.0.0.218 +120").assertExists()
+        rule.onNodeWithText("匹配分 310", substring = true).assertExists()
+        // 填不存在的版本时明确提示兜底，而不是静默给别的版本
+        rule.onNodeWithTag("findVersion").performTextClearance()
+        rule.onNodeWithTag("findVersion").performTextInput("8.0.0.999")
+        rule.waitForIdle()
+        rule.onNodeWithText("同内核下没有系统版本 8.0.0.999 的包", substring = true).assertExists()
     }
 
     @Test

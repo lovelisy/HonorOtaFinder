@@ -1113,8 +1113,8 @@ fun FindSheet(
                         verticalArrangement = Arrangement.spacedBy(7.dp),
                     ) {
                         FindRule("1", "内核 release 必须完全一致（uname -r 第一段）")
-                        FindRule("2", "同内核包内打分：机型代码一致 +100 · SP 号一致 +50 · 版本号前三位一致 +30")
-                        FindRule("3", "同分取 versionID 最大（最新）的包")
+                        FindRule("2", "同内核包内打分：机型代码一致 +100 · SP 号一致 +50 · 版本号前三段一致 +30 · 完整四段版本一致 +120 · 版本号完全一致 +60（未指定 log 时 log 版 -10）")
+                        FindRule("3", "依次按 机型 > SP > 完整版本 > 版本完全一致 > 前三段版本 > 非 log 版 > versionID 最大（最新）筛选")
                         Text(
                             "当前索引：${fmtCount(store.pkgs.size)} 个包 · ${fmtCount(index.rels.size)} 个内核 release · ${index.modelCodes.size} 个机型代码",
                             fontSize = 10.5.sp,
@@ -1357,6 +1357,19 @@ private fun FindMatchCard(
                     fg = if (m.chkV3) pal.onPrimary else pal.onSurfaceVariant,
                 )
             }
+            if (m.v4.isNotEmpty()) {
+                Tag(
+                    if (m.chkV4) "✓ 完整版本 ${m.v4} +120" else "完整版本 ${m.v4} 未命中",
+                    bg = if (m.chkV4) pal.primary else pal.panel,
+                    fg = if (m.chkV4) pal.onPrimary else pal.onSurfaceVariant,
+                )
+            }
+            if (m.exact) {
+                Tag("✓ 版本完全一致 +60", bg = pal.primary, fg = pal.onPrimary)
+            }
+            if (m.isLog && !m.wantLog) {
+                Tag("log 版 -10", bg = pal.panel, fg = pal.onSurfaceVariant)
+            }
         }
         if (m.score > 0) {
             Spacer(Modifier.height(5.dp))
@@ -1366,6 +1379,23 @@ private fun FindMatchCard(
             Spacer(Modifier.height(6.dp))
             Text(
                 "同内核下没有机型代码 ${m.mc} 的包，已按其余条件/最新 versionID 兜底，下载前请核对机型。",
+                fontSize = 11.sp,
+                lineHeight = 16.sp,
+                color = pal.error,
+            )
+        }
+        if (m.v4.isNotEmpty() && !m.chkV4) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "同内核下没有系统版本 ${m.v4} 的包，已按其余条件/最新 versionID 兜底，下载前请核对版本。",
+                fontSize = 11.sp,
+                lineHeight = 16.sp,
+                color = pal.error,
+            )
+        } else if (m.v4.isEmpty() && m.v3.isNotEmpty() && !m.chkV3) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "同内核下没有系统版本 ${m.v3}.x 的包，已按其余条件/最新 versionID 兜底，下载前请核对版本。",
                 fontSize = 11.sp,
                 lineHeight = 16.sp,
                 color = pal.error,
@@ -1394,7 +1424,7 @@ private fun FindMatchCard(
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            "同内核共 ${fmtCount(m.total)} 个包 · 按 机型 > SP > 版本号 > 最新 versionID 选出",
+            "同内核共 ${fmtCount(m.total)} 个包 · 按 机型 > SP > 完整版本 > 版本完全一致 > 前三段版本 > 非 log 版 > 最新 versionID 选出",
             fontSize = 10.5.sp,
             color = pal.onSurfaceVariant,
         )
