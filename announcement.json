@@ -1,8 +1,8 @@
 {
-  "id": "release-2027-01-01-app-2.9.4",
-  "title": "v2.9.4 更新",
+  "id": "release-2027-01-01-app-2.9.5",
+  "title": "v2.9.5 更新",
   "date": "2027-01-01",
   "tag": "更新",
-  "body": "HonorOtaFinder Android v2.9.4 已发布，旧版本将自动检测并强制更新：\n• 公告正文逐行排版：导语与条目分开显示，不再挤成一大段\n• 修复检测到新版本后静默测速期间底栏消失\n• 一键找包界面精简：去掉冗长说明与重复信息，标签不再显示分值\nAPK 下载：https://github.com/lovelisy/HonorOtaFinder/releases/latest",
-  "html": "<b>HonorOtaFinder Android v2.9.4 已发布，旧版本将自动检测并强制更新：</b>\n• 公告正文逐行排版：导语与条目分开显示，不再挤成一大段\n• 修复检测到新版本后静默测速期间底栏消失\n• 一键找包界面精简：去掉冗长说明与重复信息，标签不再显示分值\nAPK 下载：<a href=\"https://github.com/lovelisy/HonorOtaFinder/releases/latest\" target=\"_blank\" rel=\"noopener\">GitHub Releases 下载页</a>"
+  "body": "HonorOtaFinder Android v2.9.5 已发布，旧版本将自动检测并强制更新：\n• 搜索结果分组默认折叠：只显示版本分组头，点击分组头才展开包列表\n• 网页版同步修改：搜索结果同样默认折叠\nAPK 下载：https://github.com/lovelisy/HonorOtaFinder/releases/latest",
+  "html": "<b>HonorOtaFinder Android v2.9.5 已发布，旧版本将自动检测并强制更新：</b>\n• 搜索结果分组默认折叠：只显示版本分组头，点击分组头才展开包列表\n• 网页版同步修改：搜索结果同样默认折叠\nAPK 下载：<a href=\"https://github.com/lovelisy/HonorOtaFinder/releases/latest\" target=\"_blank\" rel=\"noopener\">GitHub Releases 下载页</a>"
 }

@@ -2872,7 +2872,8 @@ function render() {
   shownModels.forEach((m) => {
     const arr = sortList(map.get(m));
     const top = arr[0];
-    const open = S.open.has(m) || (!!S.q && models.length <= 10);
+    // 搜索结果默认折叠，仅展开用户主动点开的分组
+    const open = S.open.has(m);
     const maxVid = arr.reduce((a, p) => Math.max(a, p.vid || 0), 0);
     const android = top.osAndroid ? "Android " + top.osAndroid : "未知版本";
     // 该版本组涉及的机型：单机型直接显示，多机型显示首个 +N，title 里列出全部
@@ -3370,7 +3371,7 @@ function restoreFromHash() {
 })();
 
 /* ===== 公告：内容来自 web/announcement.json，内容变化即重新提醒 ===== */
-const DEMO_ANN = {"id": "release-2027-01-01-app-2.9.4", "title": "v2.9.4 更新", "date": "2027-01-01", "tag": "更新", "body": "HonorOtaFinder Android v2.9.4 已发布，旧版本将自动检测并强制更新：\n• 公告正文逐行排版：导语与条目分开显示，不再挤成一大段\n• 修复检测到新版本后静默测速期间底栏消失\n• 一键找包界面精简：去掉冗长说明与重复信息，标签不再显示分值\nAPK 下载：https://github.com/lovelisy/HonorOtaFinder/releases/latest", "html": "<b>HonorOtaFinder Android v2.9.4 已发布，旧版本将自动检测并强制更新：</b>\n• 公告正文逐行排版：导语与条目分开显示，不再挤成一大段\n• 修复检测到新版本后静默测速期间底栏消失\n• 一键找包界面精简：去掉冗长说明与重复信息，标签不再显示分值\nAPK 下载：<a href=\"https://github.com/lovelisy/HonorOtaFinder/releases/latest\" target=\"_blank\" rel=\"noopener\">GitHub Releases 下载页</a>"};
+const DEMO_ANN = {"id": "release-2027-01-01-app-2.9.5", "title": "v2.9.5 更新", "date": "2027-01-01", "tag": "更新", "body": "HonorOtaFinder Android v2.9.5 已发布，旧版本将自动检测并强制更新：\n• 搜索结果分组默认折叠：只显示版本分组头，点击分组头才展开包列表\n• 网页版同步修改：搜索结果同样默认折叠\nAPK 下载：https://github.com/lovelisy/HonorOtaFinder/releases/latest", "html": "<b>HonorOtaFinder Android v2.9.5 已发布，旧版本将自动检测并强制更新：</b>\n• 搜索结果分组默认折叠：只显示版本分组头，点击分组头才展开包列表\n• 网页版同步修改：搜索结果同样默认折叠\nAPK 下载：<a href=\"https://github.com/lovelisy/HonorOtaFinder/releases/latest\" target=\"_blank\" rel=\"noopener\">GitHub Releases 下载页</a>"};
 (function annBoot() {
   /* 只记录"用户主动勾选了下次不再提醒"的公告；旧版裸 id 记录（改版时 id 未变导致新公告被吞）直接丢弃 */
   const KEY = "honor.ann.muted.v2";
