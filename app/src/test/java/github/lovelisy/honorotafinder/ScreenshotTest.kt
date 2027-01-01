@@ -189,20 +189,19 @@ class ScreenshotTest {
         shot("09-announcement")
     }
 
-    /** 线上 v2.9.3 公告的真实排版（长正文 + 项目符号逐条显示） */
+    /** 线上 v2.9.4 公告的真实排版（长正文 + 项目符号逐条显示） */
     @Test
     fun announcement_releaseBody() {
         store.setAnnouncementForTest(
             github.lovelisy.honorotafinder.data.Announcement(
-                id = "release-2027-01-01-app-2.9.3",
-                title = "v2.9.3 更新",
+                id = "release-2027-01-01-app-2.9.4",
+                title = "v2.9.4 更新",
                 date = "2027-01-01",
                 tag = "更新",
-                body = "HonorOtaFinder Android v2.9.3 已发布，旧版本将自动检测并强制更新：\n" +
-                    "• 修复一键找包：填 8.0.0.218 却推荐 8.0.0.620(log) 的问题\n" +
-                    "• 系统版本完整四段参与匹配，版本完全一致且非 log 版优先，按 机型 > SP > 完整版本 > 版本完全一致 > 前三段版本 > 非 log 版 > 最新 versionID 筛选\n" +
-                    "• 版本不存在时明确提示已兜底，不再静默给出别的版本\n" +
-                    "• 网页版一键找包同步修复\n" +
+                body = "HonorOtaFinder Android v2.9.4 已发布，旧版本将自动检测并强制更新：\n" +
+                    "• 公告正文逐行排版：导语与条目分开显示，不再挤成一大段\n" +
+                    "• 修复检测到新版本后静默测速期间底栏消失\n" +
+                    "• 一键找包界面精简：去掉冗长说明与重复信息，标签不再显示分值\n" +
                     "APK 下载：GitHub Releases 下载页",
                 html = "",
             ),
