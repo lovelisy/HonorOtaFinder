@@ -203,12 +203,12 @@ class UiTest {
         val auto = DeviceInfo.kernelRelease()
         if (auto.isNotEmpty()) {
             rule.onNodeWithTag("findKernel").assert(hasText(auto))
-            rule.onNodeWithText("已自动读取，可修改").assertExists()
+            rule.onNodeWithText("已自动读取").assertExists()
         }
         // 清空后应回到规则说明
         rule.onNodeWithTag("findKernel").performTextClearance()
         rule.waitForIdle()
-        rule.onNodeWithText("依次按 机型 > SP > 完整版本 > 版本完全一致 > 前三段版本 > 非 log 版 > versionID 最大（最新）筛选").assertExists()
+        rule.onNodeWithText("同内核按 机型 → SP → 完整版本 → 版本一致 → 前三段 → 非 log → 最新 versionID 排序").assertExists()
 
         rule.onNodeWithTag("findKernel").performTextInput("5.15.194-android13-8-00038-g853eb7b6b965-ab15936612")
         rule.onNodeWithTag("findModel").performTextInput("HEY4")
@@ -239,7 +239,7 @@ class UiTest {
         // 填 8.0.0.218 必须选中 8.0.0.218（#921188），不能落到同前缀的 8.0.0.620(log)
         rule.onNodeWithText("#921188").assertExists()
         rule.onNodeWithText("#929208").assertDoesNotExist()
-        rule.onNodeWithText("✓ 完整版本 8.0.0.218 +120").assertExists()
+        rule.onNodeWithText("完整版本 8.0.0.218 ✓").assertExists()
         rule.onNodeWithText("匹配分 310", substring = true).assertExists()
         // 填不存在的版本时明确提示兜底，而不是静默给别的版本
         rule.onNodeWithTag("findVersion").performTextClearance()
@@ -603,6 +603,60 @@ class UiTest {
         rule.onAllNodesWithText("知道了").onLast().performClick()
         rule.waitForIdle()
         assertTrue(store.ann == a)
+    }
+
+    @Test
+    fun announcement_bodyRendersLineByLine() {
+        val a = github.lovelisy.honorotafinder.data.Announcement(
+            id = "t", title = "测试公告", date = "2027-01-01", tag = "更新",
+            body = "这是一段导语。\n• 第一条说明\n• 第二条说明\n最后一句。",
+            html = "",
+        )
+        store.setAnnouncementForTest(a, open = true)
+        show()
+        rule.onNodeWithText("这是一段导语。").assertExists()
+        rule.onNodeWithText("第一条说明").assertExists()
+        rule.onNodeWithText("第二条说明").assertExists()
+        rule.onNodeWithText("最后一句。").assertExists()
+        // 不再是整篇挤成一个文本节点（旧实现里换行与 • 都被折叠成空格）
+        rule.onNodeWithText("这是一段导语。\n• 第一条说明", substring = true).assertDoesNotExist()
+        rule.onNodeWithText("• 第一条说明", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun dockStaysVisibleWhileMirrorsProbeBeforeMandatoryDialog() {
+        store.setAnnouncementForTest(AppStore.DEMO_ANN, open = true)
+        val info = UpdateInfo(
+            tag = "v9.9.9", version = "9.9.9", notes = "",
+            apkUrl = "https://github.com/lovelisy/HonorOtaFinder/releases/download/v9.9.9/a.apk",
+            apkName = "a.apk", apkSize = 100,
+        )
+        // 检测到新版本、后台静默测速中：公告让位，但底栏不能消失
+        store.updater.setStateForTest(
+            UpdateState(
+                phase = UpdatePhase.AVAILABLE,
+                info = info,
+                probes = listOf(MirrorProbe("github", "GitHub 直连", "https://example.com/a.apk", state = ProbeState.TESTING)),
+                probesDone = false,
+            ),
+        )
+        show()
+        rule.onNodeWithTag("dock").assertExists()
+        rule.onNodeWithText("下次不再提醒").assertDoesNotExist()
+        rule.onNodeWithText("发现新版本 v9.9.9").assertDoesNotExist()
+        // 全部测速完成 -> 强制更新弹窗出现
+        rule.runOnIdle {
+            store.updater.setStateForTest(
+                UpdateState(
+                    phase = UpdatePhase.AVAILABLE,
+                    info = info,
+                    probes = listOf(MirrorProbe("github", "GitHub 直连", "https://example.com/a.apk", state = ProbeState.OK, speed = 1024)),
+                    probesDone = true,
+                ),
+            )
+        }
+        rule.waitForIdle()
+        rule.onNodeWithText("发现新版本 v9.9.9").assertExists()
     }
 
     @Test

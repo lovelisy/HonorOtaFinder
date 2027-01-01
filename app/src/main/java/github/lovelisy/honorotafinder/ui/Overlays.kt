@@ -59,6 +59,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import github.lovelisy.honorotafinder.R
+import github.lovelisy.honorotafinder.data.AnnounceFormat
 import github.lovelisy.honorotafinder.data.AppStore
 import github.lovelisy.honorotafinder.data.DeviceInfo
 import github.lovelisy.honorotafinder.data.FindIndex
@@ -615,12 +616,43 @@ fun AnnounceDialog(store: AppStore) {
                 Text(a.meta, fontSize = 11.5.sp, color = pal.onSurfaceVariant)
             }
             Spacer(Modifier.height(12.dp))
-            val bodyText = remember(a) {
-                if (a.html.isNotEmpty()) android.text.Html.fromHtml(a.html, android.text.Html.FROM_HTML_MODE_LEGACY).toString().trim()
-                else a.body
-            }
-            Column(Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState())) {
-                Text(bodyText, fontSize = 13.5.sp, lineHeight = 21.sp, color = pal.onSurface.copy(alpha = 0.9f))
+            val lines = remember(a) { AnnounceFormat.lines(a) }
+            Column(
+                Modifier
+                    .heightIn(max = 300.dp)
+                    .verticalScroll(rememberScrollState())
+                    .testTag("annBody"),
+            ) {
+                lines.forEachIndexed { i, line ->
+                    val gap = if (i == 0) 0.dp else if (line.bullet) 6.dp else 9.dp
+                    if (line.bullet) {
+                        Row(Modifier.fillMaxWidth().padding(top = gap)) {
+                            Box(
+                                Modifier
+                                    .padding(top = 7.dp)
+                                    .size(4.dp)
+                                    .clip(CircleShape)
+                                    .background(pal.primary),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                line.text,
+                                fontSize = 13.sp,
+                                lineHeight = 20.sp,
+                                color = pal.onSurface.copy(alpha = 0.88f),
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    } else {
+                        Text(
+                            line.text,
+                            fontSize = 13.5.sp,
+                            lineHeight = 21.sp,
+                            color = pal.onSurface.copy(alpha = 0.9f),
+                            modifier = Modifier.padding(top = gap),
+                        )
+                    }
+                }
             }
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -988,13 +1020,13 @@ fun FindSheet(
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text("一键找包", style = T.title, color = pal.onSurface)
-                    Text("用本机内核版本 + 机型，匹配最贴切的官方全量包", fontSize = 11.5.sp, color = pal.onSurfaceVariant)
+                    Text("内核 + 机型匹配官方全量包", fontSize = 11.5.sp, color = pal.onSurfaceVariant)
                 }
                 IconAction(R.drawable.ic_close, "关闭一键找包", onDismiss, tint = pal.onSurfaceVariant, size = 34.dp, iconSize = 18.dp)
             }
             Spacer(Modifier.height(10.dp))
 
-            // 检测信息
+            // 检测信息（紧凑：系统版本 + 内核或未读取状态，内核过长截断）
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(pal.panel2).padding(horizontal = 10.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1004,49 +1036,66 @@ fun FindSheet(
                     contentAlignment = Alignment.Center,
                 ) { AppIcon(R.drawable.ic_smartphone, null, pal.primary, size = 16.dp) }
                 Spacer(Modifier.width(8.dp))
-                val txt = when {
-                    rel.isNotEmpty() && rel == autoKernel && autoKernel.isNotEmpty() ->
-                        "Android ${Build.VERSION.RELEASE} · 已自动读取本机内核 $rel"
-                    rel.isNotEmpty() -> "Android ${Build.VERSION.RELEASE} · 使用手动填写的内核 $rel"
-                    autoKernel.isNotEmpty() -> "Android ${Build.VERSION.RELEASE} · 内核已清空，本机内核 $autoKernel，可重新填写或点右侧「重读本机」"
-                    else -> "Android ${Build.VERSION.RELEASE} · 未能读取本机内核，请在下方手动填写（终端 uname -r）"
+                Column(Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Android ${Build.VERSION.RELEASE}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.onSurface)
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            when {
+                                rel.isEmpty() -> "未读取内核"
+                                rel == autoKernel -> "本机内核"
+                                else -> "手动内核"
+                            },
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = pal.primary,
+                        )
+                    }
+                    if (rel.isNotEmpty()) {
+                        Text(
+                            rel,
+                            fontSize = 10.5.sp,
+                            fontFamily = FontFamily.Monospace,
+                            color = pal.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    } else {
+                        Text("在下方填写内核版本（uname -r 第一段）", fontSize = 10.5.sp, color = pal.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
-                Text(txt, fontSize = 11.5.sp, lineHeight = 16.sp, color = pal.onSurfaceVariant, modifier = Modifier.weight(1f))
             }
             Spacer(Modifier.height(10.dp))
 
             // 内核
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("内核版本", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.onSurface)
-                Spacer(Modifier.width(5.dp))
-                Text(
-                    if (autoKernel.isNotEmpty() && rel == autoKernel) "已自动读取，可修改" else "必填 · uname -r 第一段",
-                    fontSize = 10.5.sp,
-                    color = pal.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                Spacer(Modifier.width(5.dp))
-                Text(
-                    "重读本机",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = pal.primary,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable {
-                            val k = DeviceInfo.kernelRelease()
-                            if (k.isNotEmpty()) {
-                                kernel = k
-                                store.snack("已读取本机内核 $k")
-                            } else {
-                                store.snack("读取不到本机内核，请手动填写")
+            FindFieldLabel(
+                title = "内核版本",
+                hint = when {
+                    rel.isEmpty() -> "必填 · uname -r 第一段"
+                    rel == autoKernel -> "已自动读取"
+                    else -> "手动填写"
+                },
+                trailing = {
+                    Text(
+                        "重读本机",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = pal.primary,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable {
+                                val k = DeviceInfo.kernelRelease()
+                                if (k.isNotEmpty()) {
+                                    kernel = k
+                                    store.snack("已读取本机内核 $k")
+                                } else {
+                                    store.snack("读取不到本机内核，请手动填写")
+                                }
                             }
-                        }
-                        .padding(horizontal = 6.dp, vertical = 4.dp),
-                )
-            }
+                            .padding(horizontal = 6.dp, vertical = 4.dp),
+                    )
+                },
+            )
             Spacer(Modifier.height(5.dp))
             FindInput(
                 kernel, { kernel = it },
@@ -1073,50 +1122,34 @@ fun FindSheet(
             Spacer(Modifier.height(10.dp))
 
             // 机型 + 版本
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("机型代码", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.onSurface)
-                Spacer(Modifier.width(5.dp))
-                Text("可选 · 点右侧按钮打开选择列表", fontSize = 10.5.sp, color = pal.onSurfaceVariant)
-            }
+            FindFieldLabel(title = "机型代码", hint = "可选")
             Spacer(Modifier.height(5.dp))
             FindInput(
                 model, { model = it },
-                "直接输入或从列表选择，如 PTP",
+                "如 PTP / PTP-AN10，或点右侧选择",
                 Modifier.fillMaxWidth().testTag("findModel"),
                 trailing = {
                     IconAction(R.drawable.ic_list, "从列表选择机型", { pickerOpen = true }, tint = pal.onSurfaceVariant, size = 30.dp, iconSize = 18.dp)
                 },
             )
             Spacer(Modifier.height(10.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("系统版本", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.onSurface)
-                Spacer(Modifier.width(5.dp))
-                Text("可选 · 如 11.0.0.141(SP3)", fontSize = 10.5.sp, color = pal.onSurfaceVariant)
-            }
+            FindFieldLabel(title = "系统版本", hint = "可选")
             Spacer(Modifier.height(5.dp))
             FindInput(version, { version = it }, "如 11.0.0.141(SP3)", Modifier.fillMaxWidth().testTag("findVersion"))
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "已自动读取本机内核（等同终端 uname -r），读不到或想换时可手动填写，也可粘贴完整 Linux version … 内核串。机型代码可选：点右侧按钮从列表挑选，或直接输入 PTP / PTP-AN10；留空则取同内核最新包。",
-                fontSize = 11.sp,
-                lineHeight = 16.sp,
-                color = pal.onSurfaceVariant,
-            )
             Spacer(Modifier.height(10.dp))
 
             // 结果区
             Column(Modifier.fillMaxWidth()) {
                 if (rel.isEmpty()) {
-                    // 规则说明
+                    // 规则说明（精简为两行，权重细节不铺在界面上）
                     Column(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(pal.panel2).padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(7.dp),
                     ) {
-                        FindRule("1", "内核 release 必须完全一致（uname -r 第一段）")
-                        FindRule("2", "同内核包内打分：机型代码一致 +100 · SP 号一致 +50 · 版本号前三段一致 +30 · 完整四段版本一致 +120 · 版本号完全一致 +60（未指定 log 时 log 版 -10）")
-                        FindRule("3", "依次按 机型 > SP > 完整版本 > 版本完全一致 > 前三段版本 > 非 log 版 > versionID 最大（最新）筛选")
+                        FindRule("1", "内核 release 必须与索引完全一致（uname -r 第一段）")
+                        FindRule("2", "同内核按 机型 → SP → 完整版本 → 版本一致 → 前三段 → 非 log → 最新 versionID 排序")
                         Text(
-                            "当前索引：${fmtCount(store.pkgs.size)} 个包 · ${fmtCount(index.rels.size)} 个内核 release · ${index.modelCodes.size} 个机型代码",
+                            "索引 ${fmtCount(store.pkgs.size)} 包 · ${fmtCount(index.rels.size)} 内核 · ${index.modelCodes.size} 机型",
                             fontSize = 10.5.sp,
                             color = pal.onSurfaceVariant,
                         )
@@ -1127,7 +1160,7 @@ fun FindSheet(
                         Spacer(Modifier.height(3.dp))
                         Text("内核 release $rel 不在当前索引中", fontSize = 11.5.sp, color = pal.onSurfaceVariant)
                         Spacer(Modifier.height(4.dp))
-                        Text("请确认只保留了 uname -r 的第一段，不要带 #1 SMP 之后的构建信息。", fontSize = 11.sp, color = pal.onSurfaceVariant)
+                        Text("只保留 uname -r 第一段，不要带 #1 SMP 之后的内容。", fontSize = 11.sp, color = pal.onSurfaceVariant)
                         val n = near
                         if (n != null && n.first.isNotEmpty()) {
                             Spacer(Modifier.height(10.dp))
@@ -1168,8 +1201,7 @@ fun FindSheet(
             onClick = { kernel = ""; model = ""; version = "" },
             icon = R.drawable.ic_delete,
             kind = BtnKind.TONAL,
-            large = true,
-            modifier = Modifier.fillMaxWidth().height(56.dp).testTag("findClear"),
+            modifier = Modifier.fillMaxWidth().height(46.dp).testTag("findClear"),
         )
     }
 }
@@ -1270,6 +1302,27 @@ private fun ModelPickerSheet(
 }
 
 @Composable
+private fun FindFieldLabel(title: String, hint: String, trailing: (@Composable () -> Unit)? = null) {
+    val pal = LocalPalette.current
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.onSurface)
+        Spacer(Modifier.width(5.dp))
+        Text(
+            hint,
+            fontSize = 10.5.sp,
+            color = pal.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        if (trailing != null) {
+            Spacer(Modifier.width(5.dp))
+            trailing()
+        }
+    }
+}
+
+@Composable
 private fun FindRule(num: String, text: String) {
     val pal = LocalPalette.current
     Row(verticalAlignment = Alignment.Top) {
@@ -1338,81 +1391,74 @@ private fun FindMatchCard(
         ) {
             if (m.mc.isNotEmpty()) {
                 Tag(
-                    if (m.chkModel) "✓ 机型 ${m.mc} +100" else "机型 ${m.mc} 未命中",
+                    if (m.chkModel) "机型 ${m.mc} ✓" else "机型 ${m.mc} 未命中",
                     bg = if (m.chkModel) pal.primary else pal.panel,
                     fg = if (m.chkModel) pal.onPrimary else pal.onSurfaceVariant,
                 )
             }
             if (m.sp.isNotEmpty()) {
                 Tag(
-                    if (m.chkSp) "✓ ${m.sp} +50" else "${m.sp} 未命中",
+                    if (m.chkSp) "${m.sp} ✓" else "${m.sp} 未命中",
                     bg = if (m.chkSp) pal.primary else pal.panel,
                     fg = if (m.chkSp) pal.onPrimary else pal.onSurfaceVariant,
                 )
             }
-            if (m.v3.isNotEmpty()) {
-                Tag(
-                    if (m.chkV3) "✓ 版本 ${m.v3} +30" else "版本 ${m.v3} 未命中",
-                    bg = if (m.chkV3) pal.primary else pal.panel,
-                    fg = if (m.chkV3) pal.onPrimary else pal.onSurfaceVariant,
-                )
-            }
             if (m.v4.isNotEmpty()) {
                 Tag(
-                    if (m.chkV4) "✓ 完整版本 ${m.v4} +120" else "完整版本 ${m.v4} 未命中",
+                    if (m.chkV4) "完整版本 ${m.v4} ✓" else "完整版本 ${m.v4} 未命中",
                     bg = if (m.chkV4) pal.primary else pal.panel,
                     fg = if (m.chkV4) pal.onPrimary else pal.onSurfaceVariant,
                 )
             }
+            // 完整四段已命中时前三段标签冗余，只在未指定完整版本或完整版本未命中时显示
+            if (m.v3.isNotEmpty() && !m.chkV4) {
+                Tag(
+                    if (m.chkV3) "版本 ${m.v3} ✓" else "版本 ${m.v3} 未命中",
+                    bg = if (m.chkV3) pal.primary else pal.panel,
+                    fg = if (m.chkV3) pal.onPrimary else pal.onSurfaceVariant,
+                )
+            }
             if (m.exact) {
-                Tag("✓ 版本完全一致 +60", bg = pal.primary, fg = pal.onPrimary)
+                Tag("版本完全一致 ✓", bg = pal.primary, fg = pal.onPrimary)
             }
             if (m.isLog && !m.wantLog) {
                 Tag("log 版 -10", bg = pal.panel, fg = pal.onSurfaceVariant)
             }
         }
-        if (m.score > 0) {
-            Spacer(Modifier.height(5.dp))
-            Text("匹配分 ${m.score}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = pal.primary)
-        }
+        Spacer(Modifier.height(7.dp))
+        Text(
+            "匹配分 ${m.score} · 同内核 ${fmtCount(m.total)} 个包",
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            color = pal.primary,
+        )
         if (m.mc.isNotEmpty() && !m.chkModel) {
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(5.dp))
             Text(
-                "同内核下没有机型代码 ${m.mc} 的包，已按其余条件/最新 versionID 兜底，下载前请核对机型。",
+                "同内核下没有机型代码 ${m.mc} 的包，已按最新版本兜底，下载前请核对机型。",
                 fontSize = 11.sp,
                 lineHeight = 16.sp,
                 color = pal.error,
             )
         }
         if (m.v4.isNotEmpty() && !m.chkV4) {
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(5.dp))
             Text(
-                "同内核下没有系统版本 ${m.v4} 的包，已按其余条件/最新 versionID 兜底，下载前请核对版本。",
+                "同内核下没有系统版本 ${m.v4} 的包，已按最新版本兜底，下载前请核对版本。",
                 fontSize = 11.sp,
                 lineHeight = 16.sp,
                 color = pal.error,
             )
         } else if (m.v4.isEmpty() && m.v3.isNotEmpty() && !m.chkV3) {
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(5.dp))
             Text(
-                "同内核下没有系统版本 ${m.v3}.x 的包，已按其余条件/最新 versionID 兜底，下载前请核对版本。",
+                "同内核下没有系统版本 ${m.v3}.x 的包，已按最新版本兜底，下载前请核对版本。",
                 fontSize = 11.sp,
                 lineHeight = 16.sp,
                 color = pal.error,
             )
         }
-        Spacer(Modifier.height(8.dp))
-        Text(
-            p.kernelBuilt.ifEmpty { p.kernel },
-            fontSize = 10.5.sp,
-            lineHeight = 15.sp,
-            fontFamily = FontFamily.Monospace,
-            color = pal.onSurfaceVariant,
-            maxLines = 4,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).background(pal.panel).padding(horizontal = 8.dp, vertical = 6.dp),
-        )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(10.dp))
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -1422,12 +1468,6 @@ private fun FindMatchCard(
             PButton("下载全量包", onClick = { onDownload(p) }, kind = BtnKind.TONAL, dense = true, modifier = Modifier.weight(1f))
             PButton("复制直链", onClick = { onCopy(p.url, "直链") }, kind = BtnKind.TEXT, dense = true)
         }
-        Spacer(Modifier.height(6.dp))
-        Text(
-            "同内核共 ${fmtCount(m.total)} 个包 · 按 机型 > SP > 完整版本 > 版本完全一致 > 前三段版本 > 非 log 版 > 最新 versionID 选出",
-            fontSize = 10.5.sp,
-            color = pal.onSurfaceVariant,
-        )
     }
 }
 

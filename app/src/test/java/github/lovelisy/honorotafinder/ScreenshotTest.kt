@@ -189,6 +189,53 @@ class ScreenshotTest {
         shot("09-announcement")
     }
 
+    /** 线上 v2.9.3 公告的真实排版（长正文 + 项目符号逐条显示） */
+    @Test
+    fun announcement_releaseBody() {
+        store.setAnnouncementForTest(
+            github.lovelisy.honorotafinder.data.Announcement(
+                id = "release-2027-01-01-app-2.9.3",
+                title = "v2.9.3 更新",
+                date = "2027-01-01",
+                tag = "更新",
+                body = "HonorOtaFinder Android v2.9.3 已发布，旧版本将自动检测并强制更新：\n" +
+                    "• 修复一键找包：填 8.0.0.218 却推荐 8.0.0.620(log) 的问题\n" +
+                    "• 系统版本完整四段参与匹配，版本完全一致且非 log 版优先，按 机型 > SP > 完整版本 > 版本完全一致 > 前三段版本 > 非 log 版 > 最新 versionID 筛选\n" +
+                    "• 版本不存在时明确提示已兜底，不再静默给出别的版本\n" +
+                    "• 网页版一键找包同步修复\n" +
+                    "APK 下载：GitHub Releases 下载页",
+                html = "",
+            ),
+            open = true,
+        )
+        show()
+        shot("32-announcement-release")
+    }
+
+    /** 检测到新版本后的静默测速期间：公告让位，但底栏必须仍然可见 */
+    @Test
+    fun update_probing_keepsDock() {
+        store.setAnnouncementForTest(AppStore.DEMO_ANN, open = true)
+        val info = UpdateInfo(
+            tag = "v9.9.9", version = "9.9.9", notes = "",
+            apkUrl = "https://github.com/lovelisy/HonorOtaFinder/releases/download/v9.9.9/a.apk",
+            apkName = "a.apk", apkSize = 1_800_000,
+        )
+        store.updater.setStateForTest(
+            UpdateState(
+                phase = UpdatePhase.AVAILABLE,
+                info = info,
+                probes = listOf(
+                    MirrorProbe("github", "GitHub 直连", "u", state = ProbeState.OK, speed = 524_288),
+                    MirrorProbe("ghproxy", "gh-proxy 镜像", "u", state = ProbeState.TESTING),
+                ),
+                probesDone = false,
+            ),
+        )
+        show()
+        shot("33-probing-keeps-dock")
+    }
+
     @Test
     fun phone_theme() {
         show(accent = github.lovelisy.honorotafinder.ui.ACCENT_PHONE)

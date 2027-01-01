@@ -203,7 +203,11 @@ fun App(
     }
 
     val parseFull = store.tab == MainTab.DOWNLOAD && store.ex.sheetOpen
-    val chromeFree = !filterOpen && !sortOpen && !verOpen && !moreOpen && !accentOpen && !mirrorOpen && !findOpen && !store.annOpen
+    val upd = store.updater.state
+    // 公告是否真正显示：检测到新版本后的后台测速期间、以及强制更新弹窗期间会把公告让位，
+    // 此时底栏不能被 annOpen 误隐藏（否则静默测速那几秒底栏会消失一下）。
+    val annShowing = store.annOpen && !upd.mandatory && !upd.waitingProbes
+    val chromeFree = !filterOpen && !sortOpen && !verOpen && !moreOpen && !accentOpen && !mirrorOpen && !findOpen && !annShowing
 
     Box(Modifier.fillMaxSize().background(palette.surface)) {
         // 首页 <-> 下载页横向淡入淡出转场（方向随目标页签翻转）
@@ -310,6 +314,7 @@ fun App(
         ) {
             Dock(
                 store = store,
+                modifier = Modifier.testTag("dock"),
                 onFilter = { filterOpen = true },
                 onSort = { sortOpen = true },
                 onMore = { moreOpen = true },
@@ -342,7 +347,7 @@ fun App(
             store.select(p)
             if (!wide) detailOpen = true
         })
-        if (store.annOpen && !store.updater.state.mandatory && !store.updater.state.waitingProbes) AnnounceDialog(store)
+        if (annShowing) AnnounceDialog(store)
         if (store.dlAsk != null) DownloadAskDialog(store)
         // 检测到新版本：不可取消的强制更新弹窗（盖在最上层）
         if (store.updater.state.mandatory) UpdateDialog(store.updater, onInstallApk)

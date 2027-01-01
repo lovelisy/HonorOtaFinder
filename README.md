@@ -26,14 +26,14 @@ Windows 用 `gradlew.bat`；也可以直接用 Android Studio 打开工程根目
 写在根目录 `gradle.properties`：
 
 ```properties
-app.versionCode=28
-app.versionName=2.9.3
+app.versionCode=29
+app.versionName=2.9.4
 ```
 
 升级时改这两行，或临时用命令行覆盖：
 
 ```bash
-./gradlew :app:assembleRelease -Papp.versionCode=29 -Papp.versionName=2.9.4
+./gradlew :app:assembleRelease -Papp.versionCode=30 -Papp.versionName=2.9.5
 ```
 
 ## 签名
